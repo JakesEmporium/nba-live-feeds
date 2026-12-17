@@ -111,7 +111,6 @@ Traded players' names and roster nicknames turn off; new ones turn on.
 
 ## Open items
 
-- Optional: a short list of team hashtags (e.g. #DetroitBasketball)
 - Schedule and roster data source
 - One process or two
 
