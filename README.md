@@ -82,7 +82,38 @@ data source as the schedule (not maintained by hand).
 Raspberry Pi 4, own system user, systemd service, public HTTPS via Tailscale Funnel.
 Admin over Tailscale (SSH via the Tailscale web console from the phone).
 
+## Personal-info check
+
+Two checks run [gitleaks](https://github.com/gitleaks/gitleaks) with the same rules
+(copied from howardDB):
+
+- **Before each commit**, a pre-commit hook scans what you staged.
+- **On every push and pull request**, the `pii-scan` GitHub Action scans the whole history.
+
+The rules come in two parts:
+
+- `.gitleaks.toml` (committed): gitleaks' built-in secret rules plus generic rules for
+  private IPs, Tailscale hostnames, home-folder paths and email addresses. They name no
+  one, so they are safe to publish.
+- `.gitleaks.local.toml` (gitignored): rules that would leak a value just by being written
+  down, such as your surname, old usernames, hostnames and account names. CI rebuilds it
+  from the repository secret `GITLEAKS_LOCAL_CONFIG`. This project keeps its own list,
+  separate from howardDB's.
+
+Once per clone (gitleaks and pre-commit are already installed if howardDB works on that
+machine):
+
+```sh
+pre-commit install
+cp .gitleaks.local.example.toml .gitleaks.local.toml   # then put your real values in it
+tools/pii_scan.sh --all                                 # should end with "no leaks found"
+```
+
+When you change `.gitleaks.local.toml`, paste its whole contents into the
+`GITLEAKS_LOCAL_CONFIG` secret (Settings > Secrets and variables > Actions).
+
 ## Never commit
 
 - The Bluesky app password (or any `.env` file)
 - The SQLite database
+- `.gitleaks.local.toml`
