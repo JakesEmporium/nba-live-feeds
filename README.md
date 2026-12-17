@@ -90,6 +90,9 @@ Jetstream → listener → feed's SQLite ──(howardDB ingest, read-only)─�
   time, reply or not, score, which rules matched, and the game it belongs to (if any).
 - howardDB domain: **`social`** (settled), so posts land in `bronze_social` and can meet
   `nba` data in gold.
+- Labeled as the **Pistons Bluesky listener** so it can't be mistaken for general Bluesky
+  data: raw files under `domain=social/source=bluesky/dataset=pistons_listener`, bronze
+  table `bronze_social.bluesky_pistons_listener`.
 - Open: how deleted posts flow through (Jetstream reports deletes; howardDB raw keeps data
   as fetched).
 
