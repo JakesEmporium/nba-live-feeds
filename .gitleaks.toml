@@ -53,3 +53,14 @@ secretGroup = 1
     '''@example\.(com|org|net)$''',
     '''^noreply@''',
   ]
+
+[[rules]]
+id = "us-phone-number"
+description = "US phone number. Keep real numbers out of files."
+regex = '''(?:^|[^\d])(\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4})(?:[^\d]|$)'''
+secretGroup = 1
+  [[rules.allowlists]]
+  description = "Fictional 555 numbers used in examples"
+  regexes = [
+    '''^\(?\d{3}\)?[ .-]555[ .-]\d{4}$''',
+  ]

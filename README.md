@@ -93,12 +93,11 @@ Two checks run [gitleaks](https://github.com/gitleaks/gitleaks) with the same ru
 The rules come in two parts:
 
 - `.gitleaks.toml` (committed): gitleaks' built-in secret rules plus generic rules for
-  private IPs, Tailscale hostnames, home-folder paths and email addresses. They name no
-  one, so they are safe to publish.
-- `.gitleaks.local.toml` (gitignored): rules that would leak a value just by being written
-  down, such as your surname, old usernames, hostnames and account names. CI rebuilds it
-  from the repository secret `GITLEAKS_LOCAL_CONFIG`. This project keeps its own list,
-  separate from howardDB's.
+  email addresses, US phone numbers, private IPs, Tailscale hostnames and home-folder
+  paths. They name no one, so they are safe to publish.
+- `.gitleaks.local.toml` (gitignored): your name and home address, which can't be
+  written as a pattern without leaking them. CI rebuilds it from the repository secret
+  `GITLEAKS_LOCAL_CONFIG`. This project keeps its own list, separate from howardDB's.
 
 Once per clone (gitleaks and pre-commit are already installed if howardDB works on that
 machine):

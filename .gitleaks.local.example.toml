@@ -3,9 +3,9 @@
 #
 #   cp .gitleaks.local.example.toml .gitleaks.local.toml
 #
-# The local file adds rules for things that can't be written as a generic pattern
-# without leaking them: your surname, old usernames, machine hostnames, local
-# account names. tools/pii_scan.sh uses it automatically.
+# Emails and phone numbers are already caught by the generic rules in .gitleaks.toml.
+# This file covers what can't be written as a pattern without leaking it: your name
+# and your address. tools/pii_scan.sh uses it automatically.
 #
 # For CI, paste the whole local file into the repository secret
 # GITLEAKS_LOCAL_CONFIG (Settings > Secrets and variables > Actions).
@@ -15,21 +15,11 @@
 path = ".gitleaks.toml"
 
 [[rules]]
-id = "local-surname"
-description = "Owner's surname"
-regex = '''(?i)\bsurname\b'''
+id = "local-name"
+description = "Owner's first and last name"
+regex = '''(?i)\b(FirstName|LastName)\b'''
 
 [[rules]]
-id = "local-old-username"
-description = "Old GitHub or Bluesky username"
-regex = '''(?i)\bold_username\b'''
-
-[[rules]]
-id = "local-hostname"
-description = "Real Pi hostname or tailnet name (docs use PI_HOST)"
-regex = '''(?i)\b(real_hostname|real_tailnet)\b'''
-
-[[rules]]
-id = "local-account-names"
-description = "Real Pi account names (docs use ADMIN_USER / FEED_USER)"
-regex = '''\b(real_admin_user|real_feed_user)\b'''
+id = "local-address"
+description = "Home street name and number"
+regex = '''(?i)\b(123 Street Name|Street Name)\b'''
