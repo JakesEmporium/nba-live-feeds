@@ -20,7 +20,9 @@ Jetstream ──► listener ──► SQLite ◄── feed server ◄── Bl
 3. **Feed record:** an `app.bsky.feed.generator` record on the owner's account, pointing at
    `did:web:<hostname>`. The hostname must never change once published.
 
-Undecided: run listener and server as one program or two.
+**Two programs** (settled): the listener and the feed server run as separate systemd
+services, so a listener crash or restart doesn't blank the feed. Both use the same SQLite
+file in **WAL mode**.
 
 ## Matching rules
 
@@ -102,8 +104,12 @@ On game days, from **5 hours before tipoff to 4 hours after**, opponent signals 
 | Team name alone ("Heat") | 1 |
 | Player first or last name only | 1 |
 
-Opposing fans' posts are allowed in. Opponent rosters should come from the same automatic
-data source as the schedule (not maintained by hand).
+Opposing fans' posts are allowed in.
+
+**Data source (settled): ESPN's public JSON** for the schedule, tipoff times and both
+rosters. No key needed, but it's unofficial and can change without notice, so: **if a fetch
+fails, keep the last good data** and log a warning. Endpoints still need confirming from the
+Pi.
 
 **Before every game**, refresh both rosters (Pistons and opponent) in the same step that
 fetches the opponent and tipoff time, early enough to cover the 5-hour pregame window.
@@ -111,8 +117,6 @@ Traded players' names and roster nicknames turn off; new ones turn on.
 
 ## Open items
 
-- Schedule and roster data source
-- One process or two
 
 ## At launch
 
