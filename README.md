@@ -150,9 +150,9 @@ Two checks run [gitleaks](https://github.com/gitleaks/gitleaks) with the same ru
 The rules come in two parts:
 
 - `.gitleaks.toml` (committed): gitleaks' built-in secret rules plus generic rules for
-  email addresses, US phone numbers, private and Tailscale IPs, Tailscale hostnames and
+  email addresses, US phone numbers, private and Tailscale IPs, public IPv6 addresses, Tailscale hostnames and
   keys, Bluesky app passwords and home-folder paths. They name no one, so they are safe to publish.
-- `.gitleaks.local.toml` (gitignored): your name and home address, which can't be
+- `.gitleaks.local.toml` (gitignored): your name, home address and the Pi's real name, which can't be
   written as a pattern without leaking them. CI rebuilds it from the repository secret
   `GITLEAKS_LOCAL_CONFIG`. This project keeps its own list, separate from howardDB's.
 

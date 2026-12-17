@@ -81,3 +81,15 @@ id = "tailscale-key"
 description = "Tailscale auth or API key"
 regex = '''\b(tskey-[a-z]+-[A-Za-z0-9-]{10,})'''
 secretGroup = 1
+
+[[rules]]
+id = "public-ipv6"
+description = "Public IPv6 address (identifies a home network or phone). Use a placeholder."
+regex = '''(?i)\b(2[0-9a-f]{3}:(?:[0-9a-f]{0,4}:){1,6}[0-9a-f]{1,4})\b'''
+secretGroup = 1
+  [[rules.allowlists]]
+  description = "Documentation range 2001:db8::/32"
+  regexes = [
+    '''(?i)^2001:0?db8:''',
+  ]
+
