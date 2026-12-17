@@ -114,6 +114,11 @@ Traded players' names and roster nicknames turn off; new ones turn on.
 - Schedule and roster data source
 - One process or two
 
+## At launch
+
+- Schedule a reminder for **one month after launch** to review how the feed is working and
+  tune the rules (junk getting in, good posts missing).
+
 ## Later (not v1)
 
 - Occasional trend analysis: compare words in the feed's posts against a random sample of
