@@ -42,7 +42,34 @@ The approach is generous first: let things in, then tighten any rule that pollut
 | Detroit | 1? | Proposed, not settled |
 | Game words (dunk, tipoff, Q4, and-one...) | 1? | Proposed, not settled |
 
-More words to come from analyzing creators' posts.
+### Three kinds of word lists
+
+| List | Example | Maintained by | Turns off when |
+|---|---|---|---|
+| Roster names | Kevin Huerter, Duren | Automatic roster data | Player leaves the team |
+| Roster nicknames | Woo → Javonte Green (1), Red Velvet → Kevin Huerter (1) | Owner | Player leaves the team |
+| Permanent | bball paul (3) | Owner | Owner removes it |
+
+Settled: **bball paul = 3, permanent** (stays even if Paul Reed leaves). **Woo = 1** and
+**Red Velvet = 1**, roster nicknames (both words have common other meanings).
+
+### Word analysis (Dec 2026)
+
+Compared 2,758 Pistons-group posts (8 creators' posts this season + 350 fan replies) with
+28,800 random English posts from Jetstream. "Pistons" appeared in 516 group posts and
+0 random ones. Suggested tiers from the data, **not yet settled**:
+
+- **3:** unusual names (Ausar, Duren, Daniss, Okorie, Huerter, Bickerstaff, Trajan);
+  any current player's full name; LCA / Little Caesars Arena; #DetroitPistons,
+  #DetroitBasketball, #Pistons; "Detroit basketball"; "Deeetroit".
+- **2:** JB, Tolu, Ebuka, Chaz, "the Cruise" / Motor City Cruise, Specter (jersey edition).
+- **1:** Detroit; common first/last names alone (Holland, Collins, Reed, Robinson,
+  Thompson, Jenkins, Joe, Jalen, Ron, Paul); JD; game words (halftime, turnovers,
+  rebounds, assists, free throws, buzzer, layup, lob, injury report, questionable,
+  starters, first half, from deep).
+
+Findings: hashtags and team nicknames ("Bad Boys" etc.) are rare; only 30% of creator
+posts would pass without the creator exemption.
 
 ### Creator list
 
@@ -66,8 +93,8 @@ data source as the schedule (not maintained by hand).
 
 ## Open items
 
-- Points for "Detroit" and game words
-- Creator word analysis, plus hand-scoring of sample posts
+- Settle the suggested tiers from the word analysis
+- Hand-score sample posts to check the rules
 - Optional: a short list of team hashtags (e.g. #DetroitBasketball)
 - Schedule and roster data source
 - One process or two
