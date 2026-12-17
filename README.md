@@ -117,6 +117,7 @@ Traded players' names and roster nicknames turn off; new ones turn on.
 
 ## Open items
 
+None. Planning is done; next is writing the code (listener first, then feed server).
 
 ## At launch
 
