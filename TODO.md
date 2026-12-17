@@ -46,4 +46,4 @@ Owner's to-do list. Not part of the feed's design (that's README.md).
 - [ ] Clone this repo on the desktop and run `pre-commit install`.
 - [ ] Turn on GitHub's "Keep my email addresses private" and "Block command line pushes
       that expose my email".
-- [ ] Check the Pi's Python version (`python3 --version`) before the listener is written.
+- [x] Check the Pi's Python version: 3.13.5.
