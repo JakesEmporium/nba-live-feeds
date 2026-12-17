@@ -2,8 +2,8 @@
 
 A personal Bluesky custom feed (a "feed generator") for live Detroit Pistons game chatter.
 
-Status: **planning**. No code yet. This file records the decisions made so far, so they
-don't depend on any one chat session.
+Status: **building**. Listener step 1 (connect and print posts) is done. This file records
+the decisions made so far, so they don't depend on any one chat session.
 
 ## How it fits together
 
@@ -23,6 +23,54 @@ Jetstream ──► listener ──► SQLite ◄── feed server ◄── Bl
 **Two programs** (settled): the listener and the feed server run as separate systemd
 services, so a listener crash or restart doesn't blank the feed. Both use the same SQLite
 file in **WAL mode**.
+
+## Code
+
+Python 3.13 (the Pi runs 3.13.5) and plain SQL. Claude writes the code; the owner reviews
+it and makes the decisions.
+
+### Layout
+
+```
+feed/            the feed's code
+  listener.py    reads Jetstream and (later) scores and saves posts
+  (later)        scoring.py, db.py, schema.sql, server.py
+tests/           tests (later)
+requirements.txt exact library versions
+```
+
+### Setup decisions
+
+| Decision | Choice | Why |
+|---|---|---|
+| Libraries | A virtual environment (`.venv`) plus `requirements.txt` with exact versions | Keeps this project's libraries separate from the system and other projects (Raspberry Pi OS blocks system-wide `pip install`); the Pi gets exactly what was tested |
+| Jetstream library | `websockets`, simple (non-async) mode | Reads as a plain loop: connect, receive, handle |
+| Jetstream server | `jetstream2.us-east.bsky.network` (Bluesky's own) | Change it with the `JETSTREAM_URL` environment variable, no code edit |
+| Database | Python's built-in `sqlite3`, plain SQL, no ORM | Readable queries; nothing extra to install |
+| Not yet | Compression, cursor saving, English-only filter | Added in later steps when needed |
+
+### A virtual environment, briefly
+
+`.venv` is a folder inside the project holding this project's own libraries, using the
+machine's Python. It isn't committed to git (it's large and machine-specific);
+`requirements.txt` lists what goes in it, so any machine can rebuild the same one.
+
+### Running it
+
+From the repo root, once per machine:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+Then run the listener (step 1 just prints live posts; Ctrl+C stops it):
+
+```sh
+.venv/bin/python -m feed.listener
+```
+
+After pulling changes that touch `requirements.txt`, run the `pip install` line again.
 
 ## Matching rules
 

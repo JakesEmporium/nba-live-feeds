@@ -12,3 +12,7 @@
 
 # Personal-info scan rules with real values (CI rebuilds it from a secret)
 .gitleaks.local.toml
+
+# Python
+.venv/
+__pycache__/
