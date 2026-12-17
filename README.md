@@ -57,7 +57,7 @@ Settled: **bball paul = 3, permanent** (stays even if Paul Reed leaves). **Woo =
 
 Compared 2,758 Pistons-group posts (8 creators' posts this season + 350 fan replies) with
 28,800 random English posts from Jetstream. "Pistons" appeared in 516 group posts and
-0 random ones. Suggested tiers from the data, **not yet settled**:
+0 random ones. Hand-scored samples agreed with these tiers. **Settled for v1:**
 
 - **3:** unusual names (Ausar, Duren, Daniss, Okorie, Huerter, Bickerstaff, Trajan);
   any current player's full name; LCA / Little Caesars Arena; #DetroitPistons,
@@ -111,13 +111,16 @@ Traded players' names and roster nicknames turn off; new ones turn on.
 
 ## Open items
 
-- Settle the suggested tiers from the word analysis
-- Hand-score sample posts to check the rules
 - Optional: a short list of team hashtags (e.g. #DetroitBasketball)
 - Schedule and roster data source
 - One process or two
 
 ## Later (not v1)
+
+- Occasional trend analysis: compare words in the feed's posts against a random sample of
+  Bluesky posts (the same lift method as the Dec 2026 analysis) to spot new nicknames,
+  hashtags and slang. Output is a list of suggestions for the owner to approve, not
+  automatic rule changes.
 
 - Feed interactions: "Show more / Show less like this" via `app.bsky.feed.sendInteractions`,
   logged with which rules matched, to guide tightening.
