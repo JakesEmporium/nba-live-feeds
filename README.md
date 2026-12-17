@@ -2,7 +2,7 @@
 
 A personal Bluesky custom feed (a "feed generator") for live Detroit Pistons game chatter.
 
-Status: **building**. Listener step 1 (connect and print posts) is done. This file records
+Status: **building**. Listener steps 1 (connect and print posts) and 2 (scoring) are done. This file records
 the decisions made so far, so they don't depend on any one chat session.
 
 ## How it fits together
@@ -32,11 +32,14 @@ it and makes the decisions.
 ### Layout
 
 ```
-feed/            the feed's code
-  listener.py    reads Jetstream and (later) scores and saves posts
-  (later)        scoring.py, db.py, schema.sql, server.py
-tests/           tests (later)
-requirements.txt exact library versions
+feed/                 the feed's code
+  listener.py         reads Jetstream, scores posts, prints the Pistons ones
+  scoring.py          scores a post's text against rules.toml
+  rules.toml          the word lists and points: edit words here, not in code
+  (later)             db.py, schema.sql, server.py
+tests/                pytest tests (test_scoring.py has the hand-scored posts)
+requirements.txt      exact library versions the feed needs
+requirements-dev.txt  extra tools for development only (pytest)
 ```
 
 ### Setup decisions
@@ -47,7 +50,12 @@ requirements.txt exact library versions
 | Jetstream library | `websockets`, simple (non-async) mode | Reads as a plain loop: connect, receive, handle |
 | Jetstream server | `jetstream2.us-east.bsky.network` (Bluesky's own) | Change it with the `JETSTREAM_URL` environment variable, no code edit |
 | Database | Python's built-in `sqlite3`, plain SQL, no ORM | Readable queries; nothing extra to install |
-| Not yet | Compression, cursor saving, English-only filter | Added in later steps when needed |
+| Word lists | `feed/rules.toml`, read with Python's built-in `tomllib` | Change words and points without touching code; git shows each change as a readable diff |
+| Matching | Case-insensitive, whole words, trailing 's allowed, each phrase once per post, a shorter phrase inside a longer match doesn't count again | Stops "Cade Cunningham" scoring 3 + 2, and "cascade" matching "cade" |
+| Languages | Score posts tagged English or untagged; skip others | Cuts most of the stream cheaply |
+| Roster (stand-in) | ESPN's roster as of 2026-12-17, typed into `rules.toml` | Replaced by a live ESPN fetch before every game in a later step. ESPN's formal names need aliases ("Ronald Holland II" = "Ron Holland"); suffixes like II and Jr. are dropped automatically |
+| Tests | pytest, dev-only | Tests read as plain "this post should score 3"; the Pi doesn't need it |
+| Not yet | Compression, cursor saving, reconnecting | Reconnecting comes with the cursor in step 3 |
 
 ### A virtual environment, briefly
 
@@ -64,13 +72,28 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-Then run the listener (step 1 just prints live posts; Ctrl+C stops it):
+Then run the listener (prints live posts scoring 3+, with what matched; Ctrl+C stops it):
 
 ```sh
 .venv/bin/python -m feed.listener
 ```
 
 After pulling changes that touch `requirements.txt`, run the `pip install` line again.
+
+To run the tests (development machines only):
+
+```sh
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest
+```
+
+### Checks of the scoring (2026-12-17)
+
+- 16 tests pass, including the 7 hand-scored posts.
+- 40,000 random English Bluesky posts: **0** reach 3.
+- Creator posts this season: 1,079 of 2,408 (45%) pass on words alone (up from 30% with
+  the first draft rules); the creator exemption covers the rest.
+- Fan replies: 46 of 350 pass on words alone, before the bio bonus.
 
 ## howardDB integration (settled)
 
@@ -115,6 +138,8 @@ The approach is generous first: let things in, then tighten any rule that pollut
 | Cade | 2 | Common name, needs one more signal |
 | Detroit | 1? | Proposed, not settled |
 | Game words (dunk, tipoff, Q4, and-one...) | 1? | Proposed, not settled |
+
+The words and points below are kept in `feed/rules.toml`, which is what the code uses.
 
 ### Three kinds of word lists
 

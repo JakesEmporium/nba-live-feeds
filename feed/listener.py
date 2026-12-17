@@ -1,10 +1,12 @@
-"""Listener, step 1: connect to Jetstream and print new Bluesky posts.
+"""Listener: read new Bluesky posts from Jetstream and print the Pistons ones.
 
 Jetstream is a public stream of everything happening on Bluesky, sent as JSON over a
 websocket. We ask it for posts only (the `app.bsky.feed.post` collection), so each
 message is one post being created, edited or deleted.
 
-This step only prints posts. Scoring, the database and the cursor come in later steps.
+Step 2: each English (or untagged) post is scored with feed/scoring.py, and only posts
+reaching the threshold are printed, with the phrases that matched. The database and
+the cursor come in step 3.
 
 Run it from the repo root:
 
@@ -17,6 +19,8 @@ import json
 import os
 
 from websockets.sync.client import connect
+
+from feed.scoring import THRESHOLD, score, wanted_language
 
 # Which Jetstream server to read from. Bluesky runs a few public ones; set the
 # JETSTREAM_URL environment variable to use a different one without editing code.
@@ -37,7 +41,7 @@ def post_uri(did: str, rkey: str) -> str:
 
 
 def handle_message(raw: str) -> None:
-    """Print one Jetstream message if it is a newly created post."""
+    """Print one Jetstream message if it is a new post that scores high enough."""
     event = json.loads(raw)
 
     # Jetstream also sends account and identity events; we only want commits.
@@ -50,13 +54,19 @@ def handle_message(raw: str) -> None:
         return
 
     record = commit.get("record", {})
-    text = record.get("text", "").replace("\n", " / ")
-    is_reply = "reply" in record
-    langs = ",".join(record.get("langs", [])) or "?"
+    if not wanted_language(record.get("langs")):
+        return
+
+    text = record.get("text", "")
+    result = score(text)
+    if result.points < THRESHOLD:
+        return
 
     uri = post_uri(event["did"], commit["rkey"])
-    marker = "reply" if is_reply else "post "
-    print(f"[{marker}] [{langs}] {text[:100]}")
+    marker = "reply" if "reply" in record else "post "
+    matched = ", ".join(f"{phrase} {pts}" for phrase, pts in result.matched.items())
+    print(f"[{marker}] score {result.points} ({matched})")
+    print(f"          {text[:140].replace(chr(10), ' / ')}")
     print(f"          {uri}")
 
 
@@ -64,7 +74,7 @@ def main() -> None:
     url = f"{JETSTREAM_URL}?wantedCollections={WANTED_COLLECTION}"
     print(f"Connecting to {url}")
     with connect(url, max_size=2**22) as websocket:
-        print("Connected. Printing new posts (Ctrl+C to stop).")
+        print(f"Connected. Printing posts scoring {THRESHOLD}+ (Ctrl+C to stop).")
         for raw in websocket:
             handle_message(raw)
 
