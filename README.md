@@ -13,7 +13,7 @@ Jetstream ──► listener ──► SQLite ◄── feed server ◄── Bl
 ```
 
 1. **Listener (firehose consumer):** reads posts from Jetstream, scores each one against the
-   matching rules, and stores matching post URIs with a timestamp in SQLite. Saves its stream
+   matching rules, and stores matching posts (full details, see howardDB integration) in SQLite. Saves its stream
    cursor about once a minute (not every post) to spare the Pi's SD card.
 2. **Feed server:** answers `app.bsky.feed.getFeedSkeleton` with a list of post URIs only.
    Also serves `/.well-known/did.json` and `app.bsky.feed.describeFeedGenerator`.
@@ -71,6 +71,25 @@ Then run the listener (step 1 just prints live posts; Ctrl+C stops it):
 ```
 
 After pulling changes that touch `requirements.txt`, run the `pip install` line again.
+
+## howardDB integration (settled)
+
+Matched posts are ingested into **howardDB's bronze layer**. The feed stays independent:
+
+```
+Jetstream → listener → feed's SQLite ──(howardDB ingest, read-only)──► raw files → dbt → bronze
+                          ▲
+                     feed server reads this
+```
+
+- The feed keeps its **own SQLite**: it must serve around the clock, and howardDB's DuckDB
+  allows one writer at a time (dbt rebuilds it), so the listener never writes into it.
+- A howardDB ingest script (in the howardDB repo, later) reads the feed's SQLite read-only
+  and writes raw files the howardDB way.
+- So the feed saves **full post details**, not just addresses: text, author DID, created
+  time, reply or not, score, which rules matched, and the game it belongs to (if any).
+- Open: the howardDB domain (`social` suggested, meeting `nba` in gold) and how deleted
+  posts flow through (Jetstream reports deletes; howardDB raw keeps data as fetched).
 
 ## Matching rules
 
