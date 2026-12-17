@@ -89,7 +89,7 @@ To run the tests (development machines only):
 
 ### Checks of the scoring (2026-12-17)
 
-- 16 tests pass, including the 7 hand-scored posts.
+- 17 tests pass, including the 7 hand-scored posts.
 - 40,000 random English Bluesky posts: **0** reach 3.
 - Creator posts this season: 1,079 of 2,408 (45%) pass on words alone (up from 30% with
   the first draft rules); the creator exemption covers the rest.
@@ -132,7 +132,7 @@ The approach is generous first: let things in, then tighten any rule that pollut
 
 | Signal | Points | Notes |
 |---|---|---|
-| Pistons | 3 | Engine/car uses are rare enough to accept |
+| Pistons, Piston | 3 | Engine/car uses are rare, and Motor City adjacent enough to accept |
 | Ausar | 3 | Uncommon name |
 | LCA / Little Caesars Arena | 3 | If "LCA" gets noisy, match only all-caps |
 | Cade | 2 | Common name, needs one more signal |

@@ -71,3 +71,8 @@ def test_language_filter():
     assert wanted_language(["en"]) and wanted_language(["en-US", "es"])
     assert wanted_language([]) and wanted_language(None)
     assert not wanted_language(["pt"])
+
+
+def test_singular_piston():
+    assert score("a Piston for life").matched == {"piston": 3}
+    assert score("Pistons win").matched == {"pistons": 3}   # plural doesn't also count as singular

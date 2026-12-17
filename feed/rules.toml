@@ -15,7 +15,7 @@ threshold = 3
 points = 3
 label = "Strong: gets a post in by itself"
 phrases = [
-  "pistons",
+  "pistons", "piston",
   "ausar", "duren", "daniss", "okorie", "huerter", "bickerstaff", "trajan",
   "lca", "little caesars arena",
   "#detroitpistons", "#detroitbasketball", "#pistons",
