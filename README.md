@@ -71,6 +71,20 @@ Compared 2,758 Pistons-group posts (8 creators' posts this season + 350 fan repl
 Findings: hashtags and team nicknames ("Bad Boys" etc.) are rare; only 30% of creator
 posts would pass without the creator exemption.
 
+### Author bio bonus
+
+When a post scores **1 or 2**, look up the author's bio and display name (cached, re-checked
+about weekly; store only yes/no flags, not the bio):
+
+| Bio or display name contains | Bonus |
+|---|---|
+| Pistons, #DetroitBasketball, Deeetroit | +2 |
+| Detroit (only) | +1 |
+
+Posts scoring 0 never trigger a lookup. Sample check: rescued 15 of 48 low-scoring fan
+replies; let in 0 of 238 random low scorers' posts with a Pistons bio (1 had Detroit, a
+Lions/fantasy post, which the smaller +1 keeps out). Lookups batch 25 profiles per request.
+
 ### Creator list
 
 - Posts from listed creator accounts always go in, replies included (game threads are
@@ -90,6 +104,10 @@ On game days, from **5 hours before tipoff to 4 hours after**, opponent signals 
 
 Opposing fans' posts are allowed in. Opponent rosters should come from the same automatic
 data source as the schedule (not maintained by hand).
+
+**Before every game**, refresh both rosters (Pistons and opponent) in the same step that
+fetches the opponent and tipoff time, early enough to cover the 5-hour pregame window.
+Traded players' names and roster nicknames turn off; new ones turn on.
 
 ## Open items
 
