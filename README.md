@@ -88,8 +88,10 @@ Jetstream → listener → feed's SQLite ──(howardDB ingest, read-only)─�
   and writes raw files the howardDB way.
 - So the feed saves **full post details**, not just addresses: text, author DID, created
   time, reply or not, score, which rules matched, and the game it belongs to (if any).
-- Open: the howardDB domain (`social` suggested, meeting `nba` in gold) and how deleted
-  posts flow through (Jetstream reports deletes; howardDB raw keeps data as fetched).
+- howardDB domain: **`social`** (settled), so posts land in `bronze_social` and can meet
+  `nba` data in gold.
+- Open: how deleted posts flow through (Jetstream reports deletes; howardDB raw keeps data
+  as fetched).
 
 ## Matching rules
 
