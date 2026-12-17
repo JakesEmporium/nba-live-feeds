@@ -16,8 +16,8 @@ useDefault = true
 
 [[rules]]
 id = "private-ipv4"
-description = "Private network IP address (home LAN). Use the PI_IP placeholder."
-regex = '''\b((?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d{1,3}\.\d{1,3})\b'''
+description = "Private network or Tailscale IP address (home LAN, 100.64.0.0/10). Use the PI_IP placeholder."
+regex = '''\b((?:10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])|192\.168|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3})\b'''
 secretGroup = 1
 
 [[rules]]
@@ -64,3 +64,20 @@ secretGroup = 1
   regexes = [
     '''^\(?\d{3}\)?[ .-]555[ .-]\d{4}$''',
   ]
+
+[[rules]]
+id = "bluesky-app-password"
+description = "Bluesky app password (xxxx-xxxx-xxxx-xxxx). Keep it in .env only."
+regex = '''\b([a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4})\b'''
+secretGroup = 1
+  [[rules.allowlists]]
+  description = "Placeholder used in docs"
+  regexes = [
+    '''^xxxx-xxxx-xxxx-xxxx$''',
+  ]
+
+[[rules]]
+id = "tailscale-key"
+description = "Tailscale auth or API key"
+regex = '''\b(tskey-[a-z]+-[A-Za-z0-9-]{10,})'''
+secretGroup = 1

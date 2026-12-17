@@ -5,7 +5,7 @@
 #
 # Emails and phone numbers are already caught by the generic rules in .gitleaks.toml.
 # This file covers what can't be written as a pattern without leaking it: your name
-# and your address. tools/pii_scan.sh uses it automatically.
+# and your address (and optionally your home public IP). tools/pii_scan.sh uses it automatically.
 #
 # For CI, paste the whole local file into the repository secret
 # GITLEAKS_LOCAL_CONFIG (Settings > Secrets and variables > Actions).
@@ -23,3 +23,8 @@ regex = '''(?i)\b(FirstName|LastName)\b'''
 id = "local-address"
 description = "Home street name and number"
 regex = '''(?i)\b(123 Street Name|Street Name)\b'''
+
+[[rules]]
+id = "local-public-ip"
+description = "Home public IP address (optional; it can change, so update it if it does)"
+regex = '''\b(203\.0\.113\.10)\b'''
