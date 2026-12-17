@@ -1,0 +1,11 @@
+# Secrets: Bluesky app password and other settings
+.env
+.env.*
+
+# Local data
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
