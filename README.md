@@ -2,7 +2,7 @@
 
 A personal Bluesky custom feed (a "feed generator") for live Detroit Pistons game chatter.
 
-Status: **building**. Listener steps 1 (connect and print posts) and 2 (scoring) are done. This file records
+Status: **building**. Listener steps 1 (connect), 2 (scoring) and 3 (database) are done. This file records
 the decisions made so far, so they don't depend on any one chat session.
 
 ## How it fits together
@@ -33,11 +33,13 @@ it and makes the decisions.
 
 ```
 feed/                 the feed's code
-  listener.py         reads Jetstream, scores posts, prints the Pistons ones
+  listener.py         reads Jetstream, scores posts, saves the Pistons ones
   scoring.py          scores a post's text against rules.toml
   rules.toml          the word lists and points: edit words here, not in code
-  (later)             db.py, schema.sql, server.py
-tests/                pytest tests (test_scoring.py has the hand-scored posts)
+  schema.sql          the database tables, in plain SQL
+  db.py               every database read and write
+  (later)             server.py
+tests/                pytest tests (scoring; database and listener)
 requirements.txt      exact library versions the feed needs
 requirements-dev.txt  extra tools for development only (pytest)
 ```
@@ -55,7 +57,16 @@ requirements-dev.txt  extra tools for development only (pytest)
 | Languages | Score posts tagged English or untagged; skip others | Cuts most of the stream cheaply |
 | Roster (stand-in) | ESPN's roster as of 2026-12-17, typed into `rules.toml` | Replaced by a live ESPN fetch before every game in a later step. ESPN's formal names need aliases ("Ronald Holland II" = "Ron Holland"); suffixes like II and Jr. are dropped automatically |
 | Tests | pytest, dev-only | Tests read as plain "this post should score 3"; the Pi doesn't need it |
-| Not yet | Compression, cursor saving, reconnecting | Reconnecting comes with the cursor in step 3 |
+| Matched phrases | Their own table, `post_matches` (one row per phrase) | Easy SQL for tuning ("which phrase lets in the most posts?") and clean for howardDB |
+| Deleted posts | Text set to NULL, `deleted_at` set, row kept; the feed will skip it | Respects the author's deletion everywhere; howardDB can see the flag and remove its copy |
+| Edited posts | Ignored (Bluesky added editing in Dec 2026) | Rare; a saved post keeps its original text |
+| Cursor | Saved about once a minute, and on shutdown (Ctrl+C or systemd's stop signal) | Spares the SD card; a restart picks up where it stopped |
+| Resuming | From the saved cursor minus 5 seconds; already-saved posts are skipped (`uri` is the primary key) | The overlap means nothing falls in a gap |
+| Reconnecting | Forever, waiting 1, 2, 4... up to 60 seconds between tries | Recovers fast from blips without hammering Jetstream |
+| Output | Python's `logging` (timestamps and levels) | Reads cleanly in the Pi's system log |
+| Database file | `data/feed.sqlite` by default; set `FEED_DB` to move it | `data/` is ignored by git; the Pi's location is picked in hosting |
+| Keeping posts | Forever, for now | Small, and howardDB wants the history |
+| Not yet | Compression | Only if bandwidth turns out to matter |
 
 ### A virtual environment, briefly
 
@@ -72,7 +83,7 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-Then run the listener (prints live posts scoring 3+, with what matched; Ctrl+C stops it):
+Then run the listener (saves live posts scoring 3+ to `data/feed.sqlite` and logs each one; Ctrl+C stops it):
 
 ```sh
 .venv/bin/python -m feed.listener
@@ -95,6 +106,12 @@ To run the tests (development machines only):
   the first draft rules); the creator exemption covers the rest.
 - Fan replies: 46 of 350 pass on words alone, before the bio bonus.
 
+### Checks of the database (2026-12-18)
+
+- 26 tests pass, including saving, replays saved once, deletes, ignored edits and the cursor.
+- Live run: stopped and restarted; the second run resumed from the exact moment the first
+  stopped. The database is in WAL mode.
+
 ## howardDB integration (settled)
 
 Matched posts are ingested into **howardDB's bronze layer**. The feed stays independent:
@@ -116,8 +133,8 @@ Jetstream → listener → feed's SQLite ──(howardDB ingest, read-only)─�
 - Labeled as the **Pistons Bluesky listener** so it can't be mistaken for general Bluesky
   data: raw files under `domain=social/source=bluesky/dataset=pistons_listener`, bronze
   table `bronze_social.bluesky_pistons_listener`.
-- Open: how deleted posts flow through (Jetstream reports deletes; howardDB raw keeps data
-  as fetched).
+- Deleted posts: the feed sets `text` to NULL and fills `deleted_at`. Open: how howardDB's
+  ingest carries that through, since its raw layer keeps data as fetched.
 
 ## Matching rules
 
@@ -215,10 +232,10 @@ Traded players' names and roster nicknames turn off; new ones turn on.
 
 ## Open items
 
-- How deleted posts flow through to howardDB (see howardDB integration).
+- How howardDB's ingest carries deletions through (see howardDB integration).
 
-Next: listener step 3, the database (save matched posts with full details, save the cursor
-about once a minute, reconnect automatically when Jetstream drops).
+Next: listener step 4, the extras: creator list, author bio bonus, then the game window
+with ESPN schedule and rosters.
 
 ## At launch
 

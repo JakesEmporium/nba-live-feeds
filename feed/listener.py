@@ -1,26 +1,40 @@
-"""Listener: read new Bluesky posts from Jetstream and print the Pistons ones.
+"""Listener: read new Bluesky posts from Jetstream and save the Pistons ones.
 
 Jetstream is a public stream of everything happening on Bluesky, sent as JSON over a
 websocket. We ask it for posts only (the `app.bsky.feed.post` collection), so each
 message is one post being created, edited or deleted.
 
-Step 2: each English (or untagged) post is scored with feed/scoring.py, and only posts
-reaching the threshold are printed, with the phrases that matched. The database and
-the cursor come in step 3.
+For each new English (or untagged) post, feed/scoring.py adds up its points; posts
+reaching the threshold are saved to SQLite (feed/db.py) with the phrases that matched.
+When an author deletes a saved post, its text is removed and it's marked deleted.
+Edits are ignored, so a saved post keeps its original text.
+
+The listener remembers how far it has read (Jetstream's "cursor", a timestamp) and saves
+it about once a minute. If the connection drops it reconnects, resuming a few seconds
+before the saved cursor so nothing is missed; posts it already has are skipped.
 
 Run it from the repo root:
 
     .venv/bin/python -m feed.listener
 
-Stop it with Ctrl+C.
+Stop it with Ctrl+C. Set FEED_DB to choose the database file (default data/feed.sqlite).
 """
 
 import json
+import logging
 import os
+import signal
+import sqlite3
+import time
+from datetime import datetime, timezone
 
-from websockets.sync.client import connect
+from websockets.exceptions import ConnectionClosed
+from websockets.sync.client import connect as ws_connect
 
+from feed import db
 from feed.scoring import THRESHOLD, score, wanted_language
+
+log = logging.getLogger("listener")
 
 # Which Jetstream server to read from. Bluesky runs a few public ones; set the
 # JETSTREAM_URL environment variable to use a different one without editing code.
@@ -31,6 +45,10 @@ JETSTREAM_URL = os.environ.get(
 # Only send us posts, not likes, follows, reposts and so on.
 WANTED_COLLECTION = "app.bsky.feed.post"
 
+CURSOR_SAVE_SECONDS = 60          # how often to save the cursor
+RESUME_REWIND_US = 5 * 1_000_000  # resume this far (microseconds) before the saved cursor
+MAX_RETRY_WAIT = 60               # longest wait between reconnect attempts, in seconds
+
 
 def post_uri(did: str, rkey: str) -> str:
     """Build a post's permanent address (its AT URI) from the author's ID and record key.
@@ -40,47 +58,110 @@ def post_uri(did: str, rkey: str) -> str:
     return f"at://{did}/{WANTED_COLLECTION}/{rkey}"
 
 
-def handle_message(raw: str) -> None:
-    """Print one Jetstream message if it is a new post that scores high enough."""
+def iso_from_us(time_us: int) -> str:
+    """Jetstream timestamps are microseconds since 1970; turn one into UTC ISO 8601."""
+    return datetime.fromtimestamp(time_us / 1_000_000, tz=timezone.utc).isoformat()
+
+
+def handle_message(conn: sqlite3.Connection, raw: str) -> int | None:
+    """Act on one Jetstream message. Returns its timestamp (for the cursor), if any."""
     event = json.loads(raw)
+    time_us = event.get("time_us")
 
     # Jetstream also sends account and identity events; we only want commits.
     if event.get("kind") != "commit":
-        return
+        return time_us
 
     commit = event["commit"]
-    # "create" is a new post. "update" and "delete" are ignored for now.
-    if commit.get("operation") != "create":
-        return
+    operation = commit.get("operation")
+    uri = post_uri(event["did"], commit["rkey"])
+
+    if operation == "delete":
+        if db.mark_deleted(conn, uri, iso_from_us(time_us)):
+            log.info("deleted by author: %s", uri)
+        return time_us
+
+    # "update" (an edit) is ignored on purpose; only new posts are scored.
+    if operation != "create":
+        return time_us
 
     record = commit.get("record", {})
     if not wanted_language(record.get("langs")):
-        return
+        return time_us
 
     text = record.get("text", "")
     result = score(text)
     if result.points < THRESHOLD:
-        return
+        return time_us
 
-    uri = post_uri(event["did"], commit["rkey"])
-    marker = "reply" if "reply" in record else "post "
-    matched = ", ".join(f"{phrase} {pts}" for phrase, pts in result.matched.items())
-    print(f"[{marker}] score {result.points} ({matched})")
-    print(f"          {text[:140].replace(chr(10), ' / ')}")
-    print(f"          {uri}")
+    reply = record.get("reply")
+    post = {
+        "uri": uri,
+        "author_did": event["did"],
+        "created_at": record.get("createdAt", ""),
+        "seen_at": iso_from_us(time_us),
+        "text": text,
+        "is_reply": 1 if reply else 0,
+        "reply_root": (reply or {}).get("root", {}).get("uri"),
+        "langs": ",".join(record.get("langs") or []),
+        "score": result.points,
+        "game_id": None,
+    }
+    if db.save_post(conn, post, result.matched):
+        matched = ", ".join(f"{phrase} {pts}" for phrase, pts in result.matched.items())
+        log.info("saved score %d (%s): %s", result.points, matched, text[:100].replace("\n", " / "))
+    return time_us
+
+
+def run(conn: sqlite3.Connection) -> None:
+    """Read Jetstream forever, reconnecting with growing waits when the connection drops."""
+    retry_wait = 1
+    while True:
+        saved = db.get_state(conn, "cursor")
+        url = f"{JETSTREAM_URL}?wantedCollections={WANTED_COLLECTION}"
+        if saved:
+            url += f"&cursor={int(saved) - RESUME_REWIND_US}"
+        cursor = int(saved) if saved else None
+        last_save = time.monotonic()
+        try:
+            log.info("connecting%s", f" (resuming from {iso_from_us(int(saved))})" if saved else "")
+            with ws_connect(url, max_size=2**22, open_timeout=20) as websocket:
+                log.info("connected; saving posts scoring %d+", THRESHOLD)
+                for raw in websocket:
+                    retry_wait = 1  # a message arrived, so the connection is healthy
+                    cursor = handle_message(conn, raw) or cursor
+                    if cursor and time.monotonic() - last_save >= CURSOR_SAVE_SECONDS:
+                        db.set_state(conn, "cursor", str(cursor))
+                        last_save = time.monotonic()
+        except (ConnectionClosed, OSError, TimeoutError) as exc:
+            if cursor:
+                db.set_state(conn, "cursor", str(cursor))
+            log.warning("connection lost (%s); retrying in %ds", exc.__class__.__name__, retry_wait)
+            time.sleep(retry_wait)
+            retry_wait = min(retry_wait * 2, MAX_RETRY_WAIT)
+        except KeyboardInterrupt:
+            if cursor:
+                db.set_state(conn, "cursor", str(cursor))
+            raise
+
+
+def stop_on_terminate(signum, frame):
+    # systemd stops services with SIGTERM; treat it like Ctrl+C so the cursor is saved.
+    raise KeyboardInterrupt
 
 
 def main() -> None:
-    url = f"{JETSTREAM_URL}?wantedCollections={WANTED_COLLECTION}"
-    print(f"Connecting to {url}")
-    with connect(url, max_size=2**22) as websocket:
-        print(f"Connected. Printing posts scoring {THRESHOLD}+ (Ctrl+C to stop).")
-        for raw in websocket:
-            handle_message(raw)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    signal.signal(signal.SIGTERM, stop_on_terminate)
+    conn = db.connect()
+    log.info("database: %s", db.DEFAULT_DB)
+    try:
+        run(conn)
+    except KeyboardInterrupt:
+        log.info("stopped")
+    finally:
+        conn.close()
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except KeyboardInterrupt:
-        print("\nStopped.")
+    main()
