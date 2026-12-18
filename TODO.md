@@ -41,9 +41,9 @@ Owner's to-do list. Not part of the feed's design (that's README.md).
 
 ## When ready
 
-- [ ] Fill in `.gitleaks.local.toml` on the desktop (name, address, Pi's real name,
+- [x] Fill in `.gitleaks.local.toml` on the desktop (name, address, Pi's real name,
       optional public IP) and paste it into the `GITLEAKS_LOCAL_CONFIG` repo secret.
-- [ ] Clone this repo on the desktop and run `pre-commit install`.
-- [ ] Turn on GitHub's "Keep my email addresses private" and "Block command line pushes
+- [x] Clone this repo on the desktop and run `pre-commit install`.
+- [x] Turn on GitHub's "Keep my email addresses private" and "Block command line pushes
       that expose my email".
 - [x] Check the Pi's Python version: 3.13.5.
