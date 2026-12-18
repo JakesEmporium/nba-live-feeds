@@ -220,6 +220,24 @@ On game days, from **5 hours before tipoff to 4 hours after**, opponent signals 
 
 Opposing fans' posts are allowed in.
 
+**Opponent bio bonus (settled, built with the game window).** During a game window, the
+same bio lookup that serves the Pistons bonus (posts scoring 1 or 2) also checks for the
+opponent:
+
+| Bio contains | Bonus |
+|---|---|
+| City + team ("Boston Celtics") or a team hashtag (`#Celtics`, `#BostonCeltics`) | +2 |
+| Team name alone ("Celtics") | +1 |
+| City alone ("Boston") | +1, **only if the post itself mentions the opponent's team name**; otherwise 0 |
+
+- The city never doubles up: a post's own city mention scores nothing, so "Boston" in the
+  post plus "Boston" in the bio stays at 0.
+- Pistons and opponent bio bonuses don't stack; the larger one counts.
+- Each looked-up bio is checked against all 30 teams at once, and the cache stores only
+  which teams it mentions (e.g. `DET,BOS`), never the bio text. Re-checked about weekly.
+- Team terms (city, team name, generated hashtags) come from ESPN's team data, not hand
+  lists. Fan hashtags like `#HeatCulture` could be an optional hand list later.
+
 **Data source (settled): ESPN's public JSON** for the schedule, tipoff times and both
 rosters. No key needed, but it's unofficial and can change without notice, so: **if a fetch
 fails, keep the last good data** and log a warning. Confirmed working 2026-12-17: the Pistons
