@@ -228,10 +228,12 @@ opponent:
 |---|---|
 | City + team ("Boston Celtics") or a team hashtag (`#Celtics`, `#BostonCeltics`) | +2 |
 | Team name alone ("Celtics") | +1 |
-| City alone ("Boston") | +1, **only if the post itself mentions the opponent's team name**; otherwise 0 |
+| City alone ("Boston") | +1, **only if the post already has opponent points from something other than the city** (team name, a player's name...); otherwise 0 |
 
 - The city never doubles up: a post's own city mention scores nothing, so "Boston" in the
   post plus "Boston" in the bio stays at 0.
+- Examples: "Celtics" (1) + "Boston" bio = 2; "Jaylen Brown" (1) + "Boston" bio = 2;
+  "Jaylen Brown" (1) + "#Celtics" bio = 3, in.
 - Pistons and opponent bio bonuses don't stack; the larger one counts.
 - Each looked-up bio is checked against all 30 teams at once, and the cache stores only
   which teams it mentions (e.g. `DET,BOS`), never the bio text. Re-checked about weekly.
