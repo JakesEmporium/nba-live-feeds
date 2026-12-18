@@ -197,7 +197,8 @@ about weekly; store only yes/no flags, not the bio):
 | Pistons, #DetroitBasketball, Deeetroit | +2 |
 | Detroit (only) | +1 |
 
-Posts scoring 0 never trigger a lookup. Sample check: rescued 15 of 48 low-scoring fan
+Posts scoring 0 never trigger a lookup. A bio word the post already scored on doesn't count
+again (post "Detroit" + bio "Detroit" adds nothing). Sample check: rescued 15 of 48 low-scoring fan
 replies; let in 0 of 238 random low scorers' posts with a Pistons bio (1 had Detroit, a
 Lions/fantasy post, which the smaller +1 keeps out). Lookups batch 25 profiles per request.
 
@@ -232,8 +233,12 @@ opponent:
 
 - The city never doubles up: a post's own city mention scores nothing, so "Boston" in the
   post plus "Boston" in the bio stays at 0.
+- **No word counts twice:** a bio word that the post already scored on adds nothing
+  (a hashtag counts as the same word: `#Celtics` = Celtics). Applies to the Pistons bio
+  bonus too.
 - Examples: "Celtics" (1) + "Boston" bio = 2; "Jaylen Brown" (1) + "Boston" bio = 2;
-  "Jaylen Brown" (1) + "#Celtics" bio = 3, in.
+  "Jaylen Brown" (1) + "#Celtics" bio = 3, in; "Celtics" (1) + "#Celtics" bio = 1 (same
+  word); "Celtics" (1) + "Boston Celtics" bio = 2 (only Boston is new).
 - Pistons and opponent bio bonuses don't stack; the larger one counts.
 - Each looked-up bio is checked against all 30 teams at once, and the cache stores only
   which teams it mentions (e.g. `DET,BOS`), never the bio text. Re-checked about weekly.
