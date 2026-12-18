@@ -9,7 +9,7 @@ the decisions made so far, so they don't depend on any one chat session.
 
 ```
 Jetstream ──► listener ──► SQLite ◄── feed server ◄── Bluesky app servers ◄── you scrolling
-              (matching)   (post URIs)  (skeleton)      (fill in the posts)
+              (matching)   (posts)      (skeleton)      (fill in the posts)
 ```
 
 1. **Listener (firehose consumer):** reads posts from Jetstream, scores each one against the
@@ -136,8 +136,8 @@ The approach is generous first: let things in, then tighten any rule that pollut
 | Ausar | 3 | Uncommon name |
 | LCA / Little Caesars Arena | 3 | If "LCA" gets noisy, match only all-caps |
 | Cade | 2 | Common name, needs one more signal |
-| Detroit | 1? | Proposed, not settled |
-| Game words (dunk, tipoff, Q4, and-one...) | 1? | Proposed, not settled |
+| Detroit | 1 | Also means Lions, Tigers, the city |
+| Game words | 1 | The settled list below (halftime, turnovers, rebounds...) |
 
 The words and points below are kept in `feed/rules.toml`, which is what the code uses.
 
@@ -205,8 +205,9 @@ Opposing fans' posts are allowed in.
 
 **Data source (settled): ESPN's public JSON** for the schedule, tipoff times and both
 rosters. No key needed, but it's unofficial and can change without notice, so: **if a fetch
-fails, keep the last good data** and log a warning. Endpoints still need confirming from the
-Pi.
+fails, keep the last good data** and log a warning. Confirmed working 2026-12-17: the Pistons
+roster (18 players, with injury entries) and the full schedule (82 games, tipoff times in UTC,
+home/away) both answered.
 
 **Before every game**, refresh both rosters (Pistons and opponent) in the same step that
 fetches the opponent and tipoff time, early enough to cover the 5-hour pregame window.
@@ -214,7 +215,10 @@ Traded players' names and roster nicknames turn off; new ones turn on.
 
 ## Open items
 
-None. Planning is done; next is writing the code (listener first, then feed server).
+- How deleted posts flow through to howardDB (see howardDB integration).
+
+Next: listener step 3, the database (save matched posts with full details, save the cursor
+about once a minute, reconnect automatically when Jetstream drops).
 
 ## At launch
 
@@ -233,8 +237,9 @@ None. Planning is done; next is writing the code (listener first, then feed serv
 
 ## Hosting plan
 
-Raspberry Pi 4, own system user, systemd service, public HTTPS via Tailscale Funnel.
-Admin over Tailscale (SSH via the Tailscale web console from the phone).
+Raspberry Pi 4, own system user, systemd services, public HTTPS via Tailscale Funnel.
+Admin over Tailscale (SSH via the Tailscale web console from the phone). The repo is
+public, so the Pi deploys with a plain `git clone` / `git pull` (no key needed).
 
 ## Personal-info check
 
