@@ -154,11 +154,24 @@ Jetstream → listener → feed's SQLite ──(howardDB ingest, read-only)─�
   and writes raw files the howardDB way.
 - So the feed saves **full post details**, not just addresses: text, author DID, created
   time, reply or not, score, which rules matched, and the game it belongs to (if any).
-- howardDB domain: **`social`** (settled), so posts land in `bronze_social` and can meet
-  `nba` data in gold.
-- Labeled as the **Pistons Bluesky listener** so it can't be mistaken for general Bluesky
-  data: raw files under `domain=social/source=bluesky/dataset=pistons_listener`, bronze
-  table `bronze_social.bluesky_pistons_listener`.
+- **Names (settled 2026-12-19, replacing `social` / `pistons_listener`), following
+  howardDB's `brz_<source>__<dataset>` pattern:** domain **`bluesky`** (schema
+  `bronze_bluesky`, organized by topic), topic (howardDB's source level) **`nba_feed`**.
+  Other Bluesky topics later sit beside it in the same schema. Bluesky data meets `nba`
+  data (and any other domain) in gold. howardDB's own plan still lists a single `social`
+  domain; update it there.
+
+  | Feed table | Raw files | Bronze model |
+  |---|---|---|
+  | posts | `domain=bluesky/source=nba_feed/dataset=posts` | `bronze_bluesky.brz_nba_feed__posts` |
+  | post_matches (phrases matched) | `…/dataset=post_matches` | `brz_nba_feed__post_matches` |
+  | post-and-team links (step 4b) | `…/dataset=post_teams` | `brz_nba_feed__post_teams` |
+  | accounts (tiers per team), **weekly snapshot** so tier history is kept | `…/dataset=accounts/fetched_at=…` | `brz_nba_feed__accounts` |
+  | tier_changes (already a history) | `…/dataset=tier_changes` | `brz_nba_feed__tier_changes` |
+
+  Not copied: `state` (the listener's cursor) and the ESPN games and rosters, which
+  howardDB fetches from ESPN itself into its `nba` domain. The `accounts` table holds
+  handles, which is fine: names stay out of the repos, not the databases.
 - Deleted posts: the feed sets `text` to NULL and fills `deleted_at`. Open: how howardDB's
   ingest carries that through, since its raw layer keeps data as fetched.
 
@@ -182,8 +195,8 @@ rewritten to match when step 4b is built.
    1 alone and 3 with their city ("Miami Heat"); judged by Claude (see 11).
 5. **Opponent accounts on game days:** the opponent's writer and gameday tiers are in for
    the gameday window, its gametime tier for the gametime window. Pistons tiers as before.
-6. **howardDB names:** `dataset=nba_listener` and `bronze_social.bluesky_nba_listener`,
-   with a team column (replacing `pistons_listener`; nothing was built with the old name).
+6. **howardDB names:** see howardDB integration (`bronze_bluesky`, topic `nba_feed`),
+   with a team column (nothing was built with the old names).
 7. **Build plan:** steps 2, 3 and 4a are reworked together as step 4b part 1 (all-team
    scoring, a clean new schema with posts linked to teams, per-team tiers); part 2 is ESPN
    schedules and rosters for all 30 teams and the game windows. No real data exists yet, so
