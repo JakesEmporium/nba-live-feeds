@@ -223,6 +223,19 @@ rewritten to match when step 4b is built.
    images' alt text count as part of the post (each phrase still once), so "New column 👇"
    with a card titled "Pistons' bench woes" gets in, and so do described images.
 
+**Pistons list additions (approved 2026-12-19, from re-checking it against the Dec 2026
+posts; nothing removed; go into the Pistons rules file in step 4b):**
+
+| Points | Words |
+|---|---|
+| 3 | Harkless, Onyenso, "Little Ceasars Arena" (the team's own misspelling) |
+| 2 | Cunningham (137 uses alone, nearly always Cade) |
+| 1 | Green, Prince, Smith, Jones, Lanier, Duncan, Javonte, Taurean, Ugonna, JC (John Collins), DJ (Daniss Jenkins), Langdon (GM), Gores (owner) |
+| 1, game words for every team | PTS, REB, AST (box-score lines) |
+
+Player names are roster words, so they switch off if the player leaves. Not added: "AT"
+for Ausar (matching ignores capitals, so it would match "at").
+
 Unchanged: Jetstream and the cursor, whole-word matching, the threshold of 3, English only,
 deletes and edits, tiers moving up fast and down slowly, the 90-day rule, no names in the
 repo.
