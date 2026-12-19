@@ -10,7 +10,7 @@ tiers) are done, and so is step 4b part 1 (all 30 teams: scoring, the new schema
 tiers). So are step 4b part 2 (games, game windows, opponents) and step 5 (the feed
 server, all 30 feeds). Step 6, Pi setup, is running on the Pi since 2026-12-19: the
 listener and both timers; the feed server waits for the hostname decision (step 7). Next:
-the moderation plan. This file records
+the moderation plan, after the first week of saved posts (about 2026-12-26). This file records
 the decisions made so far, so they don't depend on any one chat session.
 
 ## How it fits together
@@ -495,7 +495,8 @@ gameday window opens. Traded players' words move to their new team the same day.
 ## Open items
 
 - How howardDB's ingest carries deletions through (see howardDB integration).
-- **Moderation plan, to be designed in its own session** (before launch). Starting points
+- **Moderation plan, to be designed in its own session** (before launch), after the first
+  week of saved posts (about 2026-12-26), so it starts from real examples. Starting points
   from the 19 Dec discussion, not decisions: no general swearing filter (negative fan
   sentiment stays); egregious posts (slurs, harassment, spam) kept for analysis but not
   served; a private hide list for the owner. **Requirement:** people can flag posts back
@@ -511,7 +512,7 @@ gameday window opens. Traded players' words move to their new team the same day.
 
 Step 6 (Pi setup, 2026-12-19): the listener and both timers run on the Pi (see "On the
 Pi" under the hosting plan). The feed server's unit is installed but not started until the
-hostname is decided. Next: the moderation plan, then step 7, publishing all 30 feeds
+hostname is decided. Next: the moderation plan after the first week of saved posts (about 2026-12-26), then step 7, publishing all 30 feeds
 (decide the hostname, fill in `feed.env`, start the server, Tailscale Funnel).
 
 ## At launch
