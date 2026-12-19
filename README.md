@@ -9,8 +9,8 @@ Status: **building**. Listener steps 1 (connect), 2 (scoring), 3 (database) and 
 tiers) are done, and so is step 4b part 1 (all 30 teams: scoring, the new schema, per-team
 tiers). So are step 4b part 2 (games, game windows, opponents) and step 5 (the feed
 server, all 30 feeds). Step 6, Pi setup, is running on the Pi since 2026-12-19: the
-listener and both timers. Step 7 (going live: Funnel and the publish script) is built and
-in review on the `step-7-publish` branch, to go live 2026-12-19. Then the moderation plan,
+listener and both timers. Step 7 (going live: Funnel, the publish script, show more / show
+less feedback) is merged; going live 2026-12-19 (see "Going live"). Then the moderation plan,
 after the first week of saved posts (about 2026-12-26). This file records
 the decisions made so far, so they don't depend on any one chat session.
 
