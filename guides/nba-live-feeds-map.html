@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nba-live-feeds map</title>
+<meta name="claude:search" content="A visual map of a personal Bluesky custom feed for live Detroit Pistons chatter, built on a Raspberry Pi with Python and SQLite. Tabs show the build steps and their status, how a post gets scored and let in (with a live scorer you can type into), the weekly account tiers, the repository's folders, the machines and how they connect, and the database tables. Built parts are drawn solid and planned parts dashed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceff6,#0f1422);--card:light-dark(#ffffff,#18203a);--ink:light-dark(#111a30,#e9edf7);--mute:light-dark(#4f5a74,#a3adc6);--rule:light-dark(#cdd4e4,#2c3756);--hot:light-dark(#c8102e,#ff5a6e);--plan:light-dark(#7d869c,#8a93ab);--tint:light-dark(#fbe7ea,#3a1820);--pur:light-dark(#1d428a,#8fb1ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+code,.mono{font-family:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+header,main,footer{padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{padding-block:28px 0;background:#1d428a;color:#f2f5ff}
+h1,h2{font-weight:700;line-height:1.05;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,34px);margin-bottom:10px}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lede{color:#cdd9f5;font-size:17px;margin-top:12px}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 22px;font-size:14.5px;color:#cdd9f5}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:26px;height:14px;border:2px solid #f2f5ff;border-radius:3px}.sw.p{border-style:dashed;border-color:#9fb2dc}.sw.h{border-color:#ff5a6e;background:#ff5a6e}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#cdd9f5;text-decoration:none;padding:12px 16px;min-height:44px;font-weight:500;border-radius:6px 6px 0 0}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+nav a:hover{color:#fff}nav a[aria-current]:hover{color:var(--ink)}
+nav a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #ff5a6e;outline-offset:2px}
+main{padding-block:28px 48px}
+section[hidden]{display:none}
+.intro{display:grid;gap:8px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-bottom:22px}
+.intro p{color:var(--mute)}
+.card{background:var(--card);border-radius:10px;padding:clamp(16px,2.5vw,28px)}
+.cols{display:grid;gap:22px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.plan-tag{display:inline-block;font-size:12.5px;font-weight:500;color:var(--plan);border:1.5px dashed var(--plan);border-radius:20px;padding:0 8px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+ul.tree,ul.tree ul{list-style:none;margin:0;padding:0}
+ul.tree ul{margin-left:12px;padding-left:16px;border-left:1.5px solid var(--rule)}
+ul.tree li{padding:5px 0}
+.n{font-family:"Geist Mono",ui-monospace,Menlo,monospace;font-weight:500;font-size:15px}
+.n.dir{color:var(--pur)}
+.d{display:block;color:var(--mute);font-size:14.5px;line-height:1.45;max-width:64ch}
+li.p>.n{color:var(--plan);border-bottom:1.5px dashed var(--plan)}
+li.p>.d{color:var(--plan)}
+.notes{display:grid;gap:16px}
+.note{border-top:2px solid var(--pur);padding-top:10px}
+.note.hot{border-top-color:var(--hot)}
+.note p{font-size:15px;color:var(--mute);margin:0}
+figure{margin:0}
+svg.dia{display:block;width:100%;min-width:820px;height:auto;color:var(--ink);font-family:Geist,system-ui,sans-serif}
+svg .box{fill:var(--card);stroke:var(--pur);stroke-width:2}
+svg .box.p{stroke:var(--plan);stroke-dasharray:7 5}
+svg .box.hot{stroke:var(--hot);stroke-width:3}
+svg .inner{fill:var(--bg);stroke:none}
+svg .inner.p{fill:none;stroke:var(--plan);stroke-dasharray:5 4;stroke-width:1.5}
+svg text{fill:currentColor;font-size:13px}
+svg .t{font-size:15.5px;font-weight:700}
+svg .s{fill:var(--mute);font-size:12.5px}
+svg .pl{fill:var(--plan)}
+svg .hl{fill:var(--pur);font-weight:700}
+svg .ar{stroke:currentColor;stroke-width:2;fill:none}
+svg .ar.p{stroke:var(--plan);stroke-dasharray:7 5}
+svg .ar.hot{stroke:var(--hot);stroke-width:3}
+svg .lab{font-size:12px;fill:var(--mute)}
+figcaption{color:var(--mute);font-size:14.5px;margin-top:12px;max-width:90ch}
+.layers{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:22px}
+.layer{border-top:3px solid var(--pur);padding-top:12px}
+.layer.p{border-top:3px dashed var(--plan)}
+.layer p{font-size:15px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:500;color:var(--mute)}
+.mt{margin-top:26px}
+footer{padding-block:20px 36px;color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 5px}}
+@media(prefers-reduced-motion:no-preference){section{animation:fade .18s ease-out}@keyframes fade{from{opacity:0;transform:translateY(4px)}}}
+ul.rules{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+ul.rules li{border-left:3px solid var(--pur);padding:2px 0 2px 12px;font-size:15px;color:var(--mute)}
+ul.rules b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:4px 0 10px;font-size:13.5px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.st{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;vertical-align:-1px}
+.st.done{background:var(--hot)}
+.st.next{border:2.5px solid var(--hot)}
+.st.planned{border:1.5px dashed var(--plan)}
+.st.later{border:1.5px dotted var(--plan)}
+ol.phase-list{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:16px}
+.ph{background:var(--card);border-radius:10px;padding:clamp(16px,2.5vw,26px);display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 18px;border-left:4px solid var(--rule)}
+.ph.done{border-left-color:var(--hot)}.ph.next{border-left-color:var(--pur);box-shadow:inset 0 0 0 2px var(--tint)}.ph.planned,.ph.later{border-left:4px dashed var(--plan)}
+.ph .num{font-family:"Geist Mono",ui-monospace,monospace;font-weight:500;font-size:28px;line-height:1;color:var(--pur)}
+.ph h3{font-size:21px;margin:0 0 4px}
+.ph .pr{font-weight:500;margin:0 0 10px}
+.ph ul{margin:0 0 10px;padding-left:20px;color:var(--mute);font-size:15px;max-width:76ch}
+.ph ul li{margin:3px 0}
+.ph .done-when{font-size:14.5px;border-left:3px solid var(--hot);background:var(--tint);padding:8px 12px;margin:0 0 10px;max-width:76ch}
+.ph .chips{font-size:13.5px;color:var(--mute);display:inline-flex;gap:6px;align-items:center}
+@media(max-width:560px){.ph{grid-template-columns:1fr}.ph .num{font-size:22px}}
+/* progress strip */
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:6px;margin-top:6px}
+.strip a{display:block;text-decoration:none;color:var(--ink);padding:10px 10px 8px;border-top:4px solid var(--rule);font-size:13.5px;line-height:1.3;min-height:44px}
+.strip a.done{border-top-color:var(--hot)}.strip a.next{border-top-color:var(--pur)}.strip a.planned,.strip a.later{border-top-style:dashed;border-top-color:var(--plan);color:var(--mute)}
+.strip b{display:block;font-family:"Geist Mono",ui-monospace,monospace;font-weight:500}
+/* scorer */
+.scorer{display:grid;gap:22px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+@media(max-width:860px){.scorer{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;min-height:120px;font:16px/1.5 Geist,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:8px;padding:12px;resize:vertical}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.ex button,.tog{font:inherit;font-size:14px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);border-radius:20px;padding:8px 12px;min-height:44px;cursor:pointer}
+.ex button:hover{border-color:var(--pur)}
+.tog{display:inline-flex;align-items:center;gap:8px;border-radius:8px}
+.tog input{width:18px;height:18px;accent-color:var(--hot)}
+.big{font-size:56px;font-weight:700;line-height:1;font-family:"Geist Mono",ui-monospace,monospace}
+.verdict{font-size:20px;font-weight:700;margin:8px 0 4px}
+.verdict.in{color:var(--hot)}
+.meter{display:flex;gap:4px;margin:12px 0}
+.meter i{flex:1;height:12px;border-radius:3px;background:var(--rule)}
+.meter i.on{background:var(--hot)}
+.meter i.line{outline:2px solid var(--ink);outline-offset:1px}
+.hits{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.hits li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--rule);padding:5px 0;font-size:15px}
+.hits li span:first-child{font-family:"Geist Mono",ui-monospace,monospace}
+.hits li.sup{color:var(--plan);text-decoration:line-through}
+mark{background:var(--tint);color:inherit;border-bottom:2px solid var(--hot);padding:0 1px}
+.echo{background:var(--bg);border-radius:8px;padding:12px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:3em}
+/* tiers */
+.scale{position:relative;margin:18px 0 8px}
+.row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule)}
+.row .lbl{font-size:14.5px}
+.row .lbl small{display:block;color:var(--mute);font-size:13px}
+.track{position:relative;height:22px;background:linear-gradient(90deg,transparent calc(10% - 1px),var(--rule) calc(10% - 1px) 10%,transparent 10%,transparent calc(25% - 1px),var(--rule) calc(25% - 1px) 25%,transparent 25%,transparent calc(50% - 1px),var(--ink) calc(50% - 1px) 50%,transparent 50%)}
+.track b{position:absolute;top:4px;height:14px;border-radius:7px;background:var(--pur)}
+.track b.w{background:var(--hot)}
+.axis{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px;font-size:12.5px;color:var(--mute)}
+.axis div{position:relative;height:18px}
+.axis span{position:absolute;transform:translateX(-50%)}
+.bands{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-top:8px}
+.bands div{padding:14px 16px 14px 0;border-top:4px solid var(--pur)}
+.bands div+div{padding-left:16px;border-left:1px solid var(--rule)}
+.bands div.w{border-top-color:var(--hot)}
+.bands div.e{border-top:4px dashed var(--plan)}
+@media(max-width:520px){.bands div+div{padding-left:0;border-left:0}.row,.axis{grid-template-columns:minmax(0,110px) minmax(0,1fr)}}
+.bands b{display:block;font-size:36px;line-height:1;margin-bottom:6px;font-family:"Geist Mono",ui-monospace,monospace;font-weight:500}
+.bands p{font-size:14.5px;color:var(--mute);margin:0}
+td.k{font-family:"Geist Mono",ui-monospace,monospace;font-weight:500;white-space:nowrap}
+td.new{border-left:3px solid var(--hot)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>nba-live-feeds, mapped</h1>
+  <p class="lede">A Bluesky feed of live Detroit Pistons chatter: what's built, how a post gets in, who gets in automatically, where the code lives and which machine does what. Drawn from the repo as of 19 Dec 2026, after step 4a.</p>
+  <div class="key">
+    <span><i class="sw"></i>Built (in the repo)</span>
+    <span><i class="sw p"></i>Planned, not built yet</span>
+    <span><i class="sw h"></i>The part to notice</span>
+  </div>
+  <nav aria-label="Views">
+    <a href="#plan">Build steps</a>
+    <a href="#scoring">How a post gets in</a>
+    <a href="#tiers">Account tiers</a>
+    <a href="#folders">Repo folders</a>
+    <a href="#machines">Machines</a>
+    <a href="#data">Database</a>
+  </nav>
+</div></header>
+
+<main><div class="wrap">
+
+<section id="v-plan">
+  <div class="intro">
+    <div><h2>Four steps built, the matching rules next</h2><p>The listener reads every new Bluesky post, scores it and saves the Pistons ones. Step 4 finishes the matching rules before anything goes live: the account tiers are done, the bio bonus and the game windows are next. Then the feed server, the Pi and publishing.</p></div>
+    <div><p>Each step goes to a review branch first, is explained before it's built, and merges into <code>main</code> only after the owner approves. Steps are in order but have no dates.</p></div>
+  </div>
+
+  <div class="card">
+    <h3>Where it stands</h3>
+    <div class="legend" id="st-legend"></div>
+    <div class="strip" id="strip"></div>
+  </div>
+
+  <div class="card mt">
+    <h3>Ground rules</h3>
+    <ul class="rules" id="rules"></ul>
+  </div>
+
+  <ol class="phase-list" id="phase-list"></ol>
+</section>
+
+<section id="v-scoring" hidden>
+  <div class="intro">
+    <div><h2>A post needs 3 points, or an author in an active tier</h2><p>Every word in <code>feed/rules.toml</code> carries points. A post that adds up to 3 or more is saved; most of Bluesky scores 0. In a test on 40,000 random English posts, none reached 3.</p></div>
+    <div><p>Matching is whole words, any capitals, with an optional <code>'s</code>. Each phrase counts once, and a shorter phrase inside a longer match doesn't count again, so "Cade Cunningham" is 3, not 3 + 2.</p></div>
+  </div>
+
+  <div class="card scorer">
+    <div>
+      <h3>Try it: type a post</h3>
+      <label for="post" style="color:var(--mute);font-size:15px">The same rules and matching as <code>feed/scoring.py</code>, run in your browser.</label>
+      <textarea id="post" spellcheck="false">Cade's floater at the buzzer, Duren with 14 rebounds. Deeetroit!</textarea>
+      <div class="ex" id="examples"></div>
+      <label class="tog"><input type="checkbox" id="writer"> The author is in the writer tier</label>
+      <div class="echo" id="echo" aria-live="polite"></div>
+    </div>
+    <div>
+      <div class="big" id="pts">0</div>
+      <div class="meter" id="meter" aria-hidden="true"></div>
+      <div class="verdict" id="verdict"></div>
+      <p id="why" style="color:var(--mute);font-size:15px"></p>
+      <ul class="hits" id="hits"></ul>
+    </div>
+  </div>
+
+  <div class="card mt"><figure class="scroll">
+    <svg class="dia" viewBox="0 0 1200 330" role="img" aria-label="Each Jetstream message is checked in order: delete, edit, author's tier, language, score. Posts from an active tier or scoring 3 or more are saved to SQLite with their matched phrases.">
+      <defs>
+        <marker id="sh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        <marker id="shh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8102e"/></marker>
+        <marker id="shp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a93ab"/></marker>
+      </defs>
+      <rect class="box" x="20" y="40" width="150" height="90" rx="8"/>
+      <text class="t" x="36" y="68">Jetstream</text>
+      <text class="s" x="36" y="90">every new post,</text><text class="s" x="36" y="108">edit and delete</text>
+
+      <rect class="box" x="210" y="40" width="150" height="90" rx="8"/>
+      <text class="t" x="226" y="68">Delete?</text>
+      <text class="s" x="226" y="90">if we saved it: drop</text><text class="s" x="226" y="108">its text, mark deleted</text>
+
+      <rect class="box" x="400" y="40" width="150" height="90" rx="8"/>
+      <text class="t" x="416" y="68">Author's tier</text>
+      <text class="s" x="416" y="90">reloaded every</text><text class="s" x="416" y="108">10 minutes</text>
+
+      <rect class="box" x="590" y="40" width="150" height="90" rx="8"/>
+      <text class="t" x="606" y="68">Language</text>
+      <text class="s" x="606" y="90">English or untagged;</text><text class="s" x="606" y="108">others skipped</text>
+
+      <rect class="box" x="780" y="40" width="150" height="90" rx="8"/>
+      <text class="t" x="796" y="68">Score</text>
+      <text class="s" x="796" y="90">rules.toml points;</text><text class="s" x="796" y="108">need 3+</text>
+
+      <rect class="box hot" x="1010" y="40" width="170" height="90" rx="8"/>
+      <text class="t" x="1026" y="68">Saved</text>
+      <text class="s" x="1026" y="90">posts + post_matches</text><text class="s" x="1026" y="108">in SQLite</text>
+
+      <path class="ar" d="M170 85H206" marker-end="url(#sh)"/>
+      <path class="ar" d="M360 85H396" marker-end="url(#sh)"/><text class="lab" x="364" y="76">create</text>
+      <path class="ar" d="M550 85H586" marker-end="url(#sh)"/><text class="lab" x="554" y="76">none</text>
+      <path class="ar" d="M740 85H776" marker-end="url(#sh)"/><text class="lab" x="744" y="76">ok</text>
+      <path class="ar hot" d="M930 85H1004" marker-end="url(#shh)"/><text class="lab" x="940" y="76">3 or more</text>
+      <path class="ar hot" d="M475 40V18H1095V36" marker-end="url(#shh)"/><text class="lab" x="560" y="14">writer: saved whatever it scores or its language, marked via_tier</text>
+
+      <text class="lab" x="226" y="152">edits are ignored:</text><text class="lab" x="226" y="168">a post keeps its first text</text>
+      <text class="lab" x="796" y="152">under 3: dropped</text>
+
+      <rect class="box p" x="590" y="200" width="340" height="110" rx="8"/>
+      <text class="t pl" x="606" y="226">Step 4b and 4c add points</text>
+      <text class="s" x="606" y="250">Bio bonus: a 1-2 point post whose author's bio says</text>
+      <text class="s" x="606" y="268">Pistons gets +2 (Detroit +1). Game days: opponent</text>
+      <text class="s" x="606" y="286">names score, and gameday or gametime accounts get in.</text>
+      <path class="ar p" d="M855 200V134" marker-end="url(#shp)"/>
+      <rect class="box p" x="400" y="200" width="150" height="110" rx="8"/>
+      <text class="t pl" x="416" y="226">Game windows</text>
+      <text class="s" x="416" y="250">gameday 8am-midnight;</text>
+      <text class="s" x="416" y="268">gametime from 1h</text>
+      <text class="s" x="416" y="286">before tipoff, 6h</text>
+      <path class="ar p" d="M475 200V134" marker-end="url(#shp)"/>
+    </svg>
+    <figcaption>One message at a time, in this order. The cursor (how far the stream has been read) is saved about once a minute and on shutdown; after a restart the listener resumes 5 seconds early, and posts it already has are skipped.</figcaption>
+  </figure></div>
+
+  <div class="layers">
+    <div class="layer"><h3>3 points: in on its own</h3><p>Pistons, Piston, Ausar, Duren, LCA, Little Caesars Arena, Deeetroit, #Pistons, "Detroit basketball", "bball Paul", and every player's full name from the roster.</p></div>
+    <div class="layer"><h3>2 points: needs one more</h3><p>Cade, JB, Tolu, Ebuka, Chaz, Specter, the Cruise. Common enough as words or names that they need backup.</p></div>
+    <div class="layer"><h3>1 point: backup only</h3><p>Detroit, players' first or last names that are common (Holland, Reed, Jalen), roster nicknames (Woo, Red Velvet) and game words: halftime, rebounds, free throws, from deep, injury report.</p></div>
+  </div>
+</section>
+
+<section id="v-tiers" hidden>
+  <div class="intro">
+    <div><h2>Accounts earn their way in by what share of their posts is Pistons</h2><p>No hand-kept creator list. Every Sunday a job reads each candidate's last 30 days of posts, scores them with the same rules, and sorts them by share: Pistons posts out of all their posts.</p></div>
+    <div><p>Moving up happens the week it's earned. Moving down waits for two weeks in a row below the line. A silent account keeps its tier for 90 days, so the offseason doesn't wipe the list. No account names are in the repo: who is where lives only in the database.</p></div>
+  </div>
+
+  <div class="card">
+    <h3>The cutoffs, against the people they were measured on</h3>
+    <p style="color:var(--mute);font-size:15px">Share of posts scoring 3+ on words alone, last 30 days, December 2026. Each bar is the range a group fell in. The lines mark 10%, 25% and the 50% writer cutoff.</p>
+    <div id="groups"></div>
+    <div class="axis"><div></div><div id="axis"></div></div>
+  </div>
+
+  <div class="card mt">
+    <h3>The three tiers and the first real run</h3>
+    <p style="color:var(--mute);font-size:15px">19 Dec 2026, scratch database: 274 accounts checked in a few minutes, no errors.</p>
+    <div class="bands" id="bands"></div>
+  </div>
+
+  <div class="cols mt">
+    <div class="card"><figure class="scroll">
+      <svg class="dia" style="min-width:560px" viewBox="0 0 640 270" role="img" aria-label="Candidates come from local seeds and pins, accounts already in a tier, frequent authors in the database, and accounts followed by two or more top-tier accounts; at most 500 are checked each Sunday.">
+        <defs><marker id="th" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <rect class="box" x="10" y="10" width="250" height="52" rx="8"/><text class="t" x="24" y="34">1 · Seeds and pins</text><text class="s" x="24" y="52">accounts.local.toml (gitignored)</text>
+        <rect class="box" x="10" y="72" width="250" height="52" rx="8"/><text class="t" x="24" y="96">2 · Already in a tier</text><text class="s" x="24" y="114">re-checked every week</text>
+        <rect class="box" x="10" y="134" width="250" height="52" rx="8"/><text class="t" x="24" y="158">3 · Frequent authors</text><text class="s" x="24" y="176">3+ posts saved by the listener</text>
+        <rect class="box" x="10" y="196" width="250" height="60" rx="8"/><text class="t" x="24" y="220">4 · Shared follows</text><text class="s" x="24" y="238">followed or packed by 2+ writer</text><text class="s" x="24" y="252">or gameday accounts</text>
+        <rect class="box hot" x="360" y="70" width="270" height="130" rx="10"/>
+        <text class="t" x="378" y="98">feed/tiers.py · Sundays ~4am</text>
+        <text x="378" y="124">up to 500 accounts, in this order</text>
+        <text class="s" x="378" y="146">30 days of posts each, from</text>
+        <text class="s" x="378" y="164">Bluesky's public API (no login)</text>
+        <text class="s" x="378" y="186">→ accounts, tier_changes, the log</text>
+        <path class="ar" d="M260 36H310V120H356" marker-end="url(#th)"/>
+        <path class="ar" d="M260 98H310"/><path class="ar" d="M260 160H310V120"/><path class="ar" d="M260 226H310V160"/>
+      </svg>
+      <figcaption>Pins and blocks override the numbers when needed. Until the game windows exist (step 4c), only writers are auto-in; the other two tiers are sorted and stored.</figcaption>
+    </figure></div>
+    <div class="notes">
+      <div class="note hot"><h3>Why 50% for writers</h3><p>Only beat writers reached it. The most dedicated fans topped out around 40%, and national NBA writers sit at 2-6%, so they stay word-only.</p></div>
+      <div class="note"><h3>Writers' posts skip the checks</h3><p>Every post from a writer is saved, whatever it scores and whatever language, so no article link is missed. Each is marked <code>via_tier='writer'</code> with its real score kept, so it's easy to see later how many would have got in anyway.</p></div>
+      <div class="note"><h3>Stored by DID</h3><p>Handles can change; an account's DID can't. The handle is kept only as the latest known name, for the weekly report.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-folders" hidden>
+  <div class="intro">
+    <div><h2>The repo: Python and SQL, public, no names</h2><p>GitHub holds <code>JakesEmporium/nba-live-feeds</code>, renamed from pistons-live-feed on 19 Dec 2026 with an eye to more teams. It is public, so a scan runs before every commit and on every push, and anything personal lives in gitignored local files.</p></div>
+    <div><p>Read it top to bottom as the order things happen: <b>rules.toml</b> says what counts, <b>listener</b> reads and scores, <b>db</b> and <b>schema</b> keep it, <b>tiers</b> re-sorts accounts weekly, and the <b>README</b> remembers every decision.</p></div>
+  </div>
+  <div class="cols">
+    <div class="card"><ul class="tree" id="repo-tree"></ul></div>
+    <div class="notes">
+      <div class="note hot"><h3>Words live in rules.toml, not in code</h3><p>Every phrase, its points, the threshold and the tier cutoffs are in one file. Changing a word is a one-line diff the owner can read, and the code never needs touching.</p></div>
+      <div class="note"><h3>.local files hold the real values</h3><p><code>accounts.local.toml</code> (seed, pin and block handles) and <code>.gitleaks.local.toml</code> (names the scan looks for) are gitignored. Each has a committed <code>.example</code> twin with fake values showing the shape.</p></div>
+      <div class="note"><h3>The scan on GitHub</h3><p>The <code>pii-scan</code> action rebuilds the private rules from a repository secret, so CI checks for the same personal values as the pre-commit hook without them ever being committed.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-machines" hidden>
+  <div class="intro">
+    <div><h2>The machines: the Pi does everything live</h2><p>One Raspberry Pi 4 will run the listener, the weekly tier job and the feed server, all reading and writing one SQLite file. Bluesky's servers ask it for the feed through a public HTTPS address from Tailscale Funnel.</p></div>
+    <div><p>Today the listener and tier job run on development machines; the Pi setup, the feed server and Funnel are the last steps before launch. howardDB, on the same Pi, will read the feed's database read-only and copy posts into its bronze layer.</p></div>
+  </div>
+  <div class="card"><figure class="scroll">
+    <svg class="dia" viewBox="0 0 1100 560" role="img" aria-label="Jetstream streams posts to the listener on the Pi, which writes SQLite; the tier job reads Bluesky's public API weekly; the feed server answers Bluesky's app servers through Tailscale Funnel, which serve the feed to your phone; howardDB reads the SQLite read-only; GitHub holds the code.">
+      <defs>
+        <marker id="mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        <marker id="mhp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a93ab"/></marker>
+        <marker id="mhh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8102e"/></marker>
+      </defs>
+      <!-- sources -->
+      <rect class="box" x="20" y="30" width="220" height="80" rx="8"/>
+      <text class="t" x="36" y="58">Jetstream</text><text class="s" x="36" y="78">Bluesky's public post stream</text><text class="s" x="36" y="96">one websocket, all posts</text>
+      <rect class="box" x="20" y="140" width="220" height="80" rx="8"/>
+      <text class="t" x="36" y="168">Bluesky public API</text><text class="s" x="36" y="188">profiles, posts, follows</text><text class="s" x="36" y="206">no login</text>
+      <rect class="box p" x="20" y="250" width="220" height="80" rx="8"/>
+      <text class="t pl" x="36" y="278">ESPN JSON · step 4c</text><text class="s" x="36" y="298">schedule, tipoffs, rosters</text><text class="s" x="36" y="316">keep last good data</text>
+      <rect class="box" x="20" y="400" width="220" height="110" rx="8"/>
+      <text class="t" x="36" y="428">GitHub</text><text x="36" y="450">JakesEmporium/nba-live-feeds</text><text class="s" x="36" y="470">public, code only</text><text class="s" x="36" y="490">pii-scan on every push</text>
+      <!-- pi -->
+      <rect class="box hot" x="330" y="20" width="380" height="500" rx="10"/>
+      <text class="t" x="350" y="50">Raspberry Pi 4 · PI_HOST</text>
+      <text class="s" x="350" y="70">Python 3.13 · own system user · on Tailscale</text>
+      <rect class="inner" x="350" y="88" width="340" height="50" rx="6"/>
+      <text x="364" y="110">listener · systemd service</text><text class="s" x="364" y="128">scores posts, saves Pistons ones</text>
+      <rect class="inner" x="350" y="148" width="340" height="50" rx="6"/>
+      <text x="364" y="170">tiers · systemd timer, Sundays</text><text class="s" x="364" y="188">re-sorts accounts</text>
+      <rect class="inner p" x="350" y="208" width="340" height="50" rx="6"/>
+      <text class="pl" x="364" y="230">ESPN fetch · before every game · planned</text><text class="s" x="364" y="248">opponent, tipoff, both rosters</text>
+      <rect class="inner" x="350" y="268" width="340" height="62" rx="6"/>
+      <text class="hl" x="364" y="292">feed.sqlite · WAL mode</text><text class="s" x="364" y="312">posts, matches, accounts, tiers, cursor</text>
+      <rect class="inner p" x="350" y="340" width="340" height="50" rx="6"/>
+      <text class="pl" x="364" y="362">feed server · systemd service · planned</text><text class="s" x="364" y="380">getFeedSkeleton, did.json</text>
+      <rect class="inner p" x="350" y="400" width="340" height="50" rx="6"/>
+      <text class="pl" x="364" y="422">Tailscale Funnel · planned</text><text class="s" x="364" y="440">public HTTPS at a hostname that never changes</text>
+      <rect class="inner p" x="350" y="460" width="340" height="44" rx="6"/>
+      <text class="pl" x="364" y="487">howardDB ingest · reads SQLite read-only</text>
+      <!-- right side -->
+      <rect class="box p" x="800" y="340" width="280" height="110" rx="8"/>
+      <text class="t pl" x="816" y="368">Bluesky app servers</text><text class="s" x="816" y="390">ask the feed server for post</text><text class="s" x="816" y="408">addresses, fill in the posts</text><text class="s" x="816" y="426">feed record on the owner's account</text>
+      <rect class="box p" x="800" y="470" width="280" height="70" rx="8"/>
+      <text class="t pl" x="816" y="498">You, scrolling</text><text class="s" x="816" y="518">the feed in any Bluesky app</text>
+      <rect class="box" x="800" y="30" width="280" height="120" rx="8"/>
+      <text class="t" x="816" y="58">Linux desktop</text><text class="s" x="816" y="78">clone with pre-commit scan</text><text x="816" y="104">review branches, run tests</text><text class="s" x="816" y="124">SSH to the Pi over Tailscale</text>
+      <rect class="box" x="800" y="180" width="280" height="110" rx="8"/>
+      <text class="t" x="816" y="208">iPhone</text><text class="s" x="816" y="228">Tailscale admin console:</text><text class="s" x="816" y="246">SSH to the Pi from anywhere</text><text class="s" x="816" y="270">and, later, the feed itself</text>
+      <!-- arrows -->
+      <path class="ar hot" d="M240 70H346" marker-end="url(#mhh)"/><text class="lab" x="250" y="62">websocket</text>
+      <path class="ar" d="M240 180H346" marker-end="url(#mh)"/><text class="lab" x="250" y="172">weekly</text>
+      <path class="ar p" d="M240 290H300V233H346" marker-end="url(#mhp)"/><text class="lab" x="250" y="282">daily</text>
+      <path class="ar" d="M240 455H300V500" /><text class="lab" x="250" y="447">git pull</text>
+      <path class="ar hot" d="M520 138V264" marker-end="url(#mhh)"/>
+      <path class="ar p" d="M710 395H796" marker-end="url(#mhp)"/><text class="lab" x="720" y="387">post URIs</text>
+      <path class="ar p" d="M940 450V466" marker-end="url(#mhp)"/>
+      <path class="ar" d="M796 90H740V60H714" marker-end="url(#mh)"/><text class="lab" x="726" y="52">SSH</text>
+    </svg>
+    <figcaption>The feed server will return only post addresses; Bluesky's own servers fill in the text, images and likes. That's why the Pi can be small: it never serves a timeline, only a list. PI_HOST stands in for the Pi's real name, which stays out of the repo.</figcaption>
+  </figure></div>
+
+  <div class="layers">
+    <div class="layer"><h3>Two programs, one file</h3><p>The listener and the feed server will run as separate systemd services sharing one SQLite file in WAL mode, so a listener restart never blanks the feed.</p></div>
+    <div class="layer"><h3>Easy on the SD card</h3><p>The cursor is saved once a minute, not per post. Deletes are checked with a read first, since almost none are for posts the feed saved.</p></div>
+    <div class="layer p"><h3>One hostname, forever</h3><p>The feed is published as <code>did:web:&lt;hostname&gt;</code>. Once published that hostname can't change, which is why Funnel's stable address was picked.</p></div>
+  </div>
+</section>
+
+<section id="v-data" hidden>
+  <div class="intro">
+    <div><h2>The database: five tables in one SQLite file</h2><p>Defined in plain SQL in <code>feed/schema.sql</code>; every read and write is in <code>feed/db.py</code>. Posts are kept forever for now: they're small, and howardDB wants the history.</p></div>
+    <div><p>howardDB will copy saved posts into <code>raw/domain=social/source=bluesky/dataset=pistons_listener</code> and then <code>bronze_social.bluesky_pistons_listener</code>, where they can meet NBA data in gold.</p></div>
+  </div>
+  <div class="card"><div class="scroll"><table id="tables"></table></div></div>
+  <div class="layers">
+    <div class="layer"><h3>Deletes are respected</h3><p>When an author deletes a saved post, its text becomes NULL and <code>deleted_at</code> is set; the row stays so howardDB can see the flag and remove its copy. Open item: exactly how howardDB carries that through.</p></div>
+    <div class="layer"><h3>Edits are ignored</h3><p>Bluesky added editing in December 2026. A saved post keeps its original text; edits are rare enough not to matter.</p></div>
+    <div class="layer"><h3>Tuning is a query</h3><p>One row per matched phrase in <code>post_matches</code> makes "which phrase lets in the most posts?" a GROUP BY. The red edge marks columns and tables new in step 4a.</p></div>
+  </div>
+</section>
+
+</div></main>
+<footer><div class="wrap">Sources: <code>README.md</code>, <code>TODO.md</code>, <code>feed/</code> and <code>tests/</code> in JakesEmporium/nba-live-feeds at step 4a (19 Dec 2026). Account names, the Pi's name and the tailnet are left out on purpose. Lives in the repo at <code>guides/nba-live-feeds-map.html</code>; update it when a step is built.</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+// ---- build steps ----
+const stLabel={done:'Built',next:'Next up',planned:'Planned',later:'Later'};
+$('st-legend').innerHTML=Object.keys(stLabel).map(s=>`<span><i class="st ${s}"></i>${stLabel[s]}</span>`).join('');
+const rules=[
+ ['No personal data in the repo.','No surname, address, email, phone, IPs, hostnames or the Pi\'s name. A gitleaks scan runs on every commit and push.'],
+ ['No account names in the repo.','Only decisions and percentages. Who is in which tier lives in the database and in outside analysis.'],
+ ['Python and plain SQL.','The two languages the owner reads, so every step can be reviewed. No ORM, few libraries, exact versions.'],
+ ['Decide, then build.','Each step is explained with its decisions first, built on a review branch, and merged only after approval.'],
+ ['Every decision in the README.','Nothing depends on remembering a chat session.'],
+ ['Kind to the Pi.','Few writes to the SD card, one SQLite file, systemd for everything that runs.']];
+$('rules').innerHTML=rules.map(([b,t])=>`<li><b>${esc(b)}</b> ${esc(t)}</li>`).join('');
+
+// [num, title, status, principle, [what], done when]
+const steps=[
+ ['1','Connect','done','Read every new Bluesky post from Jetstream and never lose your place.',
+  ['A plain loop on the <code>websockets</code> library: connect, receive, handle.','Reconnect forever, waiting 1, 2, 4… up to 60 seconds.','Cursor saved about once a minute and on shutdown; resume 5 seconds early.'],
+  'Stopped and restarted, the second run picked up at the exact moment the first stopped.'],
+ ['2','Scoring','done','Points per word, kept in one readable file, tested against real posts.',
+  ['<code>feed/rules.toml</code>: tiers of 3, 2 and 1 point, permanent nicknames, the roster and its nicknames.','Whole words, optional <code>\'s</code>, each phrase once, no double count inside a longer match.','English or untagged posts only.'],
+  'Seven hand-scored posts pass; 0 of 40,000 random posts reach 3; 45% of creator posts pass on words alone.'],
+ ['3','Database','done','Save the Pistons posts with everything howardDB will want.',
+  ['SQLite in WAL mode, schema in plain SQL.','Full post details plus one row per matched phrase.','Deletes drop the text and set <code>deleted_at</code>; edits are ignored.'],
+  'Replays are saved once, deletes and the cursor round-trip in tests (26 at the time).'],
+ ['4a','Account tiers','done','Accounts earn auto-in by their share of Pistons posts, re-sorted every week.',
+  ['Writer 50%+, gameday 25%+, gametime 10%+ of 30 days\' posts.','Up the week it\'s earned, down after two weeks below, quiet for 90 days kept.','Writers active now; listener reloads tiers every 10 minutes.'],
+  '46 tests pass; a real run checked 274 accounts: 3 writers, 8 gameday, 5 gametime.'],
+ ['4b','Pistons bio bonus','next','A borderline post gets help when its author clearly follows the Pistons.',
+  ['Posts scoring 1-2 look up the author\'s bio: Pistons, #DetroitBasketball or Deeetroit +2, Detroit +1.','Lookups batched 25 at a time, cached as yes/no flags, never the bio text; re-checked weekly.','A word already scored in the post doesn\'t count again from the bio.'],
+  'The bonus rescues fan replies (15 of 48 in the sample) without letting in Lions or fantasy posts.'],
+ ['4c','Game windows and opponents','planned','On game days the feed opens up: more accounts, and the other team counts.',
+  ['ESPN schedule and both rosters, refreshed before every game; keep the last good data.','Gameday window 8am-midnight Eastern; gametime from 1 hour before tipoff, for 6 hours.','Opponent names score (city + team 3, team 1, players 3 or 1); opponent bio bonus up to +2.'],
+  'A test game day lets in the right posts from both fan bases, and gameday and gametime accounts switch on and off on time.'],
+ ['5','Feed server','planned','Answer Bluesky\'s request for the feed with a list of post addresses.',
+  ['<code>getFeedSkeleton</code>: newest first, deleted posts skipped, paging with a cursor.','<code>/.well-known/did.json</code> and <code>describeFeedGenerator</code>.','A separate program from the listener, reading the same file.'],
+  'The feed renders in a Bluesky app pointed at a test address.'],
+ ['6','Pi setup','planned','Runs on its own and comes back after a reboot.',
+  ['A system user with no login; <code>git clone</code> the public repo, venv from <code>requirements.txt</code>.','systemd: listener and feed server as services, the tier job as a Sunday timer.','Logs in the system journal.'],
+  'Pull the plug, plug it back in, and the feed keeps filling with no one touching it.'],
+ ['7','Publish','planned','A public address that never changes, and the feed record on the owner\'s account.',
+  ['Tailscale Funnel gives the Pi public HTTPS.','Publish the <code>app.bsky.feed.generator</code> record pointing at <code>did:web:&lt;hostname&gt;</code>.','Set a reminder for one month after launch to review and tune.'],
+  'The feed shows up in the Bluesky app on the owner\'s phone.'],
+ ['Later','After launch','later','Improve from real use, then maybe more teams.',
+  ['Trend analysis: suggest new nicknames and hashtags for the owner to approve.','"Show more / show less" interactions, logged with the rules that matched.','The same engine for all 30 teams: one listener, one rules file per team.'],
+  'Decided after the one-month review.']];
+$('strip').innerHTML=steps.map(s=>`<a class="${s[2]}" href="#plan-${s[0]}"><b>${esc(s[0])}</b>${esc(s[1])}</a>`).join('');
+$('phase-list').innerHTML=steps.map(s=>`<li class="ph ${s[2]}" id="plan-${s[0]}"><div class="num">${esc(s[0])}</div><div><h3>${esc(s[1])}</h3><p class="pr">${esc(s[3])}</p><ul>${s[4].map(x=>`<li>${x}</li>`).join('')}</ul><p class="done-when"><b>Done when</b> ${esc(s[5])}</p><div class="chips"><i class="st ${s[2]}"></i>${stLabel[s[2]]}</div></div></li>`).join('');
+
+// ---- scorer (same rules as feed/scoring.py) ----
+const PHRASES={"pistons": 3, "piston": 3, "ausar": 3, "duren": 3, "daniss": 3, "okorie": 3, "huerter": 3, "bickerstaff": 3, "trajan": 3, "lca": 3, "little caesars arena": 3, "#detroitpistons": 3, "#detroitbasketball": 3, "#pistons": 3, "detroit basketball": 3, "deeetroit": 3, "cade": 2, "jb": 2, "tolu": 2, "ebuka": 2, "chaz": 2, "the cruise": 2, "motor city cruise": 2, "specter": 2, "detroit": 1, "holland": 1, "collins": 1, "reed": 1, "robinson": 1, "thompson": 1, "jenkins": 1, "joe": 1, "jalen": 1, "ron": 1, "paul": 1, "jd": 1, "halftime": 1, "turnovers": 1, "rebounds": 1, "assists": 1, "free throws": 1, "buzzer": 1, "layup": 1, "lob": 1, "injury report": 1, "questionable": 1, "starters": 1, "first half": 1, "from deep": 1, "bball paul": 3, "john collins": 3, "cade cunningham": 3, "jalen duren": 3, "javonte green": 3, "elijah harkless": 3, "ronald holland": 3, "ron holland": 3, "kevin huerter": 3, "daniss jenkins": 3, "isaiah joe": 3, "isaac jones": 3, "chaz lanier": 3, "ebuka okorie": 3, "ugonna onyenso": 3, "taurean prince": 3, "paul reed": 3, "duncan robinson": 3, "tolu smith": 3, "ausar thompson": 3, "woo": 1, "red velvet": 1};
+const THRESHOLD=3;
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const PATS=Object.keys(PHRASES).map(p=>[p,new RegExp('(?<![A-Za-z0-9_#])'+reEsc(p)+"(?:'s)?(?![A-Za-z0-9_])",'g')]);
+const score=text=>{
+  const t=text.toLowerCase().replace(/\u2019/g,"'");
+  const spans={};
+  for(const [p,re] of PATS){re.lastIndex=0;const f=[];let m;while((m=re.exec(t))){f.push([m.index,m.index+m[0].length]);}if(f.length)spans[p]=f;}
+  const inside=([s,e],p)=>Object.entries(spans).some(([o,os])=>o!==p&&os.some(([a,b])=>a<=s&&e<=b&&(b-a)>(e-s)));
+  const hits=[],sup=[];let pts=0;
+  for(const [p,f] of Object.entries(spans)){if(f.every(sp=>inside(sp,p))){sup.push(p);continue}hits.push(p);pts+=PHRASES[p];}
+  return {pts,hits,sup,spans};
+};
+const examples=[
+ 'Cade\'s floater at the buzzer, Duren with 14 rebounds. Deeetroit!',
+ 'Cade Cunningham is a problem',
+ 'Halftime in Detroit, rebounds are even',
+ 'Love Ron Holland\'s energy tonight',
+ 'Woo with the layup!',
+ 'Big night for the Lions in Detroit',
+ 'New column: what the trade deadline means',
+ 'Ausar\'s defense is unreal'];
+$('examples').innerHTML=examples.map((e,i)=>`<button type="button" data-i="${i}">${esc(e.length>34?e.slice(0,32)+'…':e)}</button>`).join('');
+const draw=()=>{
+  const text=$('post').value, writer=$('writer').checked, r=score(text);
+  $('pts').textContent=r.pts;
+  $('meter').innerHTML=Array.from({length:6},(_,i)=>`<i class="${i<r.pts?'on':''}${i===THRESHOLD-1?' line':''}"></i>`).join('');
+  const inByScore=r.pts>=THRESHOLD;
+  const v=$('verdict');
+  if(inByScore){v.textContent='Saved: 3 or more';v.className='verdict in'}
+  else if(writer){v.textContent='Saved: the author is a writer';v.className='verdict in'}
+  else{v.textContent=r.pts?'Not saved: '+(THRESHOLD-r.pts)+' short':'Not saved';v.className='verdict'}
+  $('why').textContent=writer&&!inByScore?'Writer posts are saved whatever they score, marked via_tier = writer, with this score kept.':(!inByScore&&r.pts>0?'From step 4b, a 1-2 point post can get +2 if the author\'s bio says Pistons.':'');
+  $('hits').innerHTML=r.hits.sort((a,b)=>PHRASES[b]-PHRASES[a]).map(p=>`<li><span>${esc(p)}</span><span>+${PHRASES[p]}</span></li>`).join('')+r.sup.map(p=>`<li class="sup"><span>${esc(p)}</span><span>inside a longer match</span></li>`).join('');
+  // highlight counted matches
+  const marks=[];for(const p of r.hits)for(const sp of r.spans[p])marks.push(sp);
+  marks.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
+  let out='',pos=0;for(const [s,e] of marks){if(s<pos)continue;out+=esc(text.slice(pos,s))+'<mark>'+esc(text.slice(s,e))+'</mark>';pos=e;}
+  $('echo').innerHTML=(out+esc(text.slice(pos)))||'<span style="color:var(--mute)">Type a post above.</span>';
+};
+$('post').addEventListener('input',draw);$('writer').addEventListener('change',draw);
+$('examples').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('post').value=examples[+b.dataset.i];draw();}});
+draw();
+
+// ---- tiers ----
+const groups=[['Beat writers','active ones',52,100,1],['Pistons creators','fan-made shows, blogs',29,36,0],['Most dedicated fans','top of the fan scan',33,40,0],['Regular fan posters','',13,25,0],['National NBA writers','cover all 30 teams',2,6,0]];
+$('groups').innerHTML=groups.map(([n,s,a,b,w])=>`<div class="row"><div class="lbl">${esc(n)}${s?`<small>${esc(s)}</small>`:''}</div><div class="track"><b class="${w?'w':''}" style="left:${a}%;width:${Math.max(b-a,1.5)}%" title="${a}-${b}%"></b></div></div>`).join('');
+$('axis').innerHTML=[0,10,25,50,75,100].map(x=>`<span style="left:${x}%">${x}%</span>`).join('');
+const bands=[['w','Writer','3','50%+ of posts, at least 5 Pistons posts. Every post auto-in, always.'],['','Gameday','8','25-50%, at least 10 Pistons posts. Auto-in 8am to midnight on game days, from step 4c.'],['','Gametime','5','10-25%, at least 10 Pistons posts. Auto-in from an hour before tipoff, from step 4c.'],['e','No tier','258','Words only. Includes 226 accounts found through shared follows; none qualified yet.']];
+$('bands').innerHTML=bands.map(([c,h,n,p])=>`<div class="${c}"><b>${n}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+
+// ---- repo tree ----
+const repo=[
+ ['nba-live-feeds/','',0,[
+  ['README.md','Every decision so far: architecture, matching rules, tiers, game windows, howardDB, hosting, open items.'],
+  ['TODO.md','The owner\'s short list: things to do by hand (like deleting merged branches).'],
+  ['requirements.txt','The one library the feed needs, at an exact version: websockets 17.4.'],
+  ['requirements-dev.txt','Development only: pytest.'],
+  ['accounts.local.example.toml','The shape of the private seed, pin and block file, with fake handles. The real accounts.local.toml is gitignored.'],
+  ['.gitignore','Keeps out .env, the database, data/, .venv and the two .local files.'],
+  ['.gitleaks.toml, .gitleaks.local.example.toml','The personal-info scan rules: generic patterns committed, real names only in the gitignored local file.'],
+  ['.pre-commit-config.yaml','Runs the scan before every commit.'],
+  ['.github/workflows/pii-scan.yml','The same scan on GitHub for every push, private rules rebuilt from a repository secret.'],
+  ['feed/','The feed\'s code.',0,[
+   ['rules.toml','The word lists and points, the threshold (3) and the tier cutoffs. Edit words here, not in code.'],
+   ['scoring.py','score(text): adds up the points. wanted_language(): English or untagged.'],
+   ['listener.py','Reads Jetstream, handles deletes, checks the author\'s tier, scores and saves. Reconnects and keeps its cursor.'],
+   ['tiers.py','The weekly job: gathers up to 500 accounts, reads their last 30 days, sorts them into tiers, logs a report.'],
+   ['bsky.py','A small reader for Bluesky\'s public API: profiles, recent posts, follows, starter packs.'],
+   ['schema.sql','The five tables, in plain SQL.'],
+   ['db.py','Every database read and write: save a post, mark deleted, the cursor, accounts and tier changes.'],
+   ['bio.py','Step 4b: author bio lookups and the cached yes/no flags.',1],
+   ['games.py','Step 4c: ESPN schedule and rosters, the two windows, opponent signals.',1],
+   ['server.py','Step 5: the feed server.',1]]],
+  ['tests/','pytest, 46 tests, no network.',0,[
+   ['test_scoring.py','The 7 hand-scored posts, whole words, possessives, full names, suffixes, hashtags, nicknames, language.'],
+   ['test_db_listener.py','Saving, replays, deletes, ignored edits, the cursor, writer posts, the old-database upgrade.'],
+   ['test_tiers.py','The cutoffs, up and down, quiet accounts, pins and blocks, shared follows, with made-up accounts and a fake API.']]],
+  ['tools/','',0,[['pii_scan.sh','Runs the scan by hand: --staged before a commit, --all over everything.']]],
+  ['guides/','',0,[['nba-live-feeds-map.html','This page.']]],
+  ['ops/systemd/','Step 6: listener and feed server services, the Sunday tier timer.',1]]]];
+const tree=items=>items.map(([n,d='',p=0,c])=>`<li${p?' class="p"':''}><span class="n${n.endsWith('/')?' dir':''}">${esc(n)}</span>${p?'<span class="plan-tag">planned</span>':''}${d?`<span class="d">${esc(d)}</span>`:''}${c?`<ul>${tree(c)}</ul>`:''}</li>`).join('');
+$('repo-tree').innerHTML=tree(repo);
+
+// ---- tables ----
+const tables=[
+ ['posts','One row per saved post.',[['uri','the post\'s permanent address; the key, so replays save once'],['author_did, created_at, seen_at','who and when'],['text','NULL once the author deletes it'],['is_reply, reply_root','threads'],['langs, score','what it was tagged and scored'],['game_id','filled in from step 4c'],['deleted_at','when the author deleted it'],['via_tier','writer, gameday or gametime if a tier let it in',1]]],
+ ['post_matches','One row per matched phrase per post.',[['uri, phrase, points','for tuning and for howardDB']]],
+ ['state','Small values kept between runs.',[['key, value','the Jetstream cursor lives here']]],
+ ['accounts','Every account the weekly job has checked.',[['did, handle','stored by DID; handle is the latest known'],['tier','writer, gameday, gametime or none'],['posts_30d, pistons_30d, share','last 30 days'],['last_post_at, runs_below','for the 90-day and two-week rules'],['found_via, checked_at','seed, tier, saved_posts or follows']],1],
+ ['tier_changes','Every move up or down, for the weekly report and howardDB.',[['did, handle, old_tier, new_tier','the move'],['share, pistons_30d, reason, changed_at','why and when']],1]];
+$('tables').innerHTML='<tr><th>Table</th><th>Columns</th><th>What for</th></tr>'+tables.map(([t,d,cols,nw])=>cols.map(([c,w,cn],i)=>`<tr>${i?'<td></td>':`<td class="k${nw?' new':''}" rowspan="1">${esc(t)}<br><span style="font-family:Geist,system-ui;font-weight:400;color:var(--mute);font-size:13px;white-space:normal">${esc(d)}</span></td>`}<td class="k${cn?' new':''}">${esc(c)}</td><td>${esc(w)}</td></tr>`).join('')).join('');
+
+// ---- tabs ----
+const views=['plan','scoring','tiers','folders','machines','data'];
+const show=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:(h.startsWith('plan-')?'plan':'plan');views.forEach(x=>{$('v-'+x).hidden=x!==v});document.querySelectorAll('nav a').forEach(a=>{a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})};
+addEventListener('hashchange',()=>{show();const h=location.hash.slice(1);if(h.startsWith('plan-')){const e=$(h);if(e)e.scrollIntoView();}else scrollTo(0,0)});
+show();
+}
+</script>
+</body>
+</html>
