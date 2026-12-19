@@ -173,7 +173,7 @@ td.new{border-left:3px solid var(--hot)}
 
 <section id="v-plan">
   <div class="intro">
-    <div><h2>Matching rules done; the feed server next</h2><p>The listener reads every new Bluesky post, scores it for every NBA team and saves the ones about any team. Step 4 finishes the matching rules before anything goes live: tiers, all-team scoring and the game windows are built. Next, the feed server, the Pi and publishing, and right after launch, a feed for every team.</p></div>
+    <div><h2>Running on the Pi; publishing next</h2><p>The listener reads every new Bluesky post, scores it for every NBA team and saves the ones about any team. It runs on the Pi now, with the games and tier jobs on timers, and the feed server is built. Next, the moderation plan, then the hostname and publishing all 30 feeds.</p></div>
     <div><p>Each step goes to a review branch first, is explained before it's built, and merges into <code>main</code> only after the owner approves. Steps are in order but have no dates.</p></div>
   </div>
 
@@ -471,10 +471,10 @@ const steps=[
  ['5','Feed server','done','Answer Bluesky\'s requests for all 30 feeds with lists of post addresses.',
   ['<code>feed/server.py</code>, Python\'s built-in web server: <code>getFeedSkeleton</code> (newest first, 30 a page, up to 100, a cursor that never skips a post), <code>describeFeedGenerator</code> and <code>/.well-known/did.json</code>.','Feed names like <code>detroit-pistons</code> and <code>miami-heat</code>, a short form where the full name is over 15 characters (<code>la-lakers</code>, <code>okc-thunder</code>).','Listens on the Pi only, reads the database read-only, never reads who is viewing; hostname and the owner\'s DID in a gitignored <code>feed.env</code>.'],
   '104 tests pass, including real requests to a running server; it answered from a database filled by a real listener run.'],
- ['6','Pi setup','next','Runs on its own and comes back after a reboot.',
-  ['A system user with no login; <code>git clone</code> the public repo, venv from <code>requirements.txt</code>.','systemd: listener and feed server as services, the tier job as a Sunday timer.','Logs in the system journal.'],
-  'Pull the plug, plug it back in, and the feed keeps filling with no one touching it.'],
- ['7','Publish','planned','A public address that never changes, and the feed record on the owner\'s account.',
+ ['6','Pi setup','done','Runs on its own and comes back after a reboot.',
+  ['A system user <code>nbafeed</code> with no login; the public repo cloned to <code>/opt</code>, settings in <code>/etc</code>, the database in <code>/var/lib</code>.','systemd units in <code>deploy/</code>: the listener and feed server as services, the games job at 6am and noon Eastern and the tier job Sundays 4am Eastern as timers.','Logs in the system journal. The feed server is installed but waits for the hostname (step 7).'],
+  'Running on the Pi since 2026-12-19: the listener saved posts from its first second, and a restart resumed from its saved cursor.'],
+ ['7','Publish','next','A public address that never changes, and the feed record on the owner\'s account.',
   ['Tailscale Funnel gives the Pi public HTTPS.','Publish 30 <code>app.bsky.feed.generator</code> records, one per team, pointing at <code>did:web:&lt;hostname&gt;</code>.','Set a reminder for one month after launch to review and tune.'],
   'The feeds show up in the Bluesky app on the owner\'s phone.'],
  ['8','The whole NBA','planned','First thing after launch: a general NBA feed, and a review of every team\'s feed (all 30 go live at launch).',
@@ -586,7 +586,7 @@ const repo=[
    ['test_tiers.py','The cutoffs, up and down, quiet accounts, pins and blocks, shared follows, a tier per team, team accounts, per-team cutoffs.']]],
   ['tools/','',0,[['build_rules.py','Makes the generated rules files from ESPN data. Development machines only.'],['pii_scan.sh','Runs the scan by hand: --staged before a commit, --all over everything.']]],
   ['guides/','',0,[['nba-live-feeds-map.html','This page.']]],
-  ['ops/systemd/','Step 6: listener and feed server services, the Sunday tier timer.',1]]]];
+  ['deploy/','systemd units for the Pi: the listener and feed server services, the games and tier timers.']]]];
 const tree=items=>items.map(([n,d='',p=0,c])=>`<li${p?' class="p"':''}><span class="n${n.endsWith('/')?' dir':''}">${esc(n)}</span>${p?'<span class="plan-tag">planned</span>':''}${d?`<span class="d">${esc(d)}</span>`:''}${c?`<ul>${tree(c)}</ul>`:''}</li>`).join('');
 $('repo-tree').innerHTML=tree(repo);
 
