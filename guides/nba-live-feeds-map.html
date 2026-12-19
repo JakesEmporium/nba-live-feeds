@@ -173,7 +173,7 @@ td.new{border-left:3px solid var(--hot)}
 
 <section id="v-plan">
   <div class="intro">
-    <div><h2>Four steps built, the matching rules next</h2><p>The listener reads every new Bluesky post, scores it and saves the Pistons ones. Step 4 finishes the matching rules before anything goes live: the account tiers are done, the bio bonus and the game windows are next. Then the feed server, the Pi and publishing, and right after launch, the whole NBA.</p></div>
+    <div><h2>Four steps built, the matching rules next</h2><p>The listener reads every new Bluesky post, scores it and saves the Pistons ones. Step 4 finishes the matching rules before anything goes live: the account tiers are done, the game windows are next. Then the feed server, the Pi and publishing, and right after launch, the whole NBA.</p></div>
     <div><p>Each step goes to a review branch first, is explained before it's built, and merges into <code>main</code> only after the owner approves. Steps are in order but have no dates.</p></div>
   </div>
 
@@ -257,10 +257,10 @@ td.new{border-left:3px solid var(--hot)}
       <text class="lab" x="796" y="152">under 3: dropped</text>
 
       <rect class="box p" x="590" y="200" width="340" height="110" rx="8"/>
-      <text class="t pl" x="606" y="226">Step 4b and 4c add points</text>
-      <text class="s" x="606" y="250">Bio bonus: a 1-2 point post whose author's bio says</text>
-      <text class="s" x="606" y="268">Pistons gets +2 (Detroit +1). Game days: opponent</text>
-      <text class="s" x="606" y="286">names score, and gameday or gametime accounts get in.</text>
+      <text class="t pl" x="606" y="226">Step 4b adds opponent points</text>
+      <text class="s" x="606" y="250">On game days the other team's names score: city +</text>
+      <text class="s" x="606" y="268">team 3, player full name 3, team alone 1, first or</text>
+      <text class="s" x="606" y="286">last name 1. Gameday and gametime accounts get in.</text>
       <path class="ar p" d="M855 200V134" marker-end="url(#shp)"/>
       <rect class="box p" x="400" y="200" width="150" height="110" rx="8"/>
       <text class="t pl" x="416" y="226">Game windows</text>
@@ -315,7 +315,7 @@ td.new{border-left:3px solid var(--hot)}
         <path class="ar" d="M260 36H310V120H356" marker-end="url(#th)"/>
         <path class="ar" d="M260 98H310"/><path class="ar" d="M260 160H310V120"/><path class="ar" d="M260 226H310V160"/>
       </svg>
-      <figcaption>Pins and blocks override the numbers when needed. Until the game windows exist (step 4c), only writers are auto-in; the other two tiers are sorted and stored.</figcaption>
+      <figcaption>Pins and blocks override the numbers when needed. Until the game windows exist (step 4b), only writers are auto-in; the other two tiers are sorted and stored.</figcaption>
     </figure></div>
     <div class="notes">
       <div class="note hot"><h3>Why 50% for writers</h3><p>Only beat writers reached it. The most dedicated fans topped out around 40%, and national NBA writers sit at 2-6%, so they stay word-only.</p></div>
@@ -358,7 +358,7 @@ td.new{border-left:3px solid var(--hot)}
       <rect class="box" x="20" y="140" width="220" height="80" rx="8"/>
       <text class="t" x="36" y="168">Bluesky public API</text><text class="s" x="36" y="188">profiles, posts, follows</text><text class="s" x="36" y="206">no login</text>
       <rect class="box p" x="20" y="250" width="220" height="80" rx="8"/>
-      <text class="t pl" x="36" y="278">ESPN JSON · step 4c</text><text class="s" x="36" y="298">schedule, tipoffs, rosters</text><text class="s" x="36" y="316">keep last good data</text>
+      <text class="t pl" x="36" y="278">ESPN JSON · step 4b</text><text class="s" x="36" y="298">schedule, tipoffs, rosters</text><text class="s" x="36" y="316">keep last good data</text>
       <rect class="box" x="20" y="400" width="220" height="110" rx="8"/>
       <text class="t" x="36" y="428">GitHub</text><text x="36" y="450">JakesEmporium/nba-live-feeds</text><text class="s" x="36" y="470">public, code only</text><text class="s" x="36" y="490">pii-scan on every push</text>
       <!-- pi -->
@@ -455,11 +455,8 @@ const steps=[
  ['4a','Account tiers','done','Accounts earn auto-in by their share of Pistons posts, re-sorted every week.',
   ['Writer 50%+, gameday 25%+, gametime 10%+ of 30 days\' posts.','Up the week it\'s earned, down after two weeks below, quiet for 90 days kept.','Writers active now; listener reloads tiers every 10 minutes.'],
   '46 tests pass; a real run checked 274 accounts: 3 writers, 8 gameday, 5 gametime.'],
- ['4b','Pistons bio bonus','next','A borderline post gets help when its author clearly follows the Pistons.',
-  ['Posts scoring 1-2 look up the author\'s bio: Pistons, #DetroitBasketball or Deeetroit +2, Detroit +1.','Lookups batched 25 at a time, cached as yes/no flags, never the bio text; re-checked weekly.','A word already scored in the post doesn\'t count again from the bio.'],
-  'The bonus rescues fan replies (15 of 48 in the sample) without letting in Lions or fantasy posts.'],
- ['4c','Game windows and opponents','planned','On game days the feed opens up: more accounts, and the other team counts.',
-  ['ESPN schedule and both rosters, refreshed before every game; keep the last good data.','Gameday window 8am-midnight Eastern; gametime from 1 hour before tipoff, for 6 hours.','Opponent names score (city + team 3, team 1, players 3 or 1); opponent bio bonus up to +2.'],
+ ['4b','Game windows and opponents','next','On game days the feed opens up: more accounts, and the other team counts.',
+  ['ESPN schedule and both rosters, refreshed before every game; keep the last good data.','Gameday window 8am-midnight Eastern; gametime from 1 hour before tipoff, for 6 hours.','Opponent names score: city + team 3, player full name 3, team alone 1, first or last name 1.'],
   'A test game day lets in the right posts from both fan bases, and gameday and gametime accounts switch on and off on time.'],
  ['5','Feed server','planned','Answer Bluesky\'s request for the feed with a list of post addresses.',
   ['<code>getFeedSkeleton</code>: newest first, deleted posts skipped, paging with a cursor.','<code>/.well-known/did.json</code> and <code>describeFeedGenerator</code>.','A separate program from the listener, reading the same file.'],
@@ -512,7 +509,7 @@ const draw=()=>{
   if(inByScore){v.textContent='Saved: 3 or more';v.className='verdict in'}
   else if(writer){v.textContent='Saved: the author is a writer';v.className='verdict in'}
   else{v.textContent=r.pts?'Not saved: '+(THRESHOLD-r.pts)+' short':'Not saved';v.className='verdict'}
-  $('why').textContent=writer&&!inByScore?'Writer posts are saved whatever they score, marked via_tier = writer, with this score kept.':(!inByScore&&r.pts>0?'From step 4b, a 1-2 point post can get +2 if the author\'s bio says Pistons.':'');
+  $('why').textContent=writer&&!inByScore?'Writer posts are saved whatever they score, marked via_tier = writer, with this score kept.':'';
   $('hits').innerHTML=r.hits.sort((a,b)=>PHRASES[b]-PHRASES[a]).map(p=>`<li><span>${esc(p)}</span><span>+${PHRASES[p]}</span></li>`).join('')+r.sup.map(p=>`<li class="sup"><span>${esc(p)}</span><span>inside a longer match</span></li>`).join('');
   // highlight counted matches
   const marks=[];for(const p of r.hits)for(const sp of r.spans[p])marks.push(sp);
@@ -528,7 +525,7 @@ draw();
 const groups=[['Beat writers','active ones',52,100,1],['Pistons creators','fan-made shows, blogs',29,36,0],['Most dedicated fans','top of the fan scan',33,40,0],['Regular fan posters','',13,25,0],['National NBA writers','cover all 30 teams',2,6,0]];
 $('groups').innerHTML=groups.map(([n,s,a,b,w])=>`<div class="row"><div class="lbl">${esc(n)}${s?`<small>${esc(s)}</small>`:''}</div><div class="track"><b class="${w?'w':''}" style="left:${a}%;width:${Math.max(b-a,1.5)}%" title="${a}-${b}%"></b></div></div>`).join('');
 $('axis').innerHTML=[0,10,25,50,75,100].map(x=>`<span style="left:${x}%">${x}%</span>`).join('');
-const bands=[['w','Writer','3','50%+ of posts, at least 5 Pistons posts. Every post auto-in, always.'],['','Gameday','8','25-50%, at least 10 Pistons posts. Auto-in 8am to midnight on game days, from step 4c.'],['','Gametime','5','10-25%, at least 10 Pistons posts. Auto-in from an hour before tipoff, from step 4c.'],['e','No tier','258','Words only. Includes 226 accounts found through shared follows; none qualified yet.']];
+const bands=[['w','Writer','3','50%+ of posts, at least 5 Pistons posts. Every post auto-in, always.'],['','Gameday','8','25-50%, at least 10 Pistons posts. Auto-in 8am to midnight on game days, from step 4b.'],['','Gametime','5','10-25%, at least 10 Pistons posts. Auto-in from an hour before tipoff, from step 4b.'],['e','No tier','258','Words only. Includes 226 accounts found through shared follows; none qualified yet.']];
 $('bands').innerHTML=bands.map(([c,h,n,p])=>`<div class="${c}"><b>${n}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
 
 // ---- repo tree ----
@@ -551,8 +548,7 @@ const repo=[
    ['bsky.py','A small reader for Bluesky\'s public API: profiles, recent posts, follows, starter packs.'],
    ['schema.sql','The five tables, in plain SQL.'],
    ['db.py','Every database read and write: save a post, mark deleted, the cursor, accounts and tier changes.'],
-   ['bio.py','Step 4b: author bio lookups and the cached yes/no flags.',1],
-   ['games.py','Step 4c: ESPN schedule and rosters, the two windows, opponent signals.',1],
+   ['games.py','Step 4b: ESPN schedule and rosters, the two windows, opponent signals.',1],
    ['server.py','Step 5: the feed server.',1]]],
   ['tests/','pytest, 46 tests, no network.',0,[
    ['test_scoring.py','The 7 hand-scored posts, whole words, possessives, full names, suffixes, hashtags, nicknames, language.'],
@@ -566,7 +562,7 @@ $('repo-tree').innerHTML=tree(repo);
 
 // ---- tables ----
 const tables=[
- ['posts','One row per saved post.',[['uri','the post\'s permanent address; the key, so replays save once'],['author_did, created_at, seen_at','who and when'],['text','NULL once the author deletes it'],['is_reply, reply_root','threads'],['langs, score','what it was tagged and scored'],['game_id','filled in from step 4c'],['deleted_at','when the author deleted it'],['via_tier','writer, gameday or gametime if a tier let it in',1]]],
+ ['posts','One row per saved post.',[['uri','the post\'s permanent address; the key, so replays save once'],['author_did, created_at, seen_at','who and when'],['text','NULL once the author deletes it'],['is_reply, reply_root','threads'],['langs, score','what it was tagged and scored'],['game_id','filled in from step 4b'],['deleted_at','when the author deleted it'],['via_tier','writer, gameday or gametime if a tier let it in',1]]],
  ['post_matches','One row per matched phrase per post.',[['uri, phrase, points','for tuning and for howardDB']]],
  ['state','Small values kept between runs.',[['key, value','the Jetstream cursor lives here']]],
  ['accounts','Every account the weekly job has checked.',[['did, handle','stored by DID; handle is the latest known'],['tier','writer, gameday, gametime or none'],['posts_30d, pistons_30d, share','last 30 days'],['last_post_at, runs_below','for the 90-day and two-week rules'],['found_via, checked_at','seed, tier, saved_posts or follows']],1],

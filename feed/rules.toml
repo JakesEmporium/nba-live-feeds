@@ -87,11 +87,11 @@ min_share = 0.50
 min_pistons = 5
 
 [[tiers.level]]
-name = "gameday"           # auto-in 8am to midnight on game days (from step 4c)
+name = "gameday"           # auto-in 8am to midnight on game days (from step 4b)
 min_share = 0.25
 min_pistons = 10
 
 [[tiers.level]]
-name = "gametime"          # auto-in from 1 hour before tipoff, for 6 hours (from step 4c)
+name = "gametime"          # auto-in from 1 hour before tipoff, for 6 hours (from step 4b)
 min_share = 0.10
 min_pistons = 10

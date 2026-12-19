@@ -8,7 +8,7 @@ For each new English (or untagged) post, feed/scoring.py adds up its points; pos
 reaching the threshold are saved to SQLite (feed/db.py) with the phrases that matched.
 Posts by accounts in an active tier (see feed/tiers.py) are saved whatever they score
 or whatever language they're in, marked with via_tier. For now only the writer tier is
-active; the gameday and gametime tiers switch on with the game windows in step 4c.
+active; the gameday and gametime tiers switch on with the game windows in step 4b.
 When an author deletes a saved post, its text is removed and it's marked deleted.
 Edits are ignored, so a saved post keeps its original text.
 
@@ -58,7 +58,7 @@ def tier_active(tier: str | None) -> bool:
     """Whether an account in this tier is auto-in right now.
 
     Writers always are. Gameday and gametime accounts will be during their game windows
-    once the schedule arrives in step 4c; until then they're stored but not used.
+    once the schedule arrives in step 4b; until then they're stored but not used.
     """
     return tier == "writer"
 

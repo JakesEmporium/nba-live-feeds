@@ -121,7 +121,7 @@ To run the tests (development machines only):
 - 40,000 random English Bluesky posts: **0** reach 3.
 - Creator posts this season: 1,079 of 2,408 (45%) pass on words alone (up from 30% with
   the first draft rules); the creator exemption covers the rest.
-- Fan replies: 46 of 350 pass on words alone, before the bio bonus.
+- Fan replies: 46 of 350 pass on words alone.
 
 ### Checks of the database (2026-12-18)
 
@@ -213,21 +213,6 @@ Compared 2,758 Pistons-group posts (8 creators' posts this season + 350 fan repl
 Findings: hashtags and team nicknames ("Bad Boys" etc.) are rare; only 30% of creator
 posts would pass without the creator exemption.
 
-### Author bio bonus
-
-When a post scores **1 or 2**, look up the author's bio and display name (cached, re-checked
-about weekly; store only yes/no flags, not the bio):
-
-| Bio or display name contains | Bonus |
-|---|---|
-| Pistons, #DetroitBasketball, Deeetroit | +2 |
-| Detroit (only) | +1 |
-
-Posts scoring 0 never trigger a lookup. A bio word the post already scored on doesn't count
-again (post "Detroit" + bio "Detroit" adds nothing). Sample check: rescued 15 of 48 low-scoring fan
-replies; let in 0 of 238 random low scorers' posts with a Pistons bio (1 had Detroit, a
-Lions/fantasy post, which the smaller +1 keeps out). Lookups batch 25 profiles per request.
-
 ### Account tiers (settled; replaces the fixed creator list)
 
 No hand-kept creator list. A **weekly job** re-sorts accounts by their last 30 days of
@@ -258,7 +243,7 @@ posts, scored with the feed's own rules:
   the scan of 331 nearby accounts, listed in `accounts.local.toml`.
 - **No account names in the repo.** Who is in which tier lives in the database and in
   analysis done outside the repo; the repo holds only the decisions and percentages.
-- Until the game windows arrive (step 4c), only the writer tier is active; gameday and
+- Until the game windows arrive (step 4b), only the writer tier is active; gameday and
   gametime accounts are sorted and stored but not yet auto-in.
 
 ### Game windows (settled)
@@ -282,29 +267,8 @@ as in a window if it's in either. During the gameday window, opponent signals co
 
 Opposing fans' posts are allowed in.
 
-**Opponent bio bonus (settled, built with the game window).** During a game window, the
-same bio lookup that serves the Pistons bonus (posts scoring 1 or 2) also checks for the
-opponent:
-
-| Bio contains | Bonus |
-|---|---|
-| City + team ("Boston Celtics") or a team hashtag (`#Celtics`, `#BostonCeltics`) | +2 |
-| Team name alone ("Celtics") | +1 |
-| City alone ("Boston") | +1, **only if the post already has opponent points from something other than the city** (team name, a player's name...); otherwise 0 |
-
-- The city never doubles up: a post's own city mention scores nothing, so "Boston" in the
-  post plus "Boston" in the bio stays at 0.
-- **No word counts twice:** a bio word that the post already scored on adds nothing
-  (a hashtag counts as the same word: `#Celtics` = Celtics). Applies to the Pistons bio
-  bonus too.
-- Examples: "Celtics" (1) + "Boston" bio = 2; "Jaylen Brown" (1) + "Boston" bio = 2;
-  "Jaylen Brown" (1) + "#Celtics" bio = 3, in; "Celtics" (1) + "#Celtics" bio = 1 (same
-  word); "Celtics" (1) + "Boston Celtics" bio = 2 (only Boston is new).
-- Pistons and opponent bio bonuses don't stack; the larger one counts.
-- Each looked-up bio is checked against all 30 teams at once, and the cache stores only
-  which teams it mentions (e.g. `DET,BOS`), never the bio text. Re-checked about weekly.
-- Team terms (city, team name, generated hashtags) come from ESPN's team data, not hand
-  lists. Fan hashtags like `#HeatCulture` could be an optional hand list later.
+Opponent team terms (city, team name, generated hashtags) come from ESPN's team data, not
+hand lists. Fan hashtags like `#HeatCulture` could be an optional hand list later.
 
 **Data source (settled): ESPN's public JSON** for the schedule, tipoff times and both
 rosters. No key needed, but it's unofficial and can change without notice, so: **if a fetch
@@ -320,9 +284,8 @@ Traded players' names and roster nicknames turn off; new ones turn on.
 
 - How howardDB's ingest carries deletions through (see howardDB integration).
 
-Next: the rest of step 4: (b) Pistons bio bonus, then (c) ESPN schedule and rosters, the two
-game windows, opponent signals and the opponent bio bonus. Step 4a (account tiers and the
-weekly re-sort) is built.
+Next: the rest of step 4: (b) ESPN schedule and rosters, the two game windows and opponent
+signals. Step 4a (account tiers and the weekly re-sort) is built.
 
 ## At launch
 
