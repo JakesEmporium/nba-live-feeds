@@ -15,5 +15,5 @@ Owner's to-do list. Not part of the feed's design (that's README.md).
 - [x] Turn on GitHub's "Keep my email addresses private" and "Block command line pushes
       that expose my email".
 - [x] Check the Pi's Python version: 3.13.5.
-- [ ] Delete the merged `listener-step-1`, `listener-step-2`, `listener-step-3` and `step-4a-tiers` branches on
+- [ ] Delete the merged `listener-step-1`, `listener-step-2`, `listener-step-3`, `step-4a-tiers` and `step-4b1-all-teams` branches on
       GitHub (Branches page).

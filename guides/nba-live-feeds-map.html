@@ -153,7 +153,7 @@ td.new{border-left:3px solid var(--hot)}
 <body>
 <header><div class="wrap">
   <h1>nba-live-feeds, mapped</h1>
-  <p class="lede">A Bluesky feed of live Detroit Pistons chatter, built on an engine that scores all 30 NBA teams: what's built, how a post gets in, who gets in automatically, where the code lives and how the machines fit together. Drawn from the repo as of 19 Dec 2026, step 4b part 1 (in review).</p>
+  <p class="lede">A Bluesky feed of live Detroit Pistons chatter, built on an engine that scores all 30 NBA teams: what's built, how a post gets in, who gets in automatically, where the code lives and how the machines fit together. Drawn from the repo as of 19 Dec 2026, after step 4b part 1.</p>
   <div class="key">
     <span><i class="sw"></i>Built (in the repo)</span>
     <span><i class="sw p"></i>Planned, not built yet</span>
@@ -464,7 +464,7 @@ const steps=[
   '46 tests pass; a real run checked 274 accounts: 3 writers, 8 gameday, 5 gametime.'],
  ['4b.1','All 30 teams','done','Score every post for every team, with a rules file per team and tiers per team.',
   ['Shared game words plus a rules file per team: the Pistons\' by hand, the other 29 generated from ESPN with every call recorded.','Accents ignored; link cards and alt text scored; game words count only with a team point; posts linked to every team they mention.','A new schema (posts, post_teams, account_tiers); team accounts auto-in; per-team cutoffs.'],
-  '64 tests pass; 0 of 37,052 random posts reach 3 for the Pistons. In review.'],
+  '64 tests pass; 0 of 37,052 random posts reach 3 for the Pistons.'],
  ['4b.2','Game windows','next','Open the Pistons feed up on game days.',
   ['ESPN schedules for all 30 teams and a daily roster refresh.','Gameday window 8am-midnight Eastern, gametime from 1 hour before tipoff for 6 hours.','On game days the opponent\'s own 3+ posts and its tiered accounts join the Pistons feed.'],
   'A test game day lets in both fan bases at the right times.'],

@@ -5,8 +5,8 @@ The engine scores every post for all 30 NBA teams; the Pistons feed is the only 
 published at launch, and the other teams' feeds and a general NBA feed follow (step 8).
 
 Status: **building**. Listener steps 1 (connect), 2 (scoring), 3 (database) and 4a (account
-tiers) are done; step 4b part 1 (all 30 teams: scoring, the new schema, per-team tiers) is
-built and in review. This file records
+tiers) are done, and so is step 4b part 1 (all 30 teams: scoring, the new schema, per-team
+tiers). Next: step 4b part 2, the game windows. This file records
 the decisions made so far, so they don't depend on any one chat session.
 
 ## How it fits together
