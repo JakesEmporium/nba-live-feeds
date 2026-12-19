@@ -1,0 +1,22 @@
+# Example only. Copy to accounts.local.toml (git ignores it) and use real handles there:
+#
+#   cp accounts.local.example.toml accounts.local.toml
+#
+# Real account names never go in the repo; keep them in accounts.local.toml.
+
+# Starting accounts for the weekly tier job. Only needed until the feed has saved posts
+# to learn from, but harmless to keep.
+seed = [
+  "writer.example.com",
+  "creator.example.com",
+]
+
+# Force a tier, whatever the numbers say ("writer", "gameday" or "gametime").
+[pin]
+# "someone.example.com" = "writer"
+
+# Never auto-in, whatever the numbers say (their posts can still get in on words).
+[block]
+handles = [
+  # "someone-else.example.com",
+]

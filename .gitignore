@@ -19,3 +19,6 @@ __pycache__/
 
 # Local database (FEED_DB default)
 data/
+
+# Real account handles for the tier job (seed, pin, block)
+accounts.local.toml

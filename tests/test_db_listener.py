@@ -87,3 +87,35 @@ def test_state_round_trip(conn):
     db.set_state(conn, "cursor", "100")
     db.set_state(conn, "cursor", "200")
     assert db.get_state(conn, "cursor") == "200"
+
+
+# --- Account tiers in the listener ------------------------------------------------------
+
+def test_writer_posts_are_saved_whatever_they_score(conn):
+    tiers = {"did:plc:example": "writer"}
+    handle_message(conn, message("New article up, link below", rkey="a"), tiers)
+    handle_message(conn, message("Notas del partido", rkey="b", langs=("es",)), tiers)
+    assert sorted(rows(conn, "SELECT score, via_tier FROM posts")) == [(0, "writer"), (0, "writer")]
+
+
+def test_gameday_and_gametime_tiers_are_not_active_yet(conn):
+    for tier in ("gameday", "gametime"):
+        handle_message(conn, message("New article up", rkey=tier), {"did:plc:example": tier})
+    assert rows(conn, "SELECT COUNT(*) FROM posts") == [(0,)]
+
+
+def test_posts_saved_on_words_have_no_tier(conn):
+    handle_message(conn, message("Pistons win"), {"did:plc:someone-else": "writer"})
+    assert rows(conn, "SELECT via_tier FROM posts") == [(None,)]
+
+
+def test_old_database_gets_the_new_column(tmp_path):
+    path = tmp_path / "old.sqlite"
+    old = db.sqlite3.connect(path)
+    old.execute("CREATE TABLE posts (uri TEXT PRIMARY KEY, author_did TEXT, created_at TEXT,"
+                " seen_at TEXT, text TEXT, is_reply INTEGER, reply_root TEXT, langs TEXT,"
+                " score INTEGER, game_id TEXT, deleted_at TEXT)")
+    old.close()
+    c = db.connect(path)
+    assert "via_tier" in {row[1] for row in c.execute("PRAGMA table_info(posts)")}
+    c.close()

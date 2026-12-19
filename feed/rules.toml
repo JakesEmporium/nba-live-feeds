@@ -69,3 +69,29 @@ players = [
 [roster.nicknames]
 "woo" = { player = "Javonte Green", points = 1 }
 "red velvet" = { player = "Kevin Huerter", points = 1 }
+
+# Account tiers, re-sorted weekly by feed/tiers.py from each account's last 30 days.
+# "share" = fraction of posts scoring `threshold`+; "min_pistons" = at least that many such
+# posts. Checked top to bottom; the first tier an account qualifies for wins.
+# Real account names never go in this file: seeds, pins and blocks live in the
+# gitignored accounts.local.toml (see accounts.local.example.toml).
+[tiers]
+lookback_days = 30
+demote_after_runs = 2      # weekly runs in a row below the line before moving down
+keep_quiet_days = 90       # an account with no posts keeps its tier this long
+max_accounts_per_run = 500
+
+[[tiers.level]]
+name = "writer"            # auto-in always
+min_share = 0.50
+min_pistons = 5
+
+[[tiers.level]]
+name = "gameday"           # auto-in 8am to midnight on game days (from step 4c)
+min_share = 0.25
+min_pistons = 10
+
+[[tiers.level]]
+name = "gametime"          # auto-in from 1 hour before tipoff, for 6 hours (from step 4c)
+min_share = 0.10
+min_pistons = 10

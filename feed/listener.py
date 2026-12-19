@@ -6,6 +6,9 @@ message is one post being created, edited or deleted.
 
 For each new English (or untagged) post, feed/scoring.py adds up its points; posts
 reaching the threshold are saved to SQLite (feed/db.py) with the phrases that matched.
+Posts by accounts in an active tier (see feed/tiers.py) are saved whatever they score
+or whatever language they're in, marked with via_tier. For now only the writer tier is
+active; the gameday and gametime tiers switch on with the game windows in step 4c.
 When an author deletes a saved post, its text is removed and it's marked deleted.
 Edits are ignored, so a saved post keeps its original text.
 
@@ -48,6 +51,16 @@ WANTED_COLLECTION = "app.bsky.feed.post"
 CURSOR_SAVE_SECONDS = 60          # how often to save the cursor
 RESUME_REWIND_US = 5 * 1_000_000  # resume this far (microseconds) before the saved cursor
 MAX_RETRY_WAIT = 60               # longest wait between reconnect attempts, in seconds
+TIER_RELOAD_SECONDS = 600         # how often to re-read account tiers from the database
+
+
+def tier_active(tier: str | None) -> bool:
+    """Whether an account in this tier is auto-in right now.
+
+    Writers always are. Gameday and gametime accounts will be during their game windows
+    once the schedule arrives in step 4c; until then they're stored but not used.
+    """
+    return tier == "writer"
 
 
 def post_uri(did: str, rkey: str) -> str:
@@ -63,8 +76,11 @@ def iso_from_us(time_us: int) -> str:
     return datetime.fromtimestamp(time_us / 1_000_000, tz=timezone.utc).isoformat()
 
 
-def handle_message(conn: sqlite3.Connection, raw: str) -> int | None:
-    """Act on one Jetstream message. Returns its timestamp (for the cursor), if any."""
+def handle_message(conn: sqlite3.Connection, raw: str, tiers: dict[str, str] | None = None) -> int | None:
+    """Act on one Jetstream message. Returns its timestamp (for the cursor), if any.
+
+    `tiers` is {did: tier} from db.load_tiers.
+    """
     event = json.loads(raw)
     time_us = event.get("time_us")
 
@@ -86,12 +102,14 @@ def handle_message(conn: sqlite3.Connection, raw: str) -> int | None:
         return time_us
 
     record = commit.get("record", {})
-    if not wanted_language(record.get("langs")):
+    tier = (tiers or {}).get(event["did"])
+    auto_in = tier_active(tier)
+    if not auto_in and not wanted_language(record.get("langs")):
         return time_us
 
     text = record.get("text", "")
     result = score(text)
-    if result.points < THRESHOLD:
+    if not auto_in and result.points < THRESHOLD:
         return time_us
 
     reply = record.get("reply")
@@ -106,10 +124,13 @@ def handle_message(conn: sqlite3.Connection, raw: str) -> int | None:
         "langs": ",".join(record.get("langs") or []),
         "score": result.points,
         "game_id": None,
+        "via_tier": tier if auto_in else None,
     }
     if db.save_post(conn, post, result.matched):
         matched = ", ".join(f"{phrase} {pts}" for phrase, pts in result.matched.items())
-        log.info("saved score %d (%s): %s", result.points, matched, text[:100].replace("\n", " / "))
+        via = f" via {tier}" if auto_in else ""
+        log.info("saved score %d%s (%s): %s", result.points, via, matched,
+                 text[:100].replace("\n", " / "))
     return time_us
 
 
@@ -123,13 +144,16 @@ def run(conn: sqlite3.Connection) -> None:
             url += f"&cursor={int(saved) - RESUME_REWIND_US}"
         cursor = int(saved) if saved else None
         last_save = time.monotonic()
+        tiers, last_tier_load = db.load_tiers(conn), time.monotonic()
         try:
             log.info("connecting%s", f" (resuming from {iso_from_us(int(saved))})" if saved else "")
             with ws_connect(url, max_size=2**22, open_timeout=20) as websocket:
                 log.info("connected; saving posts scoring %d+", THRESHOLD)
                 for raw in websocket:
                     retry_wait = 1  # a message arrived, so the connection is healthy
-                    cursor = handle_message(conn, raw) or cursor
+                    if time.monotonic() - last_tier_load >= TIER_RELOAD_SECONDS:
+                        tiers, last_tier_load = db.load_tiers(conn), time.monotonic()
+                    cursor = handle_message(conn, raw, tiers) or cursor
                     if cursor and time.monotonic() - last_save >= CURSOR_SAVE_SECONDS:
                         db.set_state(conn, "cursor", str(cursor))
                         last_save = time.monotonic()

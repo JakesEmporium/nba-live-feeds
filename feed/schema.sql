@@ -14,7 +14,9 @@ CREATE TABLE IF NOT EXISTS posts (
     langs        TEXT,               -- e.g. "en" or "en,es"
     score        INTEGER NOT NULL,
     game_id      TEXT,               -- filled in once the game window exists
-    deleted_at   TEXT                -- UTC ISO 8601, set when the author deletes it
+    deleted_at   TEXT,               -- UTC ISO 8601, set when the author deletes it
+    via_tier     TEXT                -- 'writer', 'gameday' or 'gametime' if the author's
+                                     -- tier let it in; NULL if it got in on its score
 );
 
 -- The feed server will list newest posts first, skipping deleted ones.
@@ -32,4 +34,30 @@ CREATE TABLE IF NOT EXISTS post_matches (
 CREATE TABLE IF NOT EXISTS state (
     key    TEXT PRIMARY KEY,
     value  TEXT NOT NULL
+);
+
+-- Accounts the weekly job (feed/tiers.py) has checked, and their current tier.
+CREATE TABLE IF NOT EXISTS accounts (
+    did           TEXT PRIMARY KEY,
+    handle        TEXT,               -- latest known; can change, so match on did
+    tier          TEXT,               -- 'writer', 'gameday', 'gametime' or NULL
+    posts_30d     INTEGER,            -- posts in the 30 days before checked_at
+    pistons_30d   INTEGER,            -- of those, how many score 3+
+    share         REAL,               -- pistons_30d / posts_30d
+    last_post_at  TEXT,               -- newest post seen, as written by Bluesky
+    runs_below    INTEGER NOT NULL DEFAULT 0,  -- weekly runs in a row below its tier
+    found_via     TEXT,               -- seed, saved_posts, follows, starter_pack
+    checked_at    TEXT                -- UTC ISO 8601 of the last weekly check
+);
+
+-- Every tier change, for the weekly report and for howardDB.
+CREATE TABLE IF NOT EXISTS tier_changes (
+    did          TEXT NOT NULL,
+    handle       TEXT,
+    old_tier     TEXT,
+    new_tier     TEXT,
+    share        REAL,
+    pistons_30d  INTEGER,
+    reason       TEXT,
+    changed_at   TEXT NOT NULL
 );
