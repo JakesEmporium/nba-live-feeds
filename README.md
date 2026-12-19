@@ -518,6 +518,24 @@ Raspberry Pi 4, own system user, systemd services, public HTTPS via Tailscale Fu
 Admin over Tailscale (SSH via the Tailscale web console from the phone). The repo is
 public, so the Pi deploys with a plain `git clone` / `git pull` (no key needed).
 
+Checked 2026-12-19: the Pi 4 has 4 GB of memory, 4 cores, a fan, and 48 GB free on a 64 GB
+card. Measured on the live stream, the listener needs about 2% of one Pi core and 50 MB;
+the database grows about 1 GB a month with all 30 teams saved.
+
+**Later (planned by the owner):**
+
+- **Offload data to howardDB.** Once howardDB copies the feed's tables, the feed's own
+  database only needs recent posts (what the feeds serve, plus the 30 days the tier job
+  reads), so old posts can be pruned after they're copied. That keeps the card from
+  filling. Until then, check storage when the card passes about 70% full.
+- **The feed may move to the mini PC** that runs howardDB. To keep that easy, nothing in
+  the code is Pi-specific: paths come from settings (`FEED_DB`, `FEED_ACCOUNTS`), and setup
+  is a clone, a venv and systemd units. **The one thing that must move with it is the feed's
+  public hostname**: the published feed points at `did:web:<hostname>`, which can never
+  change. With Tailscale Funnel the hostname comes from the machine's Tailscale name, so
+  before publishing (step 7), decide whether to give it a name that isn't tied to the Pi
+  (so the mini PC can take it over), or to use a domain the owner controls.
+
 ## Personal-info check
 
 Two checks run [gitleaks](https://github.com/gitleaks/gitleaks) with the same rules
