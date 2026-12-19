@@ -2,7 +2,7 @@
 
 A personal Bluesky custom feed (a "feed generator") for live Detroit Pistons game chatter.
 
-Status: **building**. Listener steps 1 (connect), 2 (scoring) and 3 (database) are done. This file records
+Status: **building**. Listener steps 1 (connect), 2 (scoring), 3 (database) and 4a (account tiers) are done. This file records
 the decisions made so far, so they don't depend on any one chat session.
 
 ## How it fits together
