@@ -592,8 +592,9 @@ when we get there):
   decided): a post reaching 3 for more than N teams (a roundup, a scores list, a stats
   bot) leaves the team feeds and goes to the general NBA feed. N is at least 2, since a
   game post names both teams; 3 or 4 is the likely cut, set from the Pi's data (how many
-  saved posts reach 3 for 1, 2, 3, 4+ teams). To decide: whether a tiered account's post
-  (a team's own beat writer posting a league roundup) stays in its team's feed anyway.
+  saved posts reach 3 for 1, 2, 3, 4+ teams). A tiered account's post stays in its team's
+  feed regardless (owner's call, 2026-12-19: a Pistons beat writer's league roundup stays
+  in the Pistons feed); the cap applies only to posts that get in on words.
 
 So step 8 is the general NBA feed plus reviewing each team's words and cutoffs now that
 they're live: the other 29 teams' false-positive check (Raptors the dinosaurs, Cavs the
