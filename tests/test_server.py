@@ -3,10 +3,12 @@ a local port. Run with: .venv/bin/python -m pytest
 """
 
 import json
+import sqlite3
 import threading
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pytest
 
@@ -19,7 +21,7 @@ HOST = "feeds.example.com"
 
 def settings(db_path, **changes):
     return server.Settings(hostname=HOST, publisher=PUBLISHER, db_path=db_path, port=0,
-                           **changes)
+                           feedback_path=db_path.parent / "feedback.sqlite", **changes)
 
 
 def feed_uri(name):
@@ -214,3 +216,72 @@ def test_listens_on_this_machine_only(db_path):
     srv = server.make_server(settings(db_path))
     assert srv.server_address[0] == "127.0.0.1"
     srv.server_close()
+
+
+# --- Show more / show less ------------------------------------------------------------
+
+LESS = "app.bsky.feed.defs#requestLess"
+MORE = "app.bsky.feed.defs#requestMore"
+
+
+def post_uri(rkey):
+    return f"at://did:plc:fan/app.bsky.feed.post/{rkey}"
+
+
+def test_each_post_says_which_feed_it_came_from(db_path):
+    answer = skeleton(db_path, feed=feed_uri("detroit-pistons"))
+    assert {item["feedContext"] for item in answer["feed"]} == {"DET"}
+
+
+def post(url, body: bytes):
+    request = urllib.request.Request(url, data=body, method="POST",
+                                     headers={"Content-Type": "application/json",
+                                              "Authorization": "Bearer not-a-real-token"})
+    try:
+        with urllib.request.urlopen(request) as response:
+            return response.status, json.load(response)
+    except urllib.error.HTTPError as e:
+        return e.code, json.load(e)
+
+
+def test_taps_are_kept_for_review(running, db_path):
+    from feed import feedback
+    body = {"interactions": [
+        {"item": post_uri("a"), "event": LESS, "feedContext": "DET"},
+        {"item": post_uri("a"), "event": LESS, "feedContext": "DET"},
+        {"item": post_uri("b"), "event": MORE, "feedContext": "DET"},
+        {"item": post_uri("e"), "event": "app.bsky.feed.defs#interactionSeen",
+         "feedContext": "DET"},                                    # not kept
+        {"item": post_uri("c"), "event": LESS, "feedContext": "XYZ"},  # no such feed
+        {"item": "not a link", "event": LESS, "feedContext": "DET"},
+    ]}
+    status, answer = post(running + "/xrpc/app.bsky.feed.sendInteractions",
+                          json.dumps(body).encode())
+    assert status == 200 and answer == {}
+
+    path = db_path.parent / "feedback.sqlite"
+    rows = feedback.report(path, db_path, since="2000-01-01")
+    assert [(r["team"], r["uri"].rsplit("/", 1)[1], r["less"], r["more"]) for r in rows] == [
+        ("DET", "a", 2, 0), ("DET", "b", 0, 1)]
+    assert rows[0]["text"] == "Pistons win"
+    assert rows[0]["score"] == 3 and rows[0]["phrases"] == "pistons 3"
+    # Who tapped isn't kept anywhere.
+    conn = sqlite3.connect(path)
+    assert [c[1] for c in conn.execute("PRAGMA table_info(feedback)")] == [
+        "id", "received_at", "team", "uri", "event"]
+    conn.close()
+
+
+def test_bad_tap_requests_are_refused(running):
+    url = running + "/xrpc/app.bsky.feed.sendInteractions"
+    assert post(url, b"not json")[0] == 400
+    assert post(url, json.dumps({"interactions": [{}] * 101}).encode())[0] == 400
+    assert post(running + "/xrpc/somewhere-else", b"{}")[0] == 404
+
+
+def test_the_record_turns_the_buttons_on():
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import publish_feeds
+    rec = publish_feeds.record(settings(Path("x/feed.sqlite")), "DET", "2026-12-19T00:00:00Z")
+    assert rec["acceptsInteractions"] is True

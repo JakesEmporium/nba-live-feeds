@@ -10,6 +10,9 @@ Three requests, all GET:
 - `/xrpc/app.bsky.feed.describeFeedGenerator`: the feeds it offers (the published ones).
 - `/xrpc/app.bsky.feed.getFeedSkeleton?feed=...&limit=...&cursor=...`: one page of a feed.
 
+And one POST: `/xrpc/app.bsky.feed.sendInteractions`, readers' "Show more / Show less like
+this" taps, kept in a separate feedback database for the owner's review (feed/feedback.py).
+
 It listens on 127.0.0.1 only; Tailscale Funnel passes public requests to it (step 7).
 It doesn't read the viewer's login token, so it knows and stores nothing about readers.
 
@@ -24,16 +27,19 @@ import signal
 import sqlite3
 import sys
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from feed import db, scoring
+from feed import db, feedback, scoring
 
 SETTINGS_FILE = Path(os.environ.get("FEED_SETTINGS", "feed.env"))
 
 DEFAULT_LIMIT = 30
 MAX_LIMIT = 100
+MAX_BODY = 64 * 1024        # bytes; a sendInteractions call is far smaller
+MAX_INTERACTIONS = 100
 
 # Each team's feed name: the last part of its feed link, set by hand so a long name can
 # be shortened without touching anything else. Full team names where they fit in 15
@@ -86,6 +92,7 @@ class Settings:
     hostname: str            # public name, e.g. PI_HOST.example.ts.net; never change it once published
     publisher: str           # the owner's account DID (did:plc:...)
     db_path: Path = db.DEFAULT_DB
+    feedback_path: Path = feedback.DEFAULT_FEEDBACK_DB
     port: int = 3000
     published: tuple[str, ...] = tuple(FEED_NAMES)   # team codes listed by describeFeedGenerator
     threshold: int = scoring.THRESHOLD
@@ -141,6 +148,8 @@ def load_settings(path: Path = SETTINGS_FILE, environ=os.environ) -> Settings:
 
     return Settings(hostname=hostname, publisher=publisher,
                     db_path=Path(values.get("FEED_DB", str(db.DEFAULT_DB))),
+                    feedback_path=Path(values.get("FEED_FEEDBACK_DB",
+                                                  str(feedback.DEFAULT_FEEDBACK_DB))),
                     port=port, published=published)
 
 
@@ -216,10 +225,23 @@ def feed_skeleton(conn: sqlite3.Connection, settings: Settings, query: dict[str,
     before = read_cursor(cursor) if cursor else None
 
     rows = db.team_feed(conn, team, threshold=settings.threshold, limit=limit, before=before)
-    answer = {"feed": [{"post": uri} for uri, _ in rows]}
+    # feedContext comes back with a reader's tap, saying which team's feed it was in.
+    answer = {"feed": [{"post": uri, "feedContext": team} for uri, _ in rows]}
     if len(rows) == limit:
         answer["cursor"] = make_cursor(*rows[-1])
     return answer
+
+
+def interactions(conn: sqlite3.Connection, body: bytes, received_at: str) -> dict:
+    """Keep the more/less taps from a sendInteractions body. Answers {} (Bluesky's reply)."""
+    try:
+        items = json.loads(body).get("interactions", [])
+    except (ValueError, AttributeError):
+        raise RequestError("InvalidRequest", "Expected JSON with interactions") from None
+    if not isinstance(items, list) or len(items) > MAX_INTERACTIONS:
+        raise RequestError("InvalidRequest", f"interactions must be a list of at most {MAX_INTERACTIONS}")
+    feedback.save(conn, items, FEED_NAMES, received_at)
+    return {}
 
 
 # --- HTTP ----------------------------------------------------------------------------
@@ -249,6 +271,29 @@ def make_handler(settings: Settings):
             except RequestError as e:
                 self.send_json(400, {"error": e.error, "message": e.message})
             except Exception as e:  # keep serving; the detail goes to the log only
+                self.log_error("error: %r", e)
+                self.send_json(500, {"error": "InternalServerError",
+                                     "message": "Internal server error"})
+
+        def do_POST(self):
+            # As with GET, the viewer's token isn't read: who tapped isn't kept.
+            try:
+                if urlsplit(self.path).path != "/xrpc/app.bsky.feed.sendInteractions":
+                    self.send_json(404, {"error": "NotFound", "message": "Not found"})
+                    return
+                length = int(self.headers.get("Content-Length") or 0)
+                if not 0 < length <= MAX_BODY:
+                    raise RequestError("InvalidRequest", "Body missing or too large")
+                body = self.rfile.read(length)
+                conn = feedback.connect(settings.feedback_path)
+                try:
+                    received_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+                    self.send_json(200, interactions(conn, body, received_at))
+                finally:
+                    conn.close()
+            except RequestError as e:
+                self.send_json(400, {"error": e.error, "message": e.message})
+            except Exception as e:
                 self.log_error("error: %r", e)
                 self.send_json(500, {"error": "InternalServerError",
                                      "message": "Internal server error"})

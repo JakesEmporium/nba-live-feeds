@@ -51,6 +51,7 @@ feed/                 the feed's code
   games.py            twice-daily job: ESPN games, each team's windows, today's rosters
   bsky.py             reads Bluesky's public API (profiles, recent posts, follows)
   server.py           the feed server: answers Bluesky's requests for the 30 feeds
+  feedback.py         readers' show more / show less taps, and the report to review them
 rules/                the word lists and points: edit words here, not in code
   shared.toml         threshold, game words, default tier cutoffs
   teams/DET.toml      the Pistons' team words, set by hand
@@ -125,7 +126,7 @@ deploy/               systemd units for the Pi: listener, feed server, games and
 | Feed titles | The plain team name, "Detroit Pistons" (owner's call, 2026-12-19); all fit Bluesky's 24-character cap | The feeds cover all of a team's posting, not just games, so no "Live". A title can be changed any time (edit `TITLES` in the script, re-run with `--apply`); only the feed name in the link is permanent |
 | Feed descriptions | One template for all 30 (owner's wording, 2026-12-19): "Posts about the Pistons from fans, writers and the team, all in one place. On game nights it opens up to the whole conversation, opposing fans included, from an hour before tipoff." then "Not affiliated with the NBA or the Pistons." | Plain words for readers; thirty feeds named after real teams must not look official |
 | Avatars | None at launch; no team logos | Logos are trademarked and would look official |
-| Show more / less | Off (`acceptsInteractions` not set) | The server doesn't take that feedback yet ("Later") |
+| Show more / less | On (`acceptsInteractions`, owner's call 2026-12-19). The server keeps each "Show more / Show less like this" tap (when, which feed, which post, more or less) in its own `feedback.sqlite`; other interaction events are ignored. Each served post carries its team as `feedContext`, so a tap says which feed it came from | Readers can flag posts with Bluesky's built-in menu, for the moderation review. Who tapped isn't kept, and nothing acts on taps automatically. A separate file keeps the main database read-only for the server |
 | Not yet | Compression | Only if bandwidth turns out to matter |
 
 ### A virtual environment, briefly
@@ -511,8 +512,9 @@ gameday window opens. Traded players' words move to their new team the same day.
   served; a private hide list for the owner. **Requirement:** people can flag posts back
   using Bluesky's built-in features, to feed the owner's review. To work out: Bluesky's
   "Report" goes to Bluesky's moderators (or a labeler the reporter subscribes to), not to
-  the feed, while "Show less like this" does reach the feed (feed interactions, below), so
-  the plan picks how reports reach the owner.
+  the feed, while "Show more / Show less like this" does reach the feed. Those taps are
+  collected from launch (`feed/feedback.py`, see "Going live") and are the plan's starting
+  data.
 
 - The per-team calibration report (decision 8): not built yet; it's only useful after the
   1-2 week warm-up of real data, so it comes once the listener runs on the Pi.
@@ -577,8 +579,8 @@ dinosaurs, Cavs the dog breed) and their team accounts.
   hashtags and slang. Output is a list of suggestions for the owner to approve, not
   automatic rule changes.
 
-- Feed interactions: "Show more / Show less like this" via `app.bsky.feed.sendInteractions`,
-  logged with which rules matched, to guide tightening.
+- Feed interactions: the "Show more / Show less" taps are collected from launch (step 7);
+  later, use them to tune the rules automatically or per reader, if that ever seems worth it.
 
 - Data dictionary: a description for every table and column the feed keeps, written once
   and reused by howardDB's bronze models (howardDB's rule: every column gets a
@@ -600,6 +602,7 @@ on Eastern time whatever the clock says.
 | Code and venv | `/opt/nba-live-feeds` (a clone of this repo) | your login, so `git pull` needs no sudo; the services only read it |
 | Settings (`feed.env`, `accounts.local.toml`) | `/etc/nba-live-feeds/` | root, group `nbafeed`, mode 750 (files 640) |
 | Database | `/var/lib/nba-live-feeds/feed.sqlite` | `nbafeed` (systemd creates the folder) |
+| Feedback (show more / less) | `/var/lib/nba-live-feeds/feedback.sqlite` | `nbafeed`; only the feed server writes it |
 | Units | `/etc/systemd/system/nba-feed-*` (copies of `deploy/`) | root |
 
 The units run as the system user `nbafeed` (no login), with the system and home folders
@@ -697,7 +700,15 @@ Tailscale machine name, renamed so it says nothing about the Pi.
 MagicDNS and HTTPS certificates on. Check the tailnet name at the top of the DNS page: the
 random `tailXXXX` kind is fine; anything personal in it would be public.
 
-**2. The feed server (on the Pi).** `sudoedit /etc/nba-live-feeds/feed.env`:
+**2. The feed server (on the Pi).** Update first (step 7 changed `deploy/`):
+
+```sh
+git -C /opt/nba-live-feeds pull
+sudo install -m 644 /opt/nba-live-feeds/deploy/nba-feed-* /etc/systemd/system/
+sudo systemctl daemon-reload
+```
+
+Then `sudoedit /etc/nba-live-feeds/feed.env`:
 
 ```sh
 FEED_HOSTNAME=nba-feeds.<tailnet>.ts.net
@@ -741,6 +752,14 @@ BSKY_APP_PASSWORD=xxxx-xxxx-xxxx-xxxx
 
 Re-run with `--apply` after changing a title or description: records are updated in place.
 `--remove DET --apply` takes one feed down.
+
+**Reviewing the show more / show less taps** (on the Pi): posts with the most "less"
+first, each with its text and why it got in (score and matched phrases, or the tier):
+
+```sh
+cd /opt/nba-live-feeds && sudo -u nbafeed env FEED_DB=/var/lib/nba-live-feeds/feed.sqlite \
+  FEED_FEEDBACK_DB=/var/lib/nba-live-feeds/feedback.sqlite .venv/bin/python -m feed.feedback --days 7
+```
 
 **Moving the server later.** A feed's link is the owner's DID plus its feed name; the
 hostname is a field in the record. To move hosts, change `FEED_HOSTNAME` and re-run the

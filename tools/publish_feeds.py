@@ -71,6 +71,9 @@ def record(settings: server.Settings, team: str, created_at: str) -> dict:
         "did": settings.service_did,
         "displayName": title(team),
         "description": description(team),
+        # Adds "Show more / Show less like this" to each post's menu in the app; the taps
+        # go to the feed server's sendInteractions, kept for review (feed/feedback.py).
+        "acceptsInteractions": True,
         "createdAt": created_at,
     }
 

@@ -12,6 +12,8 @@ WorkingDirectory=/opt/nba-live-feeds
 StateDirectory=nba-live-feeds
 Environment=FEED_DB=/var/lib/nba-live-feeds/feed.sqlite
 Environment=FEED_SETTINGS=/etc/nba-live-feeds/feed.env
+# Readers' show more / show less taps (the server's only writes).
+Environment=FEED_FEEDBACK_DB=/var/lib/nba-live-feeds/feedback.sqlite
 Environment=FEED_ACCOUNTS=/etc/nba-live-feeds/accounts.local.toml
 # Hardening: read-only system and home folders, no privilege changes.
 NoNewPrivileges=yes
