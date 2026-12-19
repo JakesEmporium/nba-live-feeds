@@ -22,3 +22,6 @@ data/
 
 # Real account handles for the tier job (seed, pin, block)
 accounts.local.toml
+
+# Feed server settings: hostname and the owner's DID (see feed.env.example)
+feed.env

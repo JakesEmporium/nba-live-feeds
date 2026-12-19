@@ -32,6 +32,18 @@ def connect(path: Path = DEFAULT_DB) -> sqlite3.Connection:
     return conn
 
 
+def connect_readonly(path: Path = DEFAULT_DB) -> sqlite3.Connection:
+    """Open the database read-only (the feed server): it can't change anything.
+
+    The file must already exist; the listener creates it. Doesn't run the schema.
+    """
+    if not path.exists():
+        raise FileNotFoundError(f"{path} doesn't exist yet: start the listener first.")
+    conn = sqlite3.connect(f"file:{path.resolve()}?mode=ro", uri=True)
+    conn.execute("PRAGMA busy_timeout = 5000")
+    return conn
+
+
 def _add_missing_columns(conn: sqlite3.Connection) -> None:
     """Bring a step 4b part 1 database up to date (CREATE TABLE IF NOT EXISTS doesn't add
     columns to a table that already exists)."""
@@ -300,7 +312,7 @@ def load_rosters(conn: sqlite3.Connection) -> dict[str, dict] | None:
 # --- What a team's feed shows ------------------------------------------------------------
 
 def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: int = 50,
-              before: str | None = None) -> list[tuple[str, str]]:
+              before: tuple[str, str] | None = None) -> list[tuple[str, str]]:
     """A team's feed, newest first: [(uri, seen_at)]. Deleted posts are skipped.
 
     In, always: posts scoring `threshold`+ for the team, and posts from its team
@@ -310,8 +322,10 @@ def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: in
     gametime window: its posts scoring `threshold`+ and its team, writer, gameday and
     gametime accounts' posts (owner's call, 2026-12-19: opponents at gametime, not all day).
 
-    `before` is a seen_at to page back from (the step 5 feed server's cursor).
+    `before` is the last row (uri, seen_at) of the previous page, to page back from: the
+    feed server's cursor. Both parts are needed because two posts can share a seen_at.
     """
+    before_uri, before_at = before or (None, None)
     in_gametime = "(p.seen_at >= w.gametime_start AND p.seen_at < w.gametime_end)"
     in_gameday = f"((p.seen_at >= w.gameday_start AND p.seen_at < w.gameday_end) OR {in_gametime})"
     rows = conn.execute(
@@ -321,7 +335,8 @@ def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: in
         JOIN post_teams AS t ON t.uri = p.uri
         LEFT JOIN game_windows AS w ON w.game_id = t.game_id AND w.team = :team
         WHERE p.deleted_at IS NULL
-          AND (:before IS NULL OR p.seen_at < :before)
+          AND (:before_at IS NULL OR p.seen_at < :before_at
+               OR (p.seen_at = :before_at AND p.uri < :before_uri))
           AND (
                 (t.team = :team AND (t.score >= :threshold OR t.via_tier IN ('team', 'writer')))
              OR (t.team = :team AND t.via_tier = 'gameday' AND {in_gameday})
@@ -332,6 +347,7 @@ def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: in
         ORDER BY p.seen_at DESC, p.uri DESC
         LIMIT :limit
         """,
-        {"team": team, "threshold": threshold, "limit": limit, "before": before},
+        {"team": team, "threshold": threshold, "limit": limit,
+         "before_at": before_at, "before_uri": before_uri},
     )
     return rows.fetchall()

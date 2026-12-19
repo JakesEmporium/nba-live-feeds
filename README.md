@@ -1,12 +1,14 @@
 # nba-live-feeds
 
-A personal Bluesky custom feed (a "feed generator") for live Detroit Pistons game chatter.
-The engine scores every post for all 30 NBA teams; the Pistons feed is the only one
-published at launch, and the other teams' feeds and a general NBA feed follow (step 8).
+Bluesky custom feeds (a "feed generator") for live NBA game chatter, one per team. It
+started as a personal Detroit Pistons feed. The engine scores every post for all 30
+teams, and all 30 feeds go live at launch (owner's call, 2026-12-19). A general NBA feed
+follows (step 8).
 
 Status: **building**. Listener steps 1 (connect), 2 (scoring), 3 (database) and 4a (account
 tiers) are done, and so is step 4b part 1 (all 30 teams: scoring, the new schema, per-team
-tiers). So is step 4b part 2 (games, game windows, opponents). Next: step 5, the feed server. This file records
+tiers). So is step 4b part 2 (games, game windows, opponents). Step 5 (the feed server) is
+built and in review on the `step-5-feed-server` branch. This file records
 the decisions made so far, so they don't depend on any one chat session.
 
 ## How it fits together
@@ -44,7 +46,7 @@ feed/                 the feed's code
   tiers.py            weekly job: sorts accounts into tiers for each team
   games.py            twice-daily job: ESPN games, each team's windows, today's rosters
   bsky.py             reads Bluesky's public API (profiles, recent posts, follows)
-  (later)             server.py
+  server.py           the feed server: answers Bluesky's requests for the 30 feeds
 rules/                the word lists and points: edit words here, not in code
   shared.toml         threshold, game words, default tier cutoffs
   teams/DET.toml      the Pistons' team words, set by hand
@@ -57,8 +59,9 @@ rules/                the word lists and points: edit words here, not in code
 tools/
   build_rules.py      makes the generated rules files from ESPN data (dev machines only)
   pii_scan.sh         the personal-info check
-tests/                pytest tests (scoring; database and listener; tiers)
+tests/                pytest tests (scoring; database and listener; tiers; games; server)
 accounts.local.example.toml  shape of the private seed/pin/team/block file (fake handles)
+feed.env.example      shape of the private feed server settings (fake hostname and DID)
 requirements.txt      exact library versions the feed needs
 requirements-dev.txt  extra tools for development only (pytest, wordfreq)
 ```
@@ -83,7 +86,7 @@ requirements-dev.txt  extra tools for development only (pytest, wordfreq)
 | Which games | Regular season (NBA Cup included), play-in, playoffs. Not preseason or the All-Star Game. Postponed and cancelled games have no windows | |
 | Windows | Worked out per team in its own time zone and saved as UTC; a gameday or gametime account counts during either team's windows for the game, and each feed then uses its own team's clock | The Lakers' feed uses Pacific time; the Pistons' feed still Eastern |
 | Game tag | `post_teams.game_id`: the team's game, when a post came during its windows | The feed query finds opponent posts by game |
-| Feed query | `db.team_feed`, written and tested now; step 5 serves it | Step 4b's "done when" (a test game day) is checked against the real query |
+| Feed query | `db.team_feed`, served by `feed/server.py` | Step 4b's "done when" (a test game day) is checked against the real query |
 | Tests | pytest, dev-only | Tests read as plain "this post should score 3"; the Pi doesn't need it |
 | Teams per post | `post_teams`: one row per team a saved post scored 1+ for (or whose tier let it in), with its score | A team's feed is one simple query; low scores kept for analysis |
 | Matched phrases | Their own table, `post_matches` (one row per team and phrase) | Easy SQL for tuning ("which phrase lets in the most posts?") and clean for howardDB |
@@ -102,6 +105,16 @@ requirements-dev.txt  extra tools for development only (pytest, wordfreq)
 | Accounts checked | At most 3,000 a run, each read once and scored for every team: pins, seeds and team accounts, accounts already in a tier, frequent authors in the database, then accounts followed by (or in starter packs of) 2+ team/writer/gameday accounts | One read per account however many teams it covers; stays well inside Bluesky's limits |
 | Seeds, pins, team accounts, blocks | Gitignored `accounts.local.toml`, per team; `accounts.local.example.toml` shows the shape | No account names in the repo |
 | Bluesky API | Its public, no-login API, read with Python's built-in `urllib` | Nothing extra to install; no password needed for reading |
+| Feed server | Python's built-in `http.server` (`feed/server.py`), no web framework | Three small JSON answers; nothing extra to install |
+| Feeds offered | Every team's feed is answered; `describeFeedGenerator` lists the published ones (`FEED_PUBLISHED`, default all 30) | All 30 go live at launch; one feed can be pulled from the list without a code change |
+| Feed names | Hand-set in `server.FEED_NAMES`: the full team name (`detroit-pistons`, `miami-heat`) where it fits in 15 characters, a common short form otherwise (`la-lakers`, `okc-thunder`, `pdx-blazers`, `mn-timberwolves`) | The name is the end of the feed's link and can't change once published. Bluesky's spec allows 512 characters, and no shorter limit was found in its app or server code (checked 2026-12-19); another feed project reports a 15-character limit, so every name fits 15 anyway, and shorter names read better. The title people see can be the full name |
+| Pages | 30 posts by default, at most 100; no age limit | The usual feed page size |
+| Page cursor | The last post's `seen_at` plus its link (`<seen_at>\|<uri>`) | Two posts can arrive in the same instant; the link breaks the tie, so paging never skips or repeats one |
+| Server settings | Gitignored `feed.env` (`FEED_HOSTNAME`, `FEED_PUBLISHER_DID`, `FEED_PORT`, `FEED_PUBLISHED`, `FEED_DB`); `feed.env.example` shows the shape. Environment variables win over the file | Keeps the hostname and the owner's DID out of the repo; systemd can read the same file |
+| Where it listens | `127.0.0.1`, port 3000 | Only the Pi itself can reach it; Tailscale Funnel passes public requests in (step 7) |
+| Database access | Read-only (SQLite `mode=ro`); the server won't start until the listener has made the file | A bug or odd request to the public server can't change any data; only the listener writes |
+| Viewers | The viewer's login token, which Bluesky sends with each request, isn't read or logged | Nothing is known or stored about who reads the feeds. No personalized feeds (not planned) |
+| Filtering | None in the server yet: it serves what the listener saved | The moderation plan (before step 7) decides what's held back |
 | Not yet | Compression | Only if bandwidth turns out to matter |
 
 ### A virtual environment, briefly
@@ -138,6 +151,23 @@ The games job (on the Pi a systemd timer will run it about 6am and noon Eastern)
 ```sh
 .venv/bin/python -m feed.games
 ```
+
+The feed server (on the Pi a systemd service will run it). Before the first run, copy the
+settings file and fill in the hostname and your DID:
+
+```sh
+cp feed.env.example feed.env   # then put the real hostname and your DID in it
+.venv/bin/python -m feed.server
+```
+
+To try it from the Pi itself (it only listens there), ask for a page of the Pistons feed,
+with your DID in place of `<DID>`:
+
+```sh
+curl 'http://127.0.0.1:3000/xrpc/app.bsky.feed.getFeedSkeleton?limit=5&feed=at://<DID>/app.bsky.feed.generator/detroit-pistons'
+```
+
+The answer is a list of post links; Bluesky's app fetches the posts themselves.
 
 After pulling changes that touch `requirements.txt`, run the `pip install` line again.
 
@@ -244,8 +274,9 @@ Jetstream → listener → feed's SQLite ──(howardDB ingest, read-only)─�
 
 ## All-team matching (settled 2026-12-19)
 
-The engine scores every post for all 30 teams from the start; the Pistons feed is the only
-one published at launch, and the other feeds (plus a general NBA feed) come in step 8.
+The engine scores every post for all 30 teams from the start. All 30 feeds are published at
+launch (changed 2026-12-19, step 5; first planned as the Pistons alone, the rest in step 8),
+and a general NBA feed comes in step 8.
 These decisions **replace the Pistons-only parts** of the sections below. Step 4b part 1
 built them (see Code); the game windows and opponents come in part 2.
 
@@ -475,7 +506,8 @@ gameday window opens. Traded players' words move to their new team the same day.
 - Team accounts: find each team's official account and copies (Bluesky search plus the
   team's own domain) and list them in `accounts.local.toml`.
 
-Next: step 5, the feed server (serving `db.team_feed`).
+Next: step 6, Pi setup (systemd units for the listener, the feed server and the two
+timers). Then the moderation plan, then step 7, publishing all 30 feeds.
 
 ## At launch
 
@@ -485,8 +517,9 @@ Next: step 5, the feed server (serving `db.team_feed`).
 ## First after launch: the whole NBA
 
 Decided 2026-12-19 (and why the repo is named nba-live-feeds): the first thing after launch
-is expanding to all 30 teams, one feed each. The Pistons feed comes first so the rules are
-proven before they're copied. The shape, from the 19 Dec discussion (details decided when
+is expanding to all 30 teams, one feed each. (Later the same day the 30 team feeds moved
+into the launch itself, since the engine already covers them; what's left here is the
+general NBA feed and each team's review.) The shape, from the 19 Dec discussion (details decided when
 we get there):
 
 - **One listener, not 30.** One Jetstream connection; each post is checked against every
@@ -505,8 +538,10 @@ we get there):
   feed gets its own league-wide tier: share = posts about any team (plus league words to be
   decided, like trades and the draft), with its own cutoffs set from a calibration report.
 
-Since step 4b already scores every team, most of step 8 is reviewing each team's words and
-cutoffs and publishing its feed record.
+Since step 4b already scores every team, and all 30 feeds are now published at launch
+(owner's call, 2026-12-19), step 8 is the general NBA feed plus reviewing each team's words
+and cutoffs once they're live: the other 29 teams' false-positive check (Raptors the
+dinosaurs, Cavs the dog breed) and their team accounts.
 
 ## Later (not v1)
 
@@ -578,6 +613,7 @@ When you change `.gitleaks.local.toml`, paste its whole contents into the
 ## Never commit
 
 - The Bluesky app password (or any `.env` file)
+- `feed.env` (the feed server's hostname and the owner's DID)
 - The SQLite database
 - `.gitleaks.local.toml`
 - `accounts.local.toml`, or any real account handle in any file

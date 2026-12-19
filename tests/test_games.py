@@ -236,4 +236,4 @@ def test_feed_skips_deleted_posts_and_pages_back(game_day):
     db.mark_deleted(game_day, uri, "2026-12-20T05:00:00+00:00")
     first = db.team_feed(game_day, "DET", limit=2)
     assert rkeys(first) == ["lal-fan", "lal-gt"]
-    assert rkeys(db.team_feed(game_day, "DET", limit=2, before=first[-1][1])) == ["det-gt", "det-gd"]
+    assert rkeys(db.team_feed(game_day, "DET", limit=2, before=first[-1])) == ["det-gt", "det-gd"]
