@@ -38,8 +38,11 @@ feed/                 the feed's code
   rules.toml          the word lists and points: edit words here, not in code
   schema.sql          the database tables, in plain SQL
   db.py               every database read and write
+  tiers.py            weekly job: sorts accounts into writer/gameday/gametime tiers
+  bsky.py             reads Bluesky's public API (profiles, recent posts, follows)
   (later)             server.py
-tests/                pytest tests (scoring; database and listener)
+tests/                pytest tests (scoring; database and listener; tiers)
+accounts.local.example.toml  shape of the private seed/pin/block file (fake handles)
 requirements.txt      exact library versions the feed needs
 requirements-dev.txt  extra tools for development only (pytest)
 ```
@@ -66,6 +69,12 @@ requirements-dev.txt  extra tools for development only (pytest)
 | Output | Python's `logging` (timestamps and levels) | Reads cleanly in the Pi's system log |
 | Database file | `data/feed.sqlite` by default; set `FEED_DB` to move it | `data/` is ignored by git; the Pi's location is picked in hosting |
 | Keeping posts | Forever, for now | Small, and howardDB wants the history |
+| Account tiers | Weekly job `feed/tiers.py`, separate from the listener; cutoffs in `rules.toml` under `[tiers]` | The listener stays simple; a slow or failed weekly run never stops live posts |
+| Tier reload | The listener re-reads tiers from the database every 10 minutes | A weekly change takes effect without a restart |
+| Tier posts | Saved whatever they score or whatever language, marked `via_tier`; their real score is kept | Shows later how many would have got in on words alone |
+| Accounts checked | At most 500 a run: pins and seeds, accounts already in a tier, frequent authors in the database, then accounts followed by (or in starter packs of) 2+ writer/gameday accounts | Keeps the weekly run to a few minutes and well inside Bluesky's limits |
+| Seeds, pins, blocks | Gitignored `accounts.local.toml`; `accounts.local.example.toml` shows the shape | No account names in the repo |
+| Bluesky API | Its public, no-login API, read with Python's built-in `urllib` | Nothing extra to install; no password needed for reading |
 | Not yet | Compression | Only if bandwidth turns out to matter |
 
 ### A virtual environment, briefly
@@ -87,6 +96,14 @@ Then run the listener (saves live posts scoring 3+ to `data/feed.sqlite` and log
 
 ```sh
 .venv/bin/python -m feed.listener
+```
+
+The weekly tier job (on the Pi a systemd timer will run it Sundays around 4am). Before the
+first run, list a few starting accounts in `accounts.local.toml`:
+
+```sh
+cp accounts.local.example.toml accounts.local.toml   # then put real handles in it
+.venv/bin/python -m feed.tiers
 ```
 
 After pulling changes that touch `requirements.txt`, run the `pip install` line again.
@@ -111,6 +128,15 @@ To run the tests (development machines only):
 - 26 tests pass, including saving, replays saved once, deletes, ignored edits and the cursor.
 - Live run: stopped and restarted; the second run resumed from the exact moment the first
   stopped. The database is in WAL mode.
+
+### Checks of the account tiers (2026-12-19)
+
+- 46 tests pass, using made-up accounts and a fake Bluesky API: the cutoffs, moving up
+  right away, moving down after two runs, quiet accounts kept 90 days, pins and blocks,
+  finding accounts through shared follows, and writer posts saved whatever they score.
+- Real run (scratch database, not committed): 274 accounts checked in a few minutes, no
+  errors. Result: 3 writers, 8 gameday, 5 gametime; the shares match the December
+  analysis. 226 accounts found through shared follows; none qualified yet.
 
 ## howardDB integration (settled)
 
@@ -225,10 +251,15 @@ posts, scored with the feed's own rules:
 - **Quiet isn't demoted:** an account with no posts keeps its tier for up to 90 days (the
   offseason), then drops off.
 - **Weekly report:** a log of who moved up or down.
-- **Optional overrides:** `pin` and `block` lists in `rules.toml`, empty unless needed.
+- **Optional overrides:** `pin` and `block` lists in the gitignored `accounts.local.toml`,
+  empty unless needed.
 - Accounts are stored by DID (handles can change).
 - Starting point: the 8 accounts chosen in Dec 2026 (3 of them inactive for a month) plus
-  the scan of 331 nearby accounts.
+  the scan of 331 nearby accounts, listed in `accounts.local.toml`.
+- **No account names in the repo.** Who is in which tier lives in the database and in
+  analysis done outside the repo; the repo holds only the decisions and percentages.
+- Until the game windows arrive (step 4c), only the writer tier is active; gameday and
+  gametime accounts are sorted and stored but not yet auto-in.
 
 ### Game windows (settled)
 
@@ -289,9 +320,9 @@ Traded players' names and roster nicknames turn off; new ones turn on.
 
 - How howardDB's ingest carries deletions through (see howardDB integration).
 
-Next: step 4, in order: (a) account tiers and the weekly re-sort, (b) Pistons bio bonus,
-(c) ESPN schedule and rosters, the two game windows, opponent signals and the opponent bio
-bonus.
+Next: the rest of step 4: (b) Pistons bio bonus, then (c) ESPN schedule and rosters, the two
+game windows, opponent signals and the opponent bio bonus. Step 4a (account tiers and the
+weekly re-sort) is built.
 
 ## At launch
 
@@ -348,3 +379,4 @@ When you change `.gitleaks.local.toml`, paste its whole contents into the
 - The Bluesky app password (or any `.env` file)
 - The SQLite database
 - `.gitleaks.local.toml`
+- `accounts.local.toml`, or any real account handle in any file
