@@ -123,7 +123,7 @@ deploy/               systemd units for the Pi: listener, feed server, games and
 | Filtering | None in the server yet: it serves what the listener saved | Bluesky's own moderation applies to every feed; the moderation plan (after launch, owner's call 2026-12-19) adds ours |
 | Publishing | `tools/publish_feeds.py`, run from the desktop: dry run by default, `--apply` writes, `--only` and `--remove` per team; signs in with an app password in the desktop's `.env` | The password never sits on the public-facing Pi; re-running updates records in place |
 | Feed titles | "Detroit Pistons Live"; the five over Bluesky's 24-character cap shortened ("GS Warriors Live", "Minnesota Wolves Live", "NOLA Pelicans Live", "OKC Thunder Live", "Portland Blazers Live") | Readable in the app's feed list |
-| Feed descriptions | One template for all 30, ending "Unofficial fan project, not affiliated with the NBA or the Pistons." | Thirty feeds named after real teams must not look official |
+| Feed descriptions | One template for all 30 (owner's wording, 2026-12-19): "Posts about the Pistons from fans, writers and the team, all in one place. On game nights it opens up to the whole conversation, opposing fans included, from an hour before tipoff." then "Not affiliated with the NBA or the Pistons." | Plain words for readers; thirty feeds named after real teams must not look official |
 | Avatars | None at launch; no team logos | Logos are trademarked and would look official |
 | Show more / less | Off (`acceptsInteractions` not set) | The server doesn't take that feedback yet ("Later") |
 | Not yet | Compression | Only if bandwidth turns out to matter |

@@ -30,8 +30,8 @@ def test_pistons_record():
     rec = pf.record(SETTINGS, "DET", "2026-12-19T00:00:00.000Z")
     assert rec["did"] == "did:web:feeds.example.com"
     assert rec["$type"] == "app.bsky.feed.generator"
-    assert "posts about the Pistons" in rec["description"]
-    assert rec["description"].endswith("not affiliated with the NBA or the Pistons.")
+    assert rec["description"].startswith("Posts about the Pistons from fans")
+    assert rec["description"].endswith("\n\nNot affiliated with the NBA or the Pistons.")
 
 
 class FakeBluesky(pf.Bluesky):

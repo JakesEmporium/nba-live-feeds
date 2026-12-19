@@ -51,10 +51,10 @@ SHORT_TITLES = {
 NICKNAMES = {"POR": "Trail Blazers"}
 
 DESCRIPTION = (
-    "Live {name} chatter: posts about the {nickname} from fans, writers and the team. "
-    "On game nights it opens up to game-day regulars, and to opposing fans from an hour "
-    "before tipoff. Newest first.\n\n"
-    "Unofficial fan project, not affiliated with the NBA or the {nickname}."
+    "Posts about the {nickname} from fans, writers and the team, all in one place. "
+    "On game nights it opens up to the whole conversation, opposing fans included, "
+    "from an hour before tipoff.\n\n"
+    "Not affiliated with the NBA or the {nickname}."
 )
 
 
@@ -67,7 +67,7 @@ def nickname(team: str) -> str:
 
 
 def description(team: str) -> str:
-    return DESCRIPTION.format(name=scoring.RULES.teams[team]["name"], nickname=nickname(team))
+    return DESCRIPTION.format(nickname=nickname(team))
 
 
 def record(settings: server.Settings, team: str, created_at: str) -> dict:
