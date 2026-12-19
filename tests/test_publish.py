@@ -24,7 +24,7 @@ def test_titles_and_descriptions_fit_bluesky_limits():
 
 
 def test_pistons_record():
-    assert pf.title("DET") == "Detroit Pistons Live"
+    assert pf.title("DET") == "Detroit Pistons"
     assert pf.nickname("POR") == "Trail Blazers"
     assert pf.nickname("PHI") == "76ers"
     rec = pf.record(SETTINGS, "DET", "2026-12-19T00:00:00.000Z")
@@ -56,7 +56,7 @@ def test_publishing_again_updates_in_place_and_keeps_the_creation_time():
     pf.publish(api, SETTINGS, ["DET", "MIA"])
     assert api.records["detroit-pistons"]["createdAt"] == "2026-12-19T00:00:00.000Z"
     assert api.records["detroit-pistons"]["did"] == "did:web:feeds.example.com"
-    assert api.records["miami-heat"]["displayName"] == "Miami Heat Live"
+    assert api.records["miami-heat"]["displayName"] == "Miami Heat"
 
 
 def test_remove_takes_a_feed_down():
@@ -77,5 +77,5 @@ def test_dry_run_writes_nothing(tmp_path, monkeypatch, capsys):
 
     pf.main(["--only", "DET,POR"])
     out = capsys.readouterr().out
-    assert "Title: Detroit Pistons Live" in out and "Title: Portland Blazers Live" in out
+    assert "Title: Detroit Pistons\n" in out and "Title: Portland Trail Blazers\n" in out
     assert "Nothing was written" in out

@@ -38,14 +38,9 @@ SECRETS_FILE = Path(os.environ.get("FEED_SECRETS", ".env"))
 MAX_TITLE = 24          # Bluesky's limits for a feed record, in characters
 MAX_DESCRIPTION = 300
 
-# Titles: "<team> Live", shortened where that's over 24 characters.
-SHORT_TITLES = {
-    "GSW": "GS Warriors Live",
-    "MIN": "Minnesota Wolves Live",
-    "NOP": "NOLA Pelicans Live",
-    "OKC": "OKC Thunder Live",
-    "POR": "Portland Blazers Live",
-}
+# Titles are the plain team name ("Detroit Pistons", owner's call 2026-12-19); the
+# longest, "Minnesota Timberwolves", is 22. Change a title here and re-run with --apply.
+TITLES: dict[str, str] = {}
 
 # "the Pistons": the team's name without its city. Most are the last word.
 NICKNAMES = {"POR": "Trail Blazers"}
@@ -59,7 +54,7 @@ DESCRIPTION = (
 
 
 def title(team: str) -> str:
-    return SHORT_TITLES.get(team, f"{scoring.RULES.teams[team]['name']} Live")
+    return TITLES.get(team, scoring.RULES.teams[team]["name"])
 
 
 def nickname(team: str) -> str:
