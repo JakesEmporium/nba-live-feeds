@@ -539,6 +539,10 @@ gameday window opens. Traded players' words move to their new team the same day.
   "Robinson", "reb", "rebounds") can't add up to 3 on their own. A 15-minute late-night
   sample was too small to judge (22 posts reached 3; the 1 it would drop was a real Spurs
   post), so it's decided from a week of the Pi's data.
+- "Pistons" as an automatic 3 (owner, 2026-12-19: the word is more common than expected,
+  e.g. engine parts). Check the Pi's saved posts and a live sample, then likely make
+  "piston" (singular) a 1 and have "pistons" need a second Pistons signal. The scoring may
+  be a little lenient overall; reviewed with the week's data.
 - Keeping accounts out of the feeds: `block` in `accounts.local.toml` only removes an
   account from tiers; its posts still get in on words. Whether to add a feed-level block
   is part of the moderation plan (owner, 2026-12-19: national reporters who weigh in on a
