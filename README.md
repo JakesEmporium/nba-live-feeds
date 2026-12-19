@@ -140,7 +140,7 @@ Jetstream → listener → feed's SQLite ──(howardDB ingest, read-only)─�
 
 A post is in the feed if **either**:
 
-- its author is on the **creator list** (every post, replies included), or
+- its author is in an **account tier** that is auto-in right now (see "Account tiers"), or
 - it scores **3 or more points**. Replies are scored the same way as top-level posts.
 
 The approach is generous first: let things in, then tighten any rule that pollutes the feed.
@@ -202,15 +202,45 @@ again (post "Detroit" + bio "Detroit" adds nothing). Sample check: rescued 15 of
 replies; let in 0 of 238 random low scorers' posts with a Pistons bio (1 had Detroit, a
 Lions/fantasy post, which the smaller +1 keeps out). Lookups batch 25 profiles per request.
 
-### Creator list
+### Account tiers (settled; replaces the fixed creator list)
 
-- Posts from listed creator accounts always go in, replies included (game threads are
-  mostly self-replies).
-- Store each creator's **DID**, not their handle (handles can change).
+No hand-kept creator list. A **weekly job** re-sorts accounts by their last 30 days of
+posts, scored with the feed's own rules:
 
-### Game window (opponent signals)
+| Tier | Rule (last 30 days) | Auto-in |
+|---|---|---|
+| **Writer** | 50%+ of posts score as Pistons, and at least 5 Pistons posts | Always |
+| **Gameday** | 25-50%, and at least 10 Pistons posts | Gameday window |
+| **Gametime** | 10-25%, and at least 10 Pistons posts | Gametime window |
+| Everyone else | below that | Words only |
 
-On game days, from **5 hours before tipoff to 4 hours after**, opponent signals also count:
+- Why these cutoffs (Dec 2026 data, words-only shares): real beat writers 52-100%;
+  Pistons creators 29-36%; the most dedicated fans 33-40%; regular fan posters 13-25%;
+  national NBA writers 2-6%. Nobody but beat writers reached 50%.
+- **Finding accounts:** authors of posts the listener saved (anyone who keeps posting about
+  the Pistons shows up in the database), accounts the top tiers follow, and Pistons
+  starter packs.
+- **Up quickly, down slowly:** promoted on the next weekly run; demoted only after two runs
+  in a row below the line.
+- **Quiet isn't demoted:** an account with no posts keeps its tier for up to 90 days (the
+  offseason), then drops off.
+- **Weekly report:** a log of who moved up or down.
+- **Optional overrides:** `pin` and `block` lists in `rules.toml`, empty unless needed.
+- Accounts are stored by DID (handles can change).
+- Starting point: the 8 accounts chosen in Dec 2026 (3 of them inactive for a month) plus
+  the scan of 331 nearby accounts.
+
+### Game windows (settled)
+
+Two windows, in Detroit time (Eastern):
+
+| Window | When | What turns on |
+|---|---|---|
+| **Gameday** | 8am to midnight on a game day | Gameday-tier accounts auto-in; opponent signals count |
+| **Gametime** | 1 hour before tipoff, for 6 hours | Everything from gameday, plus gametime-tier accounts auto-in |
+
+A late tipoff's gametime keeps going past midnight until its 6 hours are up; a post counts
+as in a window if it's in either. During the gameday window, opponent signals count:
 
 | Opponent signal | Points |
 |---|---|
@@ -252,7 +282,7 @@ roster (18 players, with injury entries) and the full schedule (82 games, tipoff
 home/away) both answered.
 
 **Before every game**, refresh both rosters (Pistons and opponent) in the same step that
-fetches the opponent and tipoff time, early enough to cover the 5-hour pregame window.
+fetches the opponent and tipoff time, early enough to cover the gameday window (8am).
 Traded players' names and roster nicknames turn off; new ones turn on.
 
 ## Open items
