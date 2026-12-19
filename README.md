@@ -1,8 +1,12 @@
 # nba-live-feeds
 
 A personal Bluesky custom feed (a "feed generator") for live Detroit Pistons game chatter.
+The engine scores every post for all 30 NBA teams; the Pistons feed is the only one
+published at launch, and the other teams' feeds and a general NBA feed follow (step 8).
 
-Status: **building**. Listener steps 1 (connect), 2 (scoring), 3 (database) and 4a (account tiers) are done. This file records
+Status: **building**. Listener steps 1 (connect), 2 (scoring), 3 (database) and 4a (account
+tiers) are done; step 4b part 1 (all 30 teams: scoring, the new schema, per-team tiers) is
+built and in review. This file records
 the decisions made so far, so they don't depend on any one chat session.
 
 ## How it fits together
@@ -33,18 +37,29 @@ it and makes the decisions.
 
 ```
 feed/                 the feed's code
-  listener.py         reads Jetstream, scores posts, saves the Pistons ones
-  scoring.py          scores a post's text against rules.toml
-  rules.toml          the word lists and points: edit words here, not in code
+  listener.py         reads Jetstream, scores posts for every team, saves the NBA ones
+  scoring.py          scores a post (text, link card, alt text) against rules/
   schema.sql          the database tables, in plain SQL
   db.py               every database read and write
-  tiers.py            weekly job: sorts accounts into writer/gameday/gametime tiers
+  tiers.py            weekly job: sorts accounts into tiers for each team
   bsky.py             reads Bluesky's public API (profiles, recent posts, follows)
   (later)             server.py
+rules/                the word lists and points: edit words here, not in code
+  shared.toml         threshold, game words, default tier cutoffs
+  teams/DET.toml      the Pistons' team words, set by hand
+  teams/<CODE>.toml   the other 29 teams' words, generated
+  players.toml        player words set by hand (the Pistons)
+  players.generated.toml  everyone else's player words, generated
+  rosters.toml        which players are on which team (a snapshot, generated)
+  nicknames.csv       every registry nickname and the call made on it (3, 1 or dropped)
+  name_calls.csv      every generated name call and why, for review
+tools/
+  build_rules.py      makes the generated rules files from ESPN data (dev machines only)
+  pii_scan.sh         the personal-info check
 tests/                pytest tests (scoring; database and listener; tiers)
-accounts.local.example.toml  shape of the private seed/pin/block file (fake handles)
+accounts.local.example.toml  shape of the private seed/pin/team/block file (fake handles)
 requirements.txt      exact library versions the feed needs
-requirements-dev.txt  extra tools for development only (pytest)
+requirements-dev.txt  extra tools for development only (pytest, wordfreq)
 ```
 
 ### Setup decisions
@@ -55,12 +70,18 @@ requirements-dev.txt  extra tools for development only (pytest)
 | Jetstream library | `websockets`, simple (non-async) mode | Reads as a plain loop: connect, receive, handle |
 | Jetstream server | `jetstream2.us-east.bsky.network` (Bluesky's own) | Change it with the `JETSTREAM_URL` environment variable, no code edit |
 | Database | Python's built-in `sqlite3`, plain SQL, no ORM | Readable queries; nothing extra to install |
-| Word lists | `feed/rules.toml`, read with Python's built-in `tomllib` | Change words and points without touching code; git shows each change as a readable diff |
-| Matching | Case-insensitive, whole words, trailing 's allowed, each phrase once per post, a shorter phrase inside a longer match doesn't count again | Stops "Cade Cunningham" scoring 3 + 2, and "cascade" matching "cade" |
+| Word lists | `rules/`, read with Python's built-in `tomllib`: shared rules, one file per team, player words keyed by player | Change words and points without touching code; git shows each change as a readable diff; player words follow a traded player |
+| Generated rules | `tools/build_rules.py` writes the 29 other teams' files from ESPN data plus Claude's calls; the Pistons' files are by hand | Re-run after trades or each season; the calls live in the script and in `nicknames.csv`, so each is visible and reviewable |
+| How common a word is | `wordfreq` (dev-only, used by the generator, not on the Pi) | Measures how often a name appears in everyday English, so "Antetokounmpo" gets 3 and "Brown" 1; overrides where the number is wrong |
+| Matching | Case-insensitive, accents ignored, whole words, trailing 's allowed, each phrase once per post, a shorter phrase inside a longer match doesn't count again (for any team) | Stops "Cade Cunningham" scoring 3 + 2, "cascade" matching "cade", and "Jalen Brunson" giving the Pistons a point for "Jalen" |
+| One pattern | All teams' phrases go into one regular expression built as a tree of shared beginnings | About 0.03 ms a post for all 30 teams, so the Pi keeps up easily |
+| Text scored | The post's text plus its link card title and description and image alt text | "New column 👇" with a card about the Pistons gets in |
 | Languages | Score posts tagged English or untagged; skip others | Cuts most of the stream cheaply |
-| Roster (stand-in) | ESPN's roster as of 2026-12-17, typed into `rules.toml` | Replaced by a live ESPN fetch before every game in a later step. ESPN's formal names need aliases ("Ronald Holland II" = "Ron Holland"); suffixes like II and Jr. are dropped automatically |
+| Rosters (snapshot) | `rules/rosters.toml`, all 30 teams from ESPN on 2026-12-19 | Step 4b part 2 refreshes it daily. ESPN's formal names need aliases ("Ronald Holland II" = "Ron Holland"); suffixes like II and Jr. are dropped automatically |
 | Tests | pytest, dev-only | Tests read as plain "this post should score 3"; the Pi doesn't need it |
-| Matched phrases | Their own table, `post_matches` (one row per phrase) | Easy SQL for tuning ("which phrase lets in the most posts?") and clean for howardDB |
+| Teams per post | `post_teams`: one row per team a saved post scored 1+ for (or whose tier let it in), with its score | A team's feed is one simple query; low scores kept for analysis |
+| Matched phrases | Their own table, `post_matches` (one row per team and phrase) | Easy SQL for tuning ("which phrase lets in the most posts?") and clean for howardDB |
+| Old databases | Refused with a clear message, not migrated | No real data existed before step 4b (decision 7) |
 | Deleted posts | Text set to NULL, `deleted_at` set, row kept; the feed will skip it | Respects the author's deletion everywhere; howardDB can see the flag and remove its copy |
 | Edited posts | Ignored (Bluesky added editing in Dec 2026) | Rare; a saved post keeps its original text |
 | Cursor | Saved about once a minute, and on shutdown (Ctrl+C or systemd's stop signal) | Spares the SD card; a restart picks up where it stopped |
@@ -69,11 +90,11 @@ requirements-dev.txt  extra tools for development only (pytest)
 | Output | Python's `logging` (timestamps and levels) | Reads cleanly in the Pi's system log |
 | Database file | `data/feed.sqlite` by default; set `FEED_DB` to move it | `data/` is ignored by git; the Pi's location is picked in hosting |
 | Keeping posts | Forever, for now | Small, and howardDB wants the history |
-| Account tiers | Weekly job `feed/tiers.py`, separate from the listener; cutoffs in `rules.toml` under `[tiers]` | The listener stays simple; a slow or failed weekly run never stops live posts |
+| Account tiers | Weekly job `feed/tiers.py`, separate from the listener; default cutoffs in `rules/shared.toml`, a team's own in its file | The listener stays simple; a slow or failed weekly run never stops live posts |
 | Tier reload | The listener re-reads tiers from the database every 10 minutes | A weekly change takes effect without a restart |
-| Tier posts | Saved whatever they score or whatever language, marked `via_tier`; their real score is kept | Shows later how many would have got in on words alone |
-| Accounts checked | At most 500 a run: pins and seeds, accounts already in a tier, frequent authors in the database, then accounts followed by (or in starter packs of) 2+ writer/gameday accounts | Keeps the weekly run to a few minutes and well inside Bluesky's limits |
-| Seeds, pins, blocks | Gitignored `accounts.local.toml`; `accounts.local.example.toml` shows the shape | No account names in the repo |
+| Tier posts | Saved whatever they score or whatever language, marked `via_tier` on that team's `post_teams` row; their real score is kept | Shows later how many would have got in on words alone |
+| Accounts checked | At most 3,000 a run, each read once and scored for every team: pins, seeds and team accounts, accounts already in a tier, frequent authors in the database, then accounts followed by (or in starter packs of) 2+ team/writer/gameday accounts | One read per account however many teams it covers; stays well inside Bluesky's limits |
+| Seeds, pins, team accounts, blocks | Gitignored `accounts.local.toml`, per team; `accounts.local.example.toml` shows the shape | No account names in the repo |
 | Bluesky API | Its public, no-login API, read with Python's built-in `urllib` | Nothing extra to install; no password needed for reading |
 | Not yet | Compression | Only if bandwidth turns out to matter |
 
@@ -108,6 +129,15 @@ cp accounts.local.example.toml accounts.local.toml   # then put real handles in 
 
 After pulling changes that touch `requirements.txt`, run the `pip install` line again.
 
+To rebuild the 29 generated teams' rules from ESPN (development machines only; after trades,
+or with the nickname registry each season), then review the diff before committing:
+
+```sh
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python tools/build_rules.py
+git diff rules/
+```
+
 To run the tests (development machines only):
 
 ```sh
@@ -137,6 +167,20 @@ To run the tests (development machines only):
 - Real run (scratch database, not committed): 274 accounts checked in a few minutes, no
   errors. Result: 3 writers, 8 gameday, 5 gametime; the shares match the December
   analysis. 226 accounts found through shared follows; none qualified yet.
+
+### Checks of all-team matching (2026-12-19, step 4b part 1)
+
+- 64 tests pass: the 7 hand-scored posts and every Pistons rule as before, plus other
+  teams' words, game words needing a team signal, cities, everyday team names, accents,
+  longer matches winning across teams, link cards and alt text, posts linked to every
+  team they mention, team accounts, a tier per team, per-team cutoffs and the old-database
+  refusal.
+- Speed: about 0.03 ms to score a post for all 30 teams (1,775 phrases).
+- 37,052 random Bluesky posts from Dec 2026: **0** reach 3 for the Pistons. 521 hits reach 3
+  for some team; reading the top ones per team, nearly all are real NBA posts (that week's
+  trade, game finals, fans). The few misses: an actor and an NFL kicker sharing a player's
+  name (the kicker's surname is now 1), a road name, dinosaurs ("raptors") and a dog-breed
+  hashtag (`#Cavs`). Left as they are for now; each team's words are reviewed in step 8.
 
 ## howardDB integration (settled)
 
@@ -179,8 +223,8 @@ Jetstream → listener → feed's SQLite ──(howardDB ingest, read-only)─�
 
 The engine scores every post for all 30 teams from the start; the Pistons feed is the only
 one published at launch, and the other feeds (plus a general NBA feed) come in step 8.
-These decisions **replace the Pistons-only parts** of the sections below; those sections are
-rewritten to match when step 4b is built.
+These decisions **replace the Pistons-only parts** of the sections below. Step 4b part 1
+built them (see Code); the game windows and opponents come in part 2.
 
 1. **Game words need a team signal.** Shared game words (halftime, rebounds...) count only
    toward a team the post already has a point for. "halftime rebounds buzzer" alone is no
@@ -286,15 +330,16 @@ The approach is generous first: let things in, then tighten any rule that pollut
 | Detroit | 1 | Also means Lions, Tigers, the city |
 | Game words | 1 | The settled list below (halftime, turnovers, rebounds...) |
 
-The words and points below are kept in `feed/rules.toml`, which is what the code uses.
+The words and points below are kept in `rules/teams/DET.toml` and `rules/players.toml`,
+which are what the code uses. The other teams' rules work the same way (All-team matching).
 
 ### Three kinds of word lists
 
 | List | Example | Maintained by | Turns off when |
 |---|---|---|---|
-| Roster names | Kevin Huerter, Duren | Automatic roster data | Player leaves the team |
-| Roster nicknames | Woo → Javonte Green (1), Red Velvet → Kevin Huerter (1) | Owner | Player leaves the team |
-| Permanent | bball paul (3) | Owner | Owner removes it |
+| Player words (names) | Kevin Huerter, Duren | Roster data (`rosters.toml`) plus `players.toml` | Player leaves the team (they move with a traded player) |
+| Player nicknames | Woo → Javonte Green (1), Red Velvet → Kevin Huerter (1) | Owner (`players.toml`) | Player leaves the team (they move with a traded player) |
+| Team words, including permanent | Pistons, LCA, bball paul (3) | Owner (`teams/DET.toml`) | Owner removes it |
 
 Settled: **bball paul = 3, permanent** (stays even if Paul Reed leaves). **Woo = 1** and
 **Red Velvet = 1**, roster nicknames (both words have common other meanings).
@@ -337,10 +382,14 @@ posts, scored with the feed's own rules:
 
 | Tier | Rule (last 30 days) | Auto-in |
 |---|---|---|
+| **Team** | Listed team accounts (and copies), unless their posts are irrelevant | Always |
 | **Writer** | 50%+ of posts score as Pistons, and at least 5 Pistons posts | Always |
 | **Gameday** | 25-50%, and at least 10 Pistons posts | Gameday window |
 | **Gametime** | 10-25%, and at least 10 Pistons posts | Gametime window |
 | Everyone else | below that | Words only |
+
+Since step 4b part 1 these are worked out per team: one account can be a Pistons writer and
+a gametime account for another team. The cutoffs above are every team's starting point.
 
 - Why these cutoffs (Dec 2026 data, words-only shares): real beat writers 52-100%;
   Pistons creators 29-36%; the most dedicated fans 33-40%; regular fan posters 13-25%;
@@ -360,8 +409,8 @@ posts, scored with the feed's own rules:
   the scan of 331 nearby accounts, listed in `accounts.local.toml`.
 - **No account names in the repo.** Who is in which tier lives in the database and in
   analysis done outside the repo; the repo holds only the decisions and percentages.
-- Until the game windows arrive (step 4b), only the writer tier is active; gameday and
-  gametime accounts are sorted and stored but not yet auto-in.
+- Until the game windows arrive (step 4b part 2), only the team and writer tiers are
+  active; gameday and gametime accounts are sorted and stored but not yet auto-in.
 
 ### Game windows (settled)
 
@@ -409,9 +458,14 @@ Traded players' names and roster nicknames turn off; new ones turn on.
   the feed, while "Show less like this" does reach the feed (feed interactions, below), so
   the plan picks how reports reach the owner.
 
-Next: step 4b, in two parts (see All-team matching): (1) all-team scoring, the new schema
-and per-team tiers; (2) ESPN schedules and rosters for all 30 teams and the two game
-windows. First, the nickname registry's first import (Dec 2026) for the owner to review.
+- The per-team calibration report (decision 8): not built yet; it's only useful after the
+  1-2 week warm-up, so it comes with or after step 4b part 2.
+- Team accounts: find each team's official account and copies (Bluesky search plus the
+  team's own domain) and list them in `accounts.local.toml`.
+
+Next: step 4b part 2 (see All-team matching): ESPN schedules for all 30 teams, a daily
+roster refresh (so trades take effect without re-running the generator), the two game
+windows, and opponent posts and tiers on game days.
 
 ## At launch
 

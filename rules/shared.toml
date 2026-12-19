@@ -1,0 +1,50 @@
+# Rules shared by every team. Each team's own words are in rules/teams/<CODE>.toml;
+# player words are in rules/players.toml (hand-set) and rules/players.generated.toml.
+#
+# A post counts for a team when its points for that team add up to `threshold` or more.
+# Matching is case-insensitive and whole-word ("Cade" doesn't match "cascade"), accents
+# are ignored ("Jokic" = "Jokić"), a trailing 's counts ("Cade's" = "Cade"), and each
+# phrase counts once per post. A shorter phrase inside a longer match doesn't count again
+# ("Cade Cunningham" = 3, not 3 + 2 for "Cade"; "Jalen Brunson" gives the Pistons nothing
+# for "Jalen"). The post's text, link card title and description, and image alt text are
+# all scored together.
+#
+# Decisions and reasons are in README.md, "Matching rules".
+
+threshold = 3
+
+# Game words: 1 point each, but only toward a team the post already has a point for.
+# "halftime rebounds buzzer" alone is no team's post.
+game_words = [
+  "halftime", "turnovers", "rebounds", "assists", "free throws", "buzzer",
+  "layup", "lob", "injury report", "questionable", "starters", "first half",
+  "from deep", "pts", "reb", "ast",
+]
+
+# Account tiers, re-sorted weekly by feed/tiers.py from each account's last 30 days.
+# For each team: "share" = fraction of an account's posts scoring `threshold`+ for that
+# team; "min_posts" = at least that many such posts. Checked top to bottom; the first
+# tier an account qualifies for wins. A team's file can replace these levels with its
+# own [[tiers.level]] list (set by the owner from the calibration report).
+# Real account names never go in the repo: seeds, pins, team accounts and blocks live
+# in the gitignored accounts.local.toml (see accounts.local.example.toml).
+[tiers]
+lookback_days = 30
+demote_after_runs = 2      # weekly runs in a row below the line before moving down
+keep_quiet_days = 90       # an account with no posts keeps its tier this long
+max_accounts_per_run = 3000
+
+[[tiers.level]]
+name = "writer"            # auto-in always
+min_share = 0.50
+min_posts = 5
+
+[[tiers.level]]
+name = "gameday"           # auto-in 8am to midnight on game days (from step 4b part 2)
+min_share = 0.25
+min_posts = 10
+
+[[tiers.level]]
+name = "gametime"          # auto-in from 1 hour before tipoff, for 6 hours (part 2)
+min_share = 0.10
+min_posts = 10

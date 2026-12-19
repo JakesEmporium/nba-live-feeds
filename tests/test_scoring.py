@@ -1,14 +1,22 @@
-"""Tests for feed/scoring.py.
+"""Tests for feed/scoring.py, using the real rules in rules/.
 
 The first seven cases are real posts the owner hand-scored on 2026-12-17
-(README.md, "Word analysis"). Run with: .venv/bin/python -m pytest
+(README.md, "Word analysis"); they're checked for the Pistons.
+Run with: .venv/bin/python -m pytest
 """
 
 import pytest
 
-from feed.scoring import THRESHOLD, score, wanted_language
+from feed.scoring import THRESHOLD, post_text, score, wanted_language
 
-# (post text, expected points, in the feed?)
+
+def det(text):
+    """The Pistons' score for a text: (points, matched)."""
+    result = score(text).get("DET")
+    return (result.points, result.matched) if result else (0, {})
+
+
+# (post text, expected Pistons points, in the Pistons feed?)
 HAND_SCORED = [
     ("In quarter-sawn oak, ray fleck shows clearest on the broad face", 0, False),
     ("O Senado aprovou projeto que regulamenta as big techs. O Cade fiscalizará o setor", 2, False),
@@ -23,48 +31,48 @@ HAND_SCORED = [
 
 @pytest.mark.parametrize("text, points, in_feed", HAND_SCORED)
 def test_hand_scored_posts(text, points, in_feed):
-    result = score(text)
-    assert result.points == points
-    assert (result.points >= THRESHOLD) == in_feed
+    assert det(text)[0] == points
+    assert (det(text)[0] >= THRESHOLD) == in_feed
 
 
 def test_whole_words_only():
-    assert score("a cascade of errors").points == 0      # "cade" inside a word
-    assert score("Joey went home").points == 0           # "joe" inside a word
+    assert det("a cascade of errors")[0] == 0      # "cade" inside a word
+    assert det("Joey went home")[0] == 0           # "joe" inside a word
 
 
 def test_case_and_possessive():
-    assert score("CADE'S step-back").matched == {"cade": 2}
-    assert score("Cade’s step-back").matched == {"cade": 2}  # curly apostrophe
+    assert det("CADE'S step-back")[1] == {"cade": 2}
+    assert det("Cade’s step-back")[1] == {"cade": 2}  # curly apostrophe
 
 
 def test_each_phrase_counts_once():
-    assert score("Pistons pistons PISTONS").points == 3
+    assert det("Pistons pistons PISTONS")[0] == 3
 
 
 def test_full_name_not_double_counted():
-    result = score("Cade Cunningham with the bucket")
-    assert result.matched == {"cade cunningham": 3}
+    assert det("Cade Cunningham with the bucket")[1] == {"cade cunningham": 3}
 
 
 def test_name_suffix_and_alias():
-    assert score("Ron Holland block!").matched == {"ron holland": 3}
-    assert score("Ronald Holland with the steal").matched == {"ronald holland": 3}
+    assert det("Ron Holland block!")[1] == {"ron holland": 3}
+    assert det("Ronald Holland with the steal")[1] == {"ronald holland": 3}
 
 
 def test_hashtag_is_its_own_signal():
-    assert score("big night #Pistons").matched == {"#pistons": 3}
+    assert det("big night #Pistons")[1] == {"#pistons": 3}
 
 
 def test_detroit_basketball_beats_detroit():
-    assert score("Deeetroit basketball baby").matched == {"deeetroit": 3}
-    assert score("Detroit basketball is back").matched == {"detroit basketball": 3}
+    assert det("Deeetroit basketball baby")[1] == {"deeetroit": 3}
+    assert det("Detroit basketball is back")[1] == {"detroit basketball": 3}
 
 
 def test_nicknames():
-    assert score("bball paul is a menace").points == 3        # permanent
-    assert score("Woo with the layup").points == 2            # woo 1 + layup 1
-    assert score("red velvet cupcakes").points == 1           # stays out
+    assert det("bball paul is a menace")[0] == 3        # permanent
+    assert det("Woo with the layup")[0] == 2            # woo 1 + layup 1
+    assert det("red velvet cupcakes")[0] == 1           # stays out
+    assert det("Cade Icewood strikes again")[0] == 3
+    assert det("Strokin’ Joe from deep")[0] == 4        # nickname 3 + game words 1
 
 
 def test_language_filter():
@@ -74,5 +82,73 @@ def test_language_filter():
 
 
 def test_singular_piston():
-    assert score("a Piston for life").matched == {"piston": 3}
-    assert score("Pistons win").matched == {"pistons": 3}   # plural doesn't also count as singular
+    assert det("a Piston for life")[1] == {"piston": 3}
+    assert det("Pistons win")[1] == {"pistons": 3}   # plural doesn't also count as singular
+
+
+def test_approved_additions():
+    assert det("Cunningham again")[1] == {"cunningham": 2}
+    assert det("Little Ceasars Arena tonight")[0] == 3
+    assert det("Harkless")[0] == 3 and det("Onyenso")[0] == 3
+
+
+# --- All 30 teams ---------------------------------------------------------------------
+
+def test_other_teams_score_with_their_own_words():
+    result = score("Celtics up big")
+    assert result["BOS"].points == 3 and "DET" not in result
+
+
+def test_game_words_need_a_team_signal():
+    assert score("halftime rebounds buzzer") == {}
+    assert det("Detroit at halftime, 10 rebounds")[0] == 3   # city 1 + two game words
+    assert det("12 PTS 8 REB 5 AST")[0] == 0
+
+
+def test_every_team_gets_the_game_words_it_has_a_point_for():
+    result = score("Pistons vs Celtics at halftime")
+    assert result["DET"].points == 4 and result["BOS"].points == 4
+
+
+def test_cities():
+    assert score("Boston")["BOS"].points == 1
+    assert score("Los Angeles traffic") == {} and score("New York pizza") == {}
+    assert score("Brooklyn")["BKN"].points == 1
+
+
+def test_everyday_team_names_need_their_city():
+    assert score("the heat is unbearable")["MIA"].points == 1
+    assert score("Miami Heat win")["MIA"].matched == {"miami heat": 3}
+    assert score("LA Clippers")["LAC"].points == 3
+
+
+def test_accents_are_ignored():
+    assert score("Nikola Jokić").get("DEN").points == 3
+    assert score("nikola jokic").get("DEN").points == 3
+
+
+def test_longer_match_wins_across_teams():
+    result = score("Jalen Brunson dropped 40")
+    assert "DET" not in result               # "jalen" (Pistons 1) is inside the full name
+    assert result["NYK"].matched == {"jalen brunson": 3}
+
+
+def test_team_hashtags_and_nicknames():
+    assert score("#DubNation")["GSW"].points == 3
+    assert score("#MiamiHeat")["MIA"].points == 3
+    assert score("Slim Reaper")["HOU"].points == 3
+    assert score("the Joker")["DEN"].points == 1
+
+
+def test_post_text_includes_link_card_and_alt_text():
+    record = {
+        "text": "New column 👇",
+        "embed": {"$type": "app.bsky.embed.external",
+                  "external": {"title": "Pistons' bench woes", "description": "A look"}},
+    }
+    text, extra = post_text(record)
+    assert text == "New column 👇" and "bench woes" in extra
+    quote = {"text": "", "embed": {"$type": "app.bsky.embed.recordWithMedia",
+                                   "media": {"$type": "app.bsky.embed.images",
+                                             "images": [{"alt": "Ausar dunking"}]}}}
+    assert post_text(quote) == ("", "Ausar dunking")

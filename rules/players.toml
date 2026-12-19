@@ -1,0 +1,74 @@
+# Player words set by hand (the Pistons, reviewed by the owner). Keyed by the player's
+# name as ESPN writes it. An entry here replaces that player's generated entry in
+# players.generated.toml. Words follow the player: they count for whichever team has
+# him on its roster (rules/rosters.toml), and stop counting if he's on none.
+#
+# Every rostered player's full name is worth 3 automatically (without "II", "Jr."...);
+# `aliases` are other full names fans use, also 3.
+
+["John Collins"]
+1 = ["collins", "jc", "the baptist"]
+3 = ["dunkin' deacon"]
+
+["Cade Cunningham"]
+3 = ["cade icewood"]
+2 = ["cade", "cunningham"]
+1 = ["motorcade", "smooth operator"]
+
+["Jalen Duren"]
+3 = ["duren"]
+1 = ["jalen", "jd"]
+
+["Javonte Green"]
+1 = ["green", "javonte", "woo"]
+
+["Elijah Harkless"]
+3 = ["harkless"]
+
+["Ronald Holland II"]
+aliases = ["Ron Holland"]
+1 = ["holland", "ron"]
+
+["Kevin Huerter"]
+3 = ["huerter", "headband huerter", "k'von"]
+1 = ["red velvet", "red mamba"]
+
+["Daniss Jenkins"]
+3 = ["daniss"]
+1 = ["jenkins", "dj"]
+
+["Isaiah Joe"]
+3 = ["strokin' joe"]
+1 = ["joe", "zai"]
+
+["Isaac Jones"]
+1 = ["jones"]
+
+["Chaz Lanier"]
+2 = ["chaz"]
+1 = ["lanier"]
+
+["Ebuka Okorie"]
+3 = ["okorie"]
+2 = ["ebuka"]
+
+["Ugonna Onyenso"]
+3 = ["onyenso"]
+1 = ["ugonna"]
+
+["Taurean Prince"]
+1 = ["prince", "taurean"]
+
+["Paul Reed"]
+1 = ["reed", "paul"]
+
+["Duncan Robinson"]
+1 = ["robinson", "duncan", "dunc", "jimmy neutron"]
+
+["Tolu Smith"]
+2 = ["tolu"]
+1 = ["smith"]
+
+["Ausar Thompson"]
+3 = ["ausar"]
+1 = ["thompson"]

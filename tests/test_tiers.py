@@ -25,17 +25,17 @@ def days_ago(n):
 
 # --- classify: which tier the 30-day numbers earn ----------------------------------------
 
-@pytest.mark.parametrize("posts, pistons, expected", [
-    (10, 5, "writer"),      # 50%, 5 Pistons posts
-    (8, 4, None),           # 50% but only 4 Pistons posts
+@pytest.mark.parametrize("posts, team_posts, expected", [
+    (10, 5, "writer"),      # 50%, 5 team posts
+    (8, 4, None),           # 50% but only 4 team posts
     (40, 10, "gameday"),    # 25%
     (100, 10, "gametime"),  # 10%
     (200, 19, None),        # 9.5%
-    (20, 9, None),          # 45% but under 10 Pistons posts for gameday
+    (20, 9, None),          # 45% but under 10 team posts for gameday
     (0, 0, None),
 ])
-def test_classify(posts, pistons, expected):
-    assert classify(posts, pistons, SETTINGS.levels) == expected
+def test_classify(posts, team_posts, expected):
+    assert classify(posts, team_posts, SETTINGS.levels) == expected
 
 
 # --- next_tier: up right away, down after two runs, quiet accounts kept 90 days ----------
@@ -93,9 +93,15 @@ class FakeBluesky:
         return []
 
 
-def run(conn, api, seed=(), pin=None, block=()):
-    local = {"seed": list(seed), "pin": pin or {}, "block": list(block)}
-    return tiers.run(conn, api, local, SETTINGS, NOW)
+def run(conn, api, seed=(), pin=None, block=(), team=(), settings=SETTINGS):
+    """One run with these Pistons seeds, pins, blocks and team accounts."""
+    local = {"block": [], "teams": {"DET": {
+        "seed": list(seed), "pin": pin or {}, "block": list(block), "team": list(team)}}}
+    return tiers.run(conn, api, local, settings, NOW)
+
+
+def det_tiers(conn):
+    return {did: t["DET"] for did, t in db.load_tiers(conn).items() if "DET" in t}
 
 
 def test_seed_accounts_are_sorted_into_tiers(conn):
@@ -105,10 +111,11 @@ def test_seed_accounts_are_sorted_into_tiers(conn):
         "casual.example.com": ["Pistons"] * 2 + ["other stuff"] * 30,
     })
     changes = run(conn, api, seed=api.accounts)
-    assert db.load_tiers(conn) == {"did:plc:writer": "writer", "did:plc:fan": "gameday"}
-    assert {(c["handle"], c["new_tier"]) for c in changes} == {
-        ("writer.example.com", "writer"), ("fan.example.com", "gameday")}
-    assert db.get_account(conn, "did:plc:casual")["share"] == pytest.approx(2 / 32)
+    assert db.load_tiers(conn) == {"did:plc:writer": {"DET": "writer"},
+                                   "did:plc:fan": {"DET": "gameday"}}
+    assert {(c["handle"], c["team"], c["new_tier"]) for c in changes} == {
+        ("writer.example.com", "DET", "writer"), ("fan.example.com", "DET", "gameday")}
+    assert db.get_account_tiers(conn, "did:plc:casual")["DET"]["share"] == pytest.approx(2 / 32)
 
 
 def test_pins_and_blocks_override_the_numbers(conn):
@@ -117,7 +124,7 @@ def test_pins_and_blocks_override_the_numbers(conn):
         "loud.example.com": ["Pistons"] * 10,
     })
     run(conn, api, pin={"quiet.example.com": "writer"}, block=["loud.example.com"])
-    assert db.load_tiers(conn) == {"did:plc:quiet": "writer"}
+    assert db.load_tiers(conn) == {"did:plc:quiet": {"DET": "writer"}}
 
 
 def test_accounts_in_a_tier_are_rechecked_and_demoted_after_two_runs(conn):
@@ -125,7 +132,7 @@ def test_accounts_in_a_tier_are_rechecked_and_demoted_after_two_runs(conn):
     run(conn, api, seed=["writer.example.com"])
     api.accounts["writer.example.com"] = ["Pistons"] * 3 + ["lunch"] * 7  # 30%, only 3
     run(conn, api)  # no seed this time: found because it's already in a tier
-    assert db.load_tiers(conn) == {"did:plc:writer": "writer"}
+    assert det_tiers(conn) == {"did:plc:writer": "writer"}
     run(conn, api)
     assert db.load_tiers(conn) == {}
     assert [r[0] for r in conn.execute("SELECT reason FROM tier_changes ORDER BY rowid")] == [
@@ -145,7 +152,31 @@ def test_new_accounts_are_found_through_shared_follows(conn):
     assert db.get_account(conn, "did:plc:solo") is None  # only one top account follows it
 
 
-def test_settings_load_from_rules_toml():
+def test_one_account_gets_a_tier_per_team(conn):
+    api = FakeBluesky({"both.example.com": ["Pistons"] * 5 + ["Celtics"] * 5})
+    run(conn, api, seed=["both.example.com"])
+    assert db.load_tiers(conn) == {"did:plc:both": {"DET": "writer", "BOS": "writer"}}
+
+
+def test_team_accounts_are_in_unless_irrelevant(conn):
+    api = FakeBluesky({
+        "mirror.example.com": ["Cade 30 pts", "", "", "Final: Pistons 110"],  # images count
+        "spam.example.com": ["buy now", "great deals", "Detroit"],
+    })
+    run(conn, api, team=["mirror.example.com", "spam.example.com"])
+    assert det_tiers(conn) == {"did:plc:mirror": "team"}
+    reasons = dict(conn.execute("SELECT handle, reason FROM tier_changes"))
+    assert reasons == {"mirror.example.com": "team account"}
+
+
+def test_per_team_cutoffs(conn):
+    api = FakeBluesky({"fan.example.com": ["Celtics"] * 3 + ["lunch"] * 7})
+    strict = Settings(levels=SETTINGS.levels, team_levels={"BOS": [Level("writer", 0.25, 3)]})
+    run(conn, api, seed=["fan.example.com"], settings=strict)
+    assert db.load_tiers(conn) == {"did:plc:fan": {"BOS": "writer"}}
+
+
+def test_settings_load_from_shared_rules():
     settings = tiers.load_settings()
     assert [lvl.name for lvl in settings.levels] == ["writer", "gameday", "gametime"]
-    assert settings.max_accounts_per_run == 500
+    assert settings.max_accounts_per_run == 3000

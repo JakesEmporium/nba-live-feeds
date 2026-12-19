@@ -1,99 +1,188 @@
-"""Score a post's text against the matching rules in rules.toml.
+"""Score a post for every NBA team, using the rules in rules/.
 
-The one function most code needs is `score(text)`, which returns the points and the
-phrases that matched. `wanted_language(langs)` decides whether a post is scored at all.
+The one function most code needs is `score(text)`, which returns, for each team the post
+mentions, its points and the phrases that matched. `post_text(record)` gathers the text
+to score from a post (its text, link card and image alt text), and `wanted_language(langs)`
+decides whether a post is scored at all.
+
+Where the points come from (all lowercase, accents removed):
+  rules/shared.toml          threshold and game words
+  rules/teams/<CODE>.toml    each team's own words (DET by hand, the rest generated)
+  rules/rosters.toml         which players are on which team
+  rules/players.toml         player words set by hand (the Pistons)
+  rules/players.generated.toml   everyone else's player words
 """
 
 import re
 import tomllib
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
-RULES_PATH = Path(__file__).with_name("rules.toml")
+RULES_DIR = Path(__file__).resolve().parent.parent / "rules"
 
 # Name endings ESPN includes but fans usually leave off ("Ronald Holland II").
 NAME_SUFFIXES = re.compile(r"\s+(ii|iii|iv|jr\.?|sr\.?)$", re.IGNORECASE)
 
 
 @dataclass
-class Score:
+class TeamScore:
     points: int = 0
     matched: dict[str, int] = field(default_factory=dict)  # phrase -> points
 
 
-def load_phrases(path: Path = RULES_PATH) -> tuple[dict[str, int], int]:
-    """Read rules.toml and return ({phrase: points}, threshold).
+@dataclass
+class Rules:
+    threshold: int
+    game_words: set[str]
+    phrases: dict[str, dict[str, int]]  # phrase -> {team: points}
+    teams: dict[str, dict]              # team code -> its rules file (name, espn_id...)
+    shared: dict                        # all of shared.toml (tier settings live here)
+    pattern: re.Pattern
 
-    Every source of points (tiers, permanent nicknames, roster names and roster
-    nicknames) ends up in one flat table, all lowercase.
+
+def plain(text: str) -> str:
+    """Lowercase, accents removed, curly apostrophes made straight ("Jokić's" -> "jokic's")."""
+    text = unicodedata.normalize("NFKD", text.replace("\u2019", "'"))
+    return "".join(c for c in text if not unicodedata.combining(c)).lower()
+
+
+def _words(table: dict) -> dict[str, int]:
+    """Turn a `3 = [...]`, `2 = [...]`, `1 = [...]` table into {phrase: points}."""
+    out = {}
+    for points, phrases in table.items():
+        if points.isdigit():
+            for phrase in phrases:
+                out[phrase] = int(points)
+    return out
+
+
+def load_rules(rules_dir: Path = RULES_DIR) -> Rules:
+    shared = tomllib.loads((rules_dir / "shared.toml").read_text())
+    phrases: dict[str, dict[str, int]] = {}
+
+    def add(phrase: str, team: str, points: int) -> None:
+        by_team = phrases.setdefault(plain(phrase), {})
+        # If a phrase appears twice for one team, the higher value wins.
+        by_team[team] = max(points, by_team.get(team, 0))
+
+    teams = {}
+    for path in sorted((rules_dir / "teams").glob("*.toml")):
+        team = tomllib.loads(path.read_text())
+        teams[team["code"]] = team
+        for phrase, points in _words(team.get("words", {})).items():
+            add(phrase, team["code"], points)
+
+    # Player words follow the player to whichever team has him on its roster.
+    players = tomllib.loads((rules_dir / "players.generated.toml").read_text())
+    players.update(tomllib.loads((rules_dir / "players.toml").read_text()))  # hand wins
+    rosters = tomllib.loads((rules_dir / "rosters.toml").read_text())
+    for team, roster in rosters.items():
+        if not isinstance(roster, dict):
+            continue  # as_of
+        for player in roster["players"]:
+            entry = players.get(player, {})
+            add(NAME_SUFFIXES.sub("", player), team, 3)
+            for alias in entry.get("aliases", []):
+                add(alias, team, 3)
+            for phrase, points in _words(entry).items():
+                add(phrase, team, points)
+
+    game_words = {plain(w) for w in shared.get("game_words", [])}
+    return Rules(
+        threshold=shared.get("threshold", 3),
+        game_words=game_words,
+        phrases=phrases,
+        teams=teams,
+        shared=shared,
+        pattern=_pattern(set(phrases) | game_words),
+    )
+
+
+def _trie_regex(words: list[str]) -> str:
+    """One regex matching any of `words`, built as a tree of shared beginnings.
+
+    A plain "a|b|c|..." of a few thousand phrases would try every phrase at every letter
+    of every post; sharing beginnings ("ja" -> "jalen", "james"...) keeps it fast.
+    Longer phrases are tried first, so "cade cunningham" wins over "cade".
     """
-    rules = tomllib.loads(path.read_text())
-    phrases: dict[str, int] = {}
+    tree: dict = {}
+    for word in words:
+        node = tree
+        for char in word:
+            node = node.setdefault(char, {})
+        node[""] = True
 
-    def add(phrase: str, points: int) -> None:
-        phrase = phrase.lower()
-        # If a phrase appears twice, the higher value wins.
-        phrases[phrase] = max(points, phrases.get(phrase, 0))
+    def build(node: dict) -> str:
+        ends_here = "" in node
+        branches = [re.escape(char) + build(child)
+                    for char, child in sorted(node.items()) if char != ""]
+        if not branches:
+            return ""
+        inner = branches[0] if len(branches) == 1 else "(?:" + "|".join(branches) + ")"
+        if ends_here:
+            # The longer phrase is tried first; if it doesn't fit, the shorter one ends here.
+            return "(?:" + inner + ")?"
+        return inner
 
-    for tier in rules.get("tier", []):
-        for phrase in tier["phrases"]:
-            add(phrase, tier["points"])
-
-    for phrase, points in rules.get("permanent", {}).items():
-        add(phrase, points)
-
-    roster = rules.get("roster", {})
-    full_points = roster.get("full_name_points", 3)
-    players = roster.get("players", [])
-    for player in players:
-        add(NAME_SUFFIXES.sub("", player), full_points)
-        for alias in roster.get("aliases", {}).get(player, []):
-            add(alias, full_points)
-    for phrase, nick in roster.get("nicknames", {}).items():
-        if nick["player"] in players:  # off once the player leaves the roster
-            add(phrase, nick["points"])
-
-    return phrases, rules.get("threshold", 3)
+    return build(tree)
 
 
-def _pattern(phrase: str) -> re.Pattern:
-    # Not preceded by a letter, digit or '#', and not followed by one, so "cade"
-    # misses "cascade" and "pistons" misses "#pistons" (which has its own entry).
-    # An optional 's lets "cade's" match "cade".
-    return re.compile(r"(?<![\w#])" + re.escape(phrase) + r"(?:'s)?(?!\w)")
+def _pattern(words: set[str]) -> re.Pattern:
+    # Not preceded by a letter, digit or '#', and not followed by one, so "cade" misses
+    # "cascade" and "pistons" misses "#pistons" (which has its own entry). An optional
+    # 's lets "cade's" match "cade".
+    return re.compile(r"(?<![\w#])(" + _trie_regex(sorted(words)) + r")(?:'s)?(?!\w)")
 
 
-PHRASES, THRESHOLD = load_phrases()
-PATTERNS = {phrase: _pattern(phrase) for phrase in PHRASES}
+RULES = load_rules()
+THRESHOLD = RULES.threshold
 
 
-def score(text: str) -> Score:
-    """Add up the points for every phrase found in the text (each phrase once)."""
-    text = text.lower().replace("\u2019", "'")  # curly apostrophe -> straight
+def score(text: str, rules: Rules = RULES) -> dict[str, TeamScore]:
+    """Points per team for the text: {team: TeamScore}, only teams with 1+ points.
 
-    spans: dict[str, list[tuple[int, int]]] = {}
-    for phrase, pattern in PATTERNS.items():
-        found = [m.span() for m in pattern.finditer(text)]
-        if found:
-            spans[phrase] = found
+    Each phrase counts once. Matches don't overlap, and the longest phrase at each
+    place wins, so a shorter phrase inside a longer one isn't counted again.
+    Game words add 1 each, but only to teams the post already has a point for.
+    """
+    found = dict.fromkeys(m.group(1) for m in rules.pattern.finditer(plain(text)))
 
-    def inside_longer_match(span: tuple[int, int], phrase: str) -> bool:
-        start, end = span
-        return any(
-            other != phrase and o_start <= start and end <= o_end and (o_end - o_start) > (end - start)
-            for other, other_spans in spans.items()
-            for o_start, o_end in other_spans
-        )
+    result: dict[str, TeamScore] = {}
+    for phrase in found:
+        for team, points in rules.phrases.get(phrase, {}).items():
+            team_score = result.setdefault(team, TeamScore())
+            team_score.matched[phrase] = points
+            team_score.points += points
 
-    result = Score()
-    for phrase, found in spans.items():
-        # Skip a phrase only if every place it appears is part of a longer match
-        # ("cade" inside "cade cunningham").
-        if all(inside_longer_match(span, phrase) for span in found):
-            continue
-        result.matched[phrase] = PHRASES[phrase]
-        result.points += PHRASES[phrase]
+    game = [phrase for phrase in found if phrase in rules.game_words]
+    for team_score in result.values():
+        for phrase in game:
+            if phrase not in team_score.matched:
+                team_score.matched[phrase] = 1
+                team_score.points += 1
     return result
+
+
+def post_text(record: dict) -> tuple[str, str]:
+    """A post's own text, and the extra text scored with it: a link card's title and
+    description, and images' (or a video's) alt text, one per line."""
+    extra = []
+
+    def from_embed(embed: dict) -> None:
+        kind = embed.get("$type", "")
+        if kind == "app.bsky.embed.external":
+            card = embed.get("external", {})
+            extra.extend([card.get("title", ""), card.get("description", "")])
+        elif kind == "app.bsky.embed.images":
+            extra.extend(image.get("alt", "") for image in embed.get("images", []))
+        elif kind == "app.bsky.embed.video":
+            extra.append(embed.get("alt", ""))
+        elif kind == "app.bsky.embed.recordWithMedia":
+            from_embed(embed.get("media", {}))  # a quote post with its own pictures or link
+
+    from_embed(record.get("embed") or {})
+    return record.get("text") or "", "\n".join(e for e in extra if e)
 
 
 def wanted_language(langs: list[str] | None) -> bool:

@@ -18,11 +18,14 @@ def conn(tmp_path):
     c.close()
 
 
-def message(text, operation="create", rkey="3abc", langs=("en",), reply=False, time_us=1_766_000_000_000_000):
+def message(text, operation="create", rkey="3abc", langs=("en",), reply=False,
+            time_us=1_766_000_000_000_000, embed=None):
     """Build a Jetstream message shaped like the real ones."""
     commit = {"operation": operation, "collection": "app.bsky.feed.post", "rkey": rkey}
     if operation == "create":
         record = {"text": text, "langs": list(langs), "createdAt": "2026-12-18T01:00:00.000Z"}
+        if embed:
+            record["embed"] = embed
         if reply:
             record["reply"] = {"root": {"uri": "at://did:plc:root/app.bsky.feed.post/1"},
                                "parent": {"uri": "at://did:plc:root/app.bsky.feed.post/1"}}
@@ -36,8 +39,28 @@ def rows(conn, sql):
 
 def test_matching_post_is_saved_with_its_matches(conn):
     handle_message(conn, message("Pistons up 10 at halftime"))
-    assert rows(conn, "SELECT score, text, is_reply FROM posts") == [(4, "Pistons up 10 at halftime", 0)]
-    assert sorted(rows(conn, "SELECT phrase, points FROM post_matches")) == [("halftime", 1), ("pistons", 3)]
+    assert rows(conn, "SELECT text, is_reply FROM posts") == [("Pistons up 10 at halftime", 0)]
+    assert rows(conn, "SELECT team, score, via_tier FROM post_teams") == [("DET", 4, None)]
+    assert sorted(rows(conn, "SELECT team, phrase, points FROM post_matches")) == [
+        ("DET", "halftime", 1), ("DET", "pistons", 3)]
+
+
+def test_every_team_mentioned_is_linked(conn):
+    handle_message(conn, message("Celtics at Pistons tonight, Boston favored"))
+    assert sorted(rows(conn, "SELECT team, score FROM post_teams")) == [("BOS", 4), ("DET", 3)]
+
+
+def test_other_team_posts_are_saved_too(conn):
+    handle_message(conn, message("Miami Heat by 20"))
+    assert rows(conn, "SELECT team, score FROM post_teams") == [("MIA", 3)]
+
+
+def test_link_card_text_counts(conn):
+    card = {"$type": "app.bsky.embed.external",
+            "external": {"title": "Pistons' bench woes", "description": ""}}
+    handle_message(conn, message("New column", embed=card))
+    assert rows(conn, "SELECT extra_text FROM posts") == [("Pistons' bench woes",)]
+    assert rows(conn, "SELECT team, score FROM post_teams") == [("DET", 3)]
 
 
 def test_low_score_and_other_languages_are_not_saved(conn):
@@ -56,13 +79,14 @@ def test_replayed_post_is_saved_once(conn):
     handle_message(conn, message("Pistons win"))  # same post again after a reconnect
     assert rows(conn, "SELECT COUNT(*) FROM posts") == [(1,)]
     assert rows(conn, "SELECT COUNT(*) FROM post_matches") == [(1,)]
+    assert rows(conn, "SELECT COUNT(*) FROM post_teams") == [(1,)]
 
 
 def test_delete_hides_post_and_drops_text(conn):
     handle_message(conn, message("Pistons win"))
     handle_message(conn, message(None, operation="delete"))
-    (text, deleted_at), = rows(conn, "SELECT text, deleted_at FROM posts")
-    assert text is None and deleted_at is not None
+    (text, extra, deleted_at), = rows(conn, "SELECT text, extra_text, deleted_at FROM posts")
+    assert text is None and extra is None and deleted_at is not None
 
 
 def test_delete_of_unknown_post_writes_nothing(conn):
@@ -92,30 +116,41 @@ def test_state_round_trip(conn):
 # --- Account tiers in the listener ------------------------------------------------------
 
 def test_writer_posts_are_saved_whatever_they_score(conn):
-    tiers = {"did:plc:example": "writer"}
+    tiers = {"did:plc:example": {"DET": "writer"}}
     handle_message(conn, message("New article up, link below", rkey="a"), tiers)
     handle_message(conn, message("Notas del partido", rkey="b", langs=("es",)), tiers)
-    assert sorted(rows(conn, "SELECT score, via_tier FROM posts")) == [(0, "writer"), (0, "writer")]
+    assert sorted(rows(conn, "SELECT team, score, via_tier FROM post_teams")) == [
+        ("DET", 0, "writer"), ("DET", 0, "writer")]
+
+
+def test_team_accounts_are_auto_in(conn):
+    handle_message(conn, message("", rkey="a"), {"did:plc:example": {"BOS": "team"}})
+    assert rows(conn, "SELECT team, via_tier FROM post_teams") == [("BOS", "team")]
+
+
+def test_tier_post_also_records_teams_it_scored_for(conn):
+    handle_message(conn, message("Knicks at Pistons tonight"), {"did:plc:example": {"DET": "writer"}})
+    assert sorted(rows(conn, "SELECT team, score, via_tier FROM post_teams")) == [
+        ("DET", 3, "writer"), ("NYK", 3, None)]
 
 
 def test_gameday_and_gametime_tiers_are_not_active_yet(conn):
     for tier in ("gameday", "gametime"):
-        handle_message(conn, message("New article up", rkey=tier), {"did:plc:example": tier})
+        handle_message(conn, message("New article up", rkey=tier), {"did:plc:example": {"DET": tier}})
     assert rows(conn, "SELECT COUNT(*) FROM posts") == [(0,)]
 
 
 def test_posts_saved_on_words_have_no_tier(conn):
-    handle_message(conn, message("Pistons win"), {"did:plc:someone-else": "writer"})
-    assert rows(conn, "SELECT via_tier FROM posts") == [(None,)]
+    handle_message(conn, message("Pistons win"), {"did:plc:someone-else": {"DET": "writer"}})
+    assert rows(conn, "SELECT via_tier FROM post_teams") == [(None,)]
 
 
-def test_old_database_gets_the_new_column(tmp_path):
+def test_old_database_is_refused(tmp_path):
     path = tmp_path / "old.sqlite"
     old = db.sqlite3.connect(path)
     old.execute("CREATE TABLE posts (uri TEXT PRIMARY KEY, author_did TEXT, created_at TEXT,"
                 " seen_at TEXT, text TEXT, is_reply INTEGER, reply_root TEXT, langs TEXT,"
                 " score INTEGER, game_id TEXT, deleted_at TEXT)")
     old.close()
-    c = db.connect(path)
-    assert "via_tier" in {row[1] for row in c.execute("PRAGMA table_info(posts)")}
-    c.close()
+    with pytest.raises(db.OldDatabaseError):
+        db.connect(path)

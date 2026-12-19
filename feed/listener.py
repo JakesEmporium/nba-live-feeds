@@ -1,14 +1,16 @@
-"""Listener: read new Bluesky posts from Jetstream and save the Pistons ones.
+"""Listener: read new Bluesky posts from Jetstream and save the NBA ones.
 
 Jetstream is a public stream of everything happening on Bluesky, sent as JSON over a
 websocket. We ask it for posts only (the `app.bsky.feed.post` collection), so each
 message is one post being created, edited or deleted.
 
-For each new English (or untagged) post, feed/scoring.py adds up its points; posts
-reaching the threshold are saved to SQLite (feed/db.py) with the phrases that matched.
-Posts by accounts in an active tier (see feed/tiers.py) are saved whatever they score
-or whatever language they're in, marked with via_tier. For now only the writer tier is
-active; the gameday and gametime tiers switch on with the game windows in step 4b.
+For each new English (or untagged) post, feed/scoring.py adds up its points for every
+team (its text, link card and image alt text together); posts reaching the threshold for
+any team are saved to SQLite (feed/db.py) with the teams and phrases that matched.
+Posts by accounts in an active tier for a team (see feed/tiers.py) are saved whatever
+they score or whatever language they're in, marked with via_tier for that team. For now
+the writer and team tiers are active; the gameday and gametime tiers switch on with the
+game windows in step 4b part 2.
 When an author deletes a saved post, its text is removed and it's marked deleted.
 Edits are ignored, so a saved post keeps its original text.
 
@@ -35,7 +37,7 @@ from websockets.exceptions import ConnectionClosed
 from websockets.sync.client import connect as ws_connect
 
 from feed import db
-from feed.scoring import THRESHOLD, score, wanted_language
+from feed.scoring import THRESHOLD, post_text, score, wanted_language
 
 log = logging.getLogger("listener")
 
@@ -57,10 +59,11 @@ TIER_RELOAD_SECONDS = 600         # how often to re-read account tiers from the 
 def tier_active(tier: str | None) -> bool:
     """Whether an account in this tier is auto-in right now.
 
-    Writers always are. Gameday and gametime accounts will be during their game windows
-    once the schedule arrives in step 4b; until then they're stored but not used.
+    Writers and team accounts always are. Gameday and gametime accounts will be during
+    their game windows once the schedule arrives in step 4b part 2; until then they're
+    stored but not used.
     """
-    return tier == "writer"
+    return tier in ("writer", "team")
 
 
 def post_uri(did: str, rkey: str) -> str:
@@ -76,10 +79,11 @@ def iso_from_us(time_us: int) -> str:
     return datetime.fromtimestamp(time_us / 1_000_000, tz=timezone.utc).isoformat()
 
 
-def handle_message(conn: sqlite3.Connection, raw: str, tiers: dict[str, str] | None = None) -> int | None:
+def handle_message(conn: sqlite3.Connection, raw: str,
+                   tiers: dict[str, dict[str, str]] | None = None) -> int | None:
     """Act on one Jetstream message. Returns its timestamp (for the cursor), if any.
 
-    `tiers` is {did: tier} from db.load_tiers.
+    `tiers` is {did: {team: tier}} from db.load_tiers.
     """
     event = json.loads(raw)
     time_us = event.get("time_us")
@@ -102,14 +106,14 @@ def handle_message(conn: sqlite3.Connection, raw: str, tiers: dict[str, str] | N
         return time_us
 
     record = commit.get("record", {})
-    tier = (tiers or {}).get(event["did"])
-    auto_in = tier_active(tier)
-    if not auto_in and not wanted_language(record.get("langs")):
+    author_tiers = (tiers or {}).get(event["did"], {})
+    via = {team: tier for team, tier in author_tiers.items() if tier_active(tier)}
+    if not via and not wanted_language(record.get("langs")):
         return time_us
 
-    text = record.get("text", "")
-    result = score(text)
-    if not auto_in and result.points < THRESHOLD:
+    text, extra = post_text(record)
+    scores = score(text + "\n" + extra if extra else text)
+    if not via and not any(s.points >= THRESHOLD for s in scores.values()):
         return time_us
 
     reply = record.get("reply")
@@ -119,18 +123,18 @@ def handle_message(conn: sqlite3.Connection, raw: str, tiers: dict[str, str] | N
         "created_at": record.get("createdAt", ""),
         "seen_at": iso_from_us(time_us),
         "text": text,
+        "extra_text": extra or None,
         "is_reply": 1 if reply else 0,
         "reply_root": (reply or {}).get("root", {}).get("uri"),
         "langs": ",".join(record.get("langs") or []),
-        "score": result.points,
-        "game_id": None,
-        "via_tier": tier if auto_in else None,
     }
-    if db.save_post(conn, post, result.matched):
-        matched = ", ".join(f"{phrase} {pts}" for phrase, pts in result.matched.items())
-        via = f" via {tier}" if auto_in else ""
-        log.info("saved score %d%s (%s): %s", result.points, via, matched,
-                 text[:100].replace("\n", " / "))
+    if db.save_post(conn, post, scores, via):
+        teams = "; ".join(
+            f"{team} {s.points} (" + ", ".join(f"{p} {pts}" for p, pts in s.matched.items()) + ")"
+            for team, s in scores.items() if s.points >= THRESHOLD
+        )
+        via_text = " via " + ", ".join(f"{t} {tier}" for t, tier in via.items()) if via else ""
+        log.info("saved %s%s: %s", teams or "-", via_text, text[:100].replace("\n", " / "))
     return time_us
 
 
@@ -148,7 +152,7 @@ def run(conn: sqlite3.Connection) -> None:
         try:
             log.info("connecting%s", f" (resuming from {iso_from_us(int(saved))})" if saved else "")
             with ws_connect(url, max_size=2**22, open_timeout=20) as websocket:
-                log.info("connected; saving posts scoring %d+", THRESHOLD)
+                log.info("connected; saving posts scoring %d+ for any team", THRESHOLD)
                 for raw in websocket:
                     retry_wait = 1  # a message arrived, so the connection is healthy
                     if time.monotonic() - last_tier_load >= TIER_RELOAD_SECONDS:

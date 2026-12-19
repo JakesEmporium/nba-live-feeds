@@ -1,0 +1,1329 @@
+team,who,kind,phrase,points,why
+ATL,Aaron Wiggins,first name,aaron,0,shared with another player
+ATL,Aaron Wiggins,last name,wiggins,1,shared with another player or coach
+ATL,Asa Newell,first name,asa,0,common (3.44)
+ATL,Asa Newell,last name,newell,1,common (3.01)
+ATL,Atlanta Hawks,arena,state farm arena,3,unique
+ATL,Atlanta Hawks,city,atlanta,1,
+ATL,Atlanta Hawks,city and team name,atlanta hawks,3,
+ATL,Atlanta Hawks,coach full name,quin snyder,3,
+ATL,Atlanta Hawks,coach last name,snyder,1,common (3.61)
+ATL,Atlanta Hawks,hashtag,#atlantahawks,3,
+ATL,Atlanta Hawks,hashtag,#hawks,1,
+ATL,Atlanta Hawks,slogan hashtag,#truetoatlanta,3,
+ATL,Atlanta Hawks,team name,hawks,1,everyday word
+ATL,CJ McCollum,first name,cj,0,initials or too short
+ATL,CJ McCollum,last name,mccollum,3,rare (2.66)
+ATL,Corey Kispert,first name,corey,0,common (3.70)
+ATL,Corey Kispert,last name,kispert,3,rare (0.00)
+ATL,Dorian Finney-Smith,first name,dorian,0,common (3.17)
+ATL,Dorian Finney-Smith,last name,finney-smith,3,rare (2.91)
+ATL,Dyson Daniels,first name,dyson,0,common (3.23)
+ATL,Dyson Daniels,last name,daniels,1,common (3.69)
+ATL,Henri Veesaar,first name,henri,0,common (3.52)
+ATL,Henri Veesaar,last name,veesaar,3,rare (0.00)
+ATL,Jalen Johnson,first name,jalen,0,shared with another player
+ATL,Jalen Johnson,last name,johnson,1,shared with another player or coach
+ATL,Jalen Wilson,first name,jalen,0,shared with another player
+ATL,Jalen Wilson,last name,wilson,1,shared with another player or coach
+ATL,Jock Landale,first name,jock,0,common (3.32)
+ATL,Jock Landale,last name,landale,3,rare (1.79)
+ATL,Kingston Flemings,first name,kingston,0,common (3.74)
+ATL,Kingston Flemings,last name,flemings,3,rare (2.01)
+ATL,Luguentz Dort,first name,luguentz,1,uncommon (0.00)
+ATL,Luguentz Dort,last name,dort,3,rare (2.27)
+ATL,Mouhamed Gueye,first name,mouhamed,1,uncommon (0.00)
+ATL,Mouhamed Gueye,last name,gueye,3,rare (1.95)
+ATL,Nickeil Alexander-Walker,first name,nickeil,1,uncommon (0.00)
+ATL,Nickeil Alexander-Walker,last name,alexander-walker,1,common (4.11)
+ATL,Onyeka Okongwu,first name,onyeka,1,uncommon (1.49)
+ATL,Onyeka Okongwu,last name,okongwu,3,rare (0.00)
+ATL,Rafael Castro,first name,rafael,0,common (3.67)
+ATL,Rafael Castro,last name,castro,1,common (3.73)
+ATL,RayJ Dennis,first name,rayj,1,uncommon (0.00)
+ATL,RayJ Dennis,last name,dennis,1,common (4.10)
+ATL,Zuby Ejiofor,first name,zuby,1,uncommon (0.00)
+ATL,Zuby Ejiofor,last name,ejiofor,3,rare (1.95)
+BKN,Ben Saraf,first name,ben,0,shared with another player
+BKN,Ben Saraf,last name,saraf,3,rare (1.49)
+BKN,Brooklyn Nets,arena,barclays center,3,unique
+BKN,Brooklyn Nets,city,brooklyn,1,
+BKN,Brooklyn Nets,city and team name,brooklyn nets,3,
+BKN,Brooklyn Nets,coach full name,jordi fernandez,3,
+BKN,Brooklyn Nets,coach last name,fernandez,1,common (3.36)
+BKN,Brooklyn Nets,hashtag,#brooklynnets,3,
+BKN,Brooklyn Nets,hashtag,#nets,1,
+BKN,Brooklyn Nets,slogan hashtag,#netsworld,3,
+BKN,Brooklyn Nets,team name,nets,1,everyday word
+BKN,Chaney Johnson,first name,chaney,1,uncommon (2.92)
+BKN,Chaney Johnson,last name,johnson,1,shared with another player or coach
+BKN,Danny Wolf,first name,danny,0,common (4.25)
+BKN,Danny Wolf,last name,wolf,1,common (4.35)
+BKN,Day'Ron Sharpe,first name,day'ron,1,uncommon (0.00)
+BKN,Day'Ron Sharpe,last name,sharpe,1,shared with another player or coach
+BKN,Drake Powell,first name,drake,0,common (3.96)
+BKN,Drake Powell,last name,powell,1,shared with another player or coach
+BKN,Egor Demin,first name,egor,1,uncommon (2.03)
+BKN,Egor Demin,last name,demin,3,rare (1.46)
+BKN,Grant Nelson,first name,grant,0,shared with another player
+BKN,Grant Nelson,last name,nelson,1,shared with another player or coach
+BKN,Jordan Poole,first name,jordan,0,shared with another player
+BKN,Jordan Poole,last name,poole,1,common (3.34)
+BKN,Josh Minott,first name,josh,0,shared with another player
+BKN,Josh Minott,last name,minott,3,rare (1.28)
+BKN,Joshua Jefferson,first name,joshua,0,common (3.92)
+BKN,Joshua Jefferson,last name,jefferson,1,common (4.00)
+BKN,Julius Randle,first name,julius,0,common (3.66)
+BKN,Julius Randle,last name,randle,3,rare (2.94)
+BKN,Keon Ellis,first name,keon,1,uncommon (2.06)
+BKN,Keon Ellis,last name,ellis,1,common (3.95)
+BKN,Mikel Brown Jr.,first name,mikel,1,uncommon (2.87)
+BKN,Mikel Brown Jr.,last name,brown,1,shared with another player or coach
+BKN,Moritz Wagner,first name,moritz,1,uncommon (2.86)
+BKN,Moritz Wagner,last name,wagner,1,shared with another player or coach
+BKN,Noah Clowney,first name,noah,0,shared with another player
+BKN,Noah Clowney,last name,clowney,3,rare (2.32)
+BKN,Nolan Traore,first name,nolan,0,common (3.64)
+BKN,Nolan Traore,last name,traore,3,rare (2.24)
+BKN,Trey Murphy III,first name,trey,0,shared with another player
+BKN,Trey Murphy III,last name,murphy,1,common (4.13)
+BKN,Tyler Bilodeau,first name,tyler,0,shared with another player
+BKN,Tyler Bilodeau,last name,bilodeau,3,rare (1.82)
+BOS,Amari Williams,first name,amari,1,uncommon (2.56)
+BOS,Amari Williams,last name,williams,1,shared with another player or coach
+BOS,Baylor Scheierman,first name,baylor,0,common (3.43)
+BOS,Baylor Scheierman,last name,scheierman,3,rare (0.00)
+BOS,Boston Celtics,arena,td garden,3,unique
+BOS,Boston Celtics,city,boston,1,
+BOS,Boston Celtics,coach full name,joe mazzulla,3,
+BOS,Boston Celtics,coach last name,mazzulla,3,rare (0.00)
+BOS,Boston Celtics,hashtag,#bostonceltics,3,
+BOS,Boston Celtics,hashtag,#celtics,3,
+BOS,Boston Celtics,hashtag,#celts,3,
+BOS,Boston Celtics,slogan hashtag,#bleedgreen,1,
+BOS,Boston Celtics,slogan hashtag,#differenthere,3,
+BOS,Boston Celtics,team name,celtics,3,clean
+BOS,Boston Celtics,team name,celts,3,clean
+BOS,Chris Cenac Jr.,first name,chris,0,shared with another player
+BOS,Chris Cenac Jr.,last name,cenac,3,rare (1.35)
+BOS,Derrick White,first name,derrick,0,shared with another player
+BOS,Derrick White,last name,white,1,shared with another player or coach
+BOS,Devin Carter,first name,devin,0,shared with another player
+BOS,Devin Carter,last name,carter,1,shared with another player or coach
+BOS,Dillon Mitchell,first name,dillon,0,shared with another player
+BOS,Dillon Mitchell,last name,mitchell,1,shared with another player or coach
+BOS,Hugo Gonzalez,first name,hugo,0,common (3.76)
+BOS,Hugo Gonzalez,last name,gonzalez,1,common (3.48)
+BOS,Jayson Tatum,first name,jayson,0,shared with another player
+BOS,Jayson Tatum,last name,tatum,1,common (3.32)
+BOS,Jordan Walsh,first name,jordan,0,shared with another player
+BOS,Jordan Walsh,last name,walsh,1,common (3.85)
+BOS,Luka Garza,first name,luka,0,shared with another player
+BOS,Luka Garza,last name,garza,3,rare (2.95)
+BOS,Mike Conley,first name,mike,0,common (4.80)
+BOS,Mike Conley,last name,conley,1,common (3.03)
+BOS,Mitchell Robinson,first name,mitchell,0,common (4.24)
+BOS,Mitchell Robinson,last name,robinson,1,shared with another player or coach
+BOS,Neemias Queta,first name,neemias,1,uncommon (0.00)
+BOS,Neemias Queta,last name,queta,3,rare (0.00)
+BOS,Paul George,first name,paul,0,shared with another player
+BOS,Paul George,last name,george,1,shared with another player or coach
+BOS,Payton Pritchard,first name,payton,0,common (3.10)
+BOS,Payton Pritchard,last name,pritchard,1,common (3.17)
+BOS,Ron Harper Jr.,first name,ron,0,common (4.22)
+BOS,Ron Harper Jr.,last name,harper,1,shared with another player or coach
+BOS,Sam Hauser,first name,sam,0,shared with another player
+BOS,Sam Hauser,last name,hauser,3,rare (2.93)
+CHA,Brandon Miller,first name,brandon,0,shared with another player
+CHA,Brandon Miller,last name,miller,1,shared with another player or coach
+CHA,Charlotte Hornets,arena,spectrum center,1,generic
+CHA,Charlotte Hornets,city,charlotte,1,
+CHA,Charlotte Hornets,coach full name,charles lee,3,
+CHA,Charlotte Hornets,coach last name,lee,1,common (4.73)
+CHA,Charlotte Hornets,hashtag,#charlottehornets,3,
+CHA,Charlotte Hornets,hashtag,#hornets,3,
+CHA,Charlotte Hornets,slogan hashtag,#allfly,3,
+CHA,Charlotte Hornets,slogan hashtag,#letsfly,1,
+CHA,Charlotte Hornets,team name,hornets,3,clean
+CHA,Christian Anderson,first name,christian,0,shared with another player
+CHA,Christian Anderson,last name,anderson,1,shared with another player or coach
+CHA,Coby White,first name,coby,1,uncommon (2.40)
+CHA,Coby White,last name,white,1,shared with another player or coach
+CHA,Dennis Schroder,first name,dennis,0,common (4.10)
+CHA,Dennis Schroder,last name,schroder,3,rare (2.49)
+CHA,Grant Williams,first name,grant,0,shared with another player
+CHA,Grant Williams,last name,williams,1,shared with another player or coach
+CHA,Grayson Allen,first name,grayson,0,common (3.46)
+CHA,Grayson Allen,last name,allen,1,shared with another player or coach
+CHA,Hannes Steinbach,first name,hannes,1,uncommon (2.32)
+CHA,Hannes Steinbach,last name,steinbach,3,rare (2.02)
+CHA,Kon Knueppel,first name,kon,1,uncommon (2.72)
+CHA,Kon Knueppel,last name,knueppel,3,rare (0.00)
+CHA,Kylan Boswell,first name,kylan,1,uncommon (0.00)
+CHA,Kylan Boswell,last name,boswell,1,override
+CHA,Liam McNeeley,first name,liam,0,common (3.93)
+CHA,Liam McNeeley,last name,mcneeley,3,rare (1.18)
+CHA,Michael Ajayi,first name,michael,0,shared with another player
+CHA,Michael Ajayi,last name,ajayi,3,rare (2.37)
+CHA,Moussa Diabate,first name,moussa,0,shared with another player
+CHA,Moussa Diabate,last name,diabate,3,rare (1.39)
+CHA,Naz Reid,first name,naz,1,uncommon (2.62)
+CHA,Naz Reid,last name,reid,1,common (3.99)
+CHA,PJ Hall,first name,pj,0,initials or too short
+CHA,PJ Hall,last name,hall,1,common (4.87)
+CHA,Royce O'Neale,first name,royce,0,common (3.58)
+CHA,Royce O'Neale,last name,o'neale,3,rare (1.52)
+CHA,Ryan Kalkbrenner,first name,ryan,0,shared with another player
+CHA,Ryan Kalkbrenner,last name,kalkbrenner,3,rare (1.45)
+CHA,Sion James,first name,sion,0,common (3.02)
+CHA,Sion James,last name,james,1,shared with another player or coach
+CHA,Tidjane Salaun,first name,tidjane,1,uncommon (0.00)
+CHA,Tidjane Salaun,last name,salaun,3,rare (0.00)
+CHI,Buddy Hield,first name,buddy,0,common (4.40)
+CHI,Buddy Hield,last name,hield,3,rare (2.06)
+CHI,Caleb Wilson,first name,caleb,0,shared with another player
+CHI,Caleb Wilson,last name,wilson,1,shared with another player or coach
+CHI,Chicago Bulls,arena,united center,3,unique
+CHI,Chicago Bulls,city,chicago,1,
+CHI,Chicago Bulls,city and team name,chicago bulls,3,
+CHI,Chicago Bulls,coach full name,tiago splitter,3,
+CHI,Chicago Bulls,coach last name,splitter,1,override
+CHI,Chicago Bulls,hashtag,#bulls,1,
+CHI,Chicago Bulls,hashtag,#chicagobulls,3,
+CHI,Chicago Bulls,slogan hashtag,#bullsnation,3,
+CHI,Chicago Bulls,slogan hashtag,#seered,1,
+CHI,Chicago Bulls,team name,bulls,1,everyday word
+CHI,Dailyn Swain,first name,dailyn,1,uncommon (0.00)
+CHI,Dailyn Swain,last name,swain,1,override
+CHI,Drew Peterson,first name,drew,0,shared with another player
+CHI,Drew Peterson,last name,peterson,1,shared with another player or coach
+CHI,Isaac Okoro,first name,isaac,0,shared with another player
+CHI,Isaac Okoro,last name,okoro,3,rare (1.73)
+CHI,Jalen Smith,first name,jalen,0,shared with another player
+CHI,Jalen Smith,last name,smith,1,shared with another player or coach
+CHI,Jaylin Sellers,first name,jaylin,0,shared with another player
+CHI,Jaylin Sellers,last name,sellers,1,common (3.84)
+CHI,Jordan Hawkins,first name,jordan,0,shared with another player
+CHI,Jordan Hawkins,last name,hawkins,1,common (3.64)
+CHI,Josh Giddey,first name,josh,0,shared with another player
+CHI,Josh Giddey,last name,giddey,3,rare (0.00)
+CHI,Leonard Miller,first name,leonard,0,common (4.01)
+CHI,Leonard Miller,last name,miller,1,shared with another player or coach
+CHI,Matas Buzelis,first name,matas,1,uncommon (1.89)
+CHI,Matas Buzelis,last name,buzelis,3,rare (0.00)
+CHI,Nic Claxton,first name,nic,0,common (3.40)
+CHI,Nic Claxton,last name,claxton,3,rare (2.26)
+CHI,Noa Essengue,first name,noa,1,uncommon (2.61)
+CHI,Noa Essengue,last name,essengue,3,rare (0.00)
+CHI,Norman Powell,first name,norman,0,common (4.14)
+CHI,Norman Powell,last name,powell,1,shared with another player or coach
+CHI,Orlando Robinson,first name,orlando,0,common (4.04)
+CHI,Orlando Robinson,last name,robinson,1,shared with another player or coach
+CHI,Patrick Williams,first name,patrick,0,common (4.37)
+CHI,Patrick Williams,last name,williams,1,shared with another player or coach
+CHI,Tobe Awaka,first name,tobe,0,everyday word
+CHI,Tobe Awaka,last name,awaka,3,rare (0.00)
+CHI,Tre Jones,first name,tre,0,everyday word
+CHI,Tre Jones,last name,jones,1,shared with another player or coach
+CHI,Zach Collins,first name,zach,0,shared with another player
+CHI,Zach Collins,last name,collins,1,shared with another player or coach
+CLE,Cleveland Cavaliers,arena,rocket arena,3,unique
+CLE,Cleveland Cavaliers,arena,rocket mortgage fieldhouse,3,unique
+CLE,Cleveland Cavaliers,city,cleveland,1,
+CLE,Cleveland Cavaliers,city and team name,cleveland cavaliers,3,
+CLE,Cleveland Cavaliers,coach full name,kenny atkinson,3,
+CLE,Cleveland Cavaliers,coach last name,atkinson,1,common (3.42)
+CLE,Cleveland Cavaliers,hashtag,#cavaliers,1,
+CLE,Cleveland Cavaliers,hashtag,#cavs,3,
+CLE,Cleveland Cavaliers,hashtag,#clevelandcavaliers,3,
+CLE,Cleveland Cavaliers,slogan hashtag,#letemknow,1,
+CLE,Cleveland Cavaliers,team name,cavaliers,1,everyday word
+CLE,Cleveland Cavaliers,team name,cavs,3,clean
+CLE,Craig Porter Jr.,first name,craig,0,common (4.18)
+CLE,Craig Porter Jr.,last name,porter,1,shared with another player or coach
+CLE,Donovan Mitchell,first name,donovan,0,shared with another player
+CLE,Donovan Mitchell,last name,mitchell,1,shared with another player or coach
+CLE,Ernest Udeh Jr.,first name,ernest,0,common (3.72)
+CLE,Ernest Udeh Jr.,last name,udeh,3,rare (0.00)
+CLE,Evan Mobley,first name,evan,0,common (3.79)
+CLE,Evan Mobley,last name,mobley,3,rare (2.43)
+CLE,James Harden,first name,james,0,shared with another player
+CLE,James Harden,last name,harden,1,common (3.52)
+CLE,Jarrett Allen,first name,jarrett,0,common (3.16)
+CLE,Jarrett Allen,last name,allen,1,shared with another player or coach
+CLE,Jaylon Tyson,first name,jaylon,1,uncommon (1.79)
+CLE,Jaylon Tyson,last name,tyson,1,common (3.63)
+CLE,Khalifa Diop,first name,khalifa,0,common (3.26)
+CLE,Khalifa Diop,last name,diop,3,rare (2.15)
+CLE,Mario Hezonja,first name,mario,0,common (4.23)
+CLE,Mario Hezonja,last name,hezonja,3,rare (1.25)
+CLE,Meleek Thomas,first name,meleek,1,uncommon (0.00)
+CLE,Meleek Thomas,last name,thomas,1,shared with another player or coach
+CLE,Nae'Qwan Tomlin,first name,nae'qwan,1,uncommon (0.00)
+CLE,Nae'Qwan Tomlin,last name,tomlin,1,override
+CLE,Norchad Omier,first name,norchad,1,uncommon (0.00)
+CLE,Norchad Omier,last name,omier,3,rare (0.00)
+CLE,Peyton Watson,first name,peyton,0,common (3.58)
+CLE,Peyton Watson,last name,watson,1,common (4.18)
+CLE,Sam Merrill,first name,sam,0,shared with another player
+CLE,Sam Merrill,last name,merrill,1,common (3.51)
+CLE,Thomas Bryant,first name,thomas,0,shared with another player
+CLE,Thomas Bryant,last name,bryant,1,shared with another player or coach
+CLE,Tyrese Proctor,first name,tyrese,0,shared with another player
+CLE,Tyrese Proctor,last name,proctor,1,common (3.23)
+CLE,Zack Austin,first name,zack,0,common (3.56)
+CLE,Zack Austin,last name,austin,1,common (4.36)
+DAL,Caleb Martin,first name,caleb,0,shared with another player
+DAL,Caleb Martin,last name,martin,1,shared with another player or coach
+DAL,Cooper Flagg,first name,cooper,0,common (4.26)
+DAL,Cooper Flagg,last name,flagg,3,rare (2.56)
+DAL,Dallas Mavericks,arena,american airlines center,3,unique
+DAL,Dallas Mavericks,city,dallas,1,
+DAL,Dallas Mavericks,city and team name,dallas mavericks,3,
+DAL,Dallas Mavericks,coach full name,dusty may,3,
+DAL,Dallas Mavericks,coach last name,may,1,common (5.98)
+DAL,Dallas Mavericks,hashtag,#dallasmavericks,3,
+DAL,Dallas Mavericks,hashtag,#mavericks,1,
+DAL,Dallas Mavericks,hashtag,#mavs,3,
+DAL,Dallas Mavericks,slogan hashtag,#mffl,3,
+DAL,Dallas Mavericks,team name,mavericks,1,everyday word
+DAL,Dallas Mavericks,team name,mavs,3,clean
+DAL,Daniel Gafford,first name,daniel,0,common (4.62)
+DAL,Daniel Gafford,last name,gafford,3,rare (1.45)
+DAL,Dereck Lively II,first name,dereck,1,uncommon (1.78)
+DAL,Dereck Lively II,last name,lively,1,common (3.86)
+DAL,Jett Howard,first name,jett,1,uncommon (2.79)
+DAL,Jett Howard,last name,howard,1,common (4.48)
+DAL,Kyrie Irving,first name,kyrie,0,common (3.31)
+DAL,Kyrie Irving,last name,irving,1,common (3.71)
+DAL,Marcus Sasser,first name,marcus,0,shared with another player
+DAL,Marcus Sasser,last name,sasser,3,rare (2.04)
+DAL,Max Christie,first name,max,0,shared with another player
+DAL,Max Christie,last name,christie,1,shared with another player or coach
+DAL,Morez Johnson Jr.,first name,morez,1,uncommon (0.00)
+DAL,Morez Johnson Jr.,last name,johnson,1,shared with another player or coach
+DAL,Moussa Cisse,first name,moussa,0,shared with another player
+DAL,Moussa Cisse,last name,cisse,3,rare (2.05)
+DAL,Naji Marshall,first name,naji,1,uncommon (1.98)
+DAL,Naji Marshall,last name,marshall,1,common (4.24)
+DAL,P.J. Washington,first name,p.j.,0,initials or too short
+DAL,P.J. Washington,last name,washington,1,common (5.08)
+DAL,Santi Aldama,first name,santi,1,uncommon (2.91)
+DAL,Santi Aldama,last name,aldama,3,rare (1.30)
+DAL,Sergio de Larrea,first name,sergio,0,common (3.57)
+DAL,Sergio de Larrea,last name,de larrea,3,rare (1.61)
+DAL,Tarik Biberovic,first name,tarik,1,uncommon (2.64)
+DAL,Tarik Biberovic,last name,biberovic,3,rare (0.00)
+DAL,Tobi Lawal,first name,tobi,1,uncommon (2.59)
+DAL,Tobi Lawal,last name,lawal,3,rare (2.10)
+DAL,Walter Clayton Jr.,first name,walter,0,common (4.36)
+DAL,Walter Clayton Jr.,last name,clayton,1,common (3.73)
+DAL,Zaccharie Risacher,first name,zaccharie,1,uncommon (0.00)
+DAL,Zaccharie Risacher,last name,risacher,3,rare (0.00)
+DEN,Alpha Diallo,first name,alpha,0,common (4.25)
+DEN,Alpha Diallo,last name,diallo,3,rare (2.41)
+DEN,Bryce Hopkins,first name,bryce,0,shared with another player
+DEN,Bryce Hopkins,last name,hopkins,1,common (3.89)
+DEN,Cam Whitmore,first name,cam,0,shared with another player
+DEN,Cam Whitmore,last name,whitmore,3,rare (2.82)
+DEN,Cameron Johnson,first name,cameron,0,shared with another player
+DEN,Cameron Johnson,last name,johnson,1,shared with another player or coach
+DEN,Christian Braun,first name,christian,0,shared with another player
+DEN,Christian Braun,last name,braun,1,common (3.35)
+DEN,DaRon Holmes II,first name,daron,1,uncommon (2.12)
+DEN,DaRon Holmes II,last name,holmes,1,common (4.06)
+DEN,DeMar DeRozan,first name,demar,1,uncommon (2.59)
+DEN,DeMar DeRozan,last name,derozan,3,rare (2.71)
+DEN,Denver Nuggets,arena,ball arena,1,generic
+DEN,Denver Nuggets,city,denver,1,
+DEN,Denver Nuggets,city and team name,denver nuggets,3,
+DEN,Denver Nuggets,coach full name,david adelman,3,
+DEN,Denver Nuggets,coach last name,adelman,3,rare (2.23)
+DEN,Denver Nuggets,hashtag,#denvernuggets,3,
+DEN,Denver Nuggets,hashtag,#nuggets,1,
+DEN,Denver Nuggets,hashtag,#nugs,3,
+DEN,Denver Nuggets,slogan hashtag,#milehighbasketball,3,
+DEN,Denver Nuggets,team name,nuggets,1,everyday word
+DEN,Denver Nuggets,team name,nugs,3,clean
+DEN,Derrick Jones Jr.,first name,derrick,0,shared with another player
+DEN,Derrick Jones Jr.,last name,jones,1,shared with another player or coach
+DEN,Jamal Murray,first name,jamal,0,shared with another player
+DEN,Jamal Murray,last name,murray,1,shared with another player or coach
+DEN,Julian Strawther,first name,julian,0,shared with another player
+DEN,Julian Strawther,last name,strawther,3,rare (0.00)
+DEN,Kris Dunn,first name,kris,0,shared with another player
+DEN,Kris Dunn,last name,dunn,1,shared with another player or coach
+DEN,Marvin Bagley III,first name,marvin,0,common (3.66)
+DEN,Marvin Bagley III,last name,bagley,3,rare (2.76)
+DEN,Nikola Jokic,first name,nikola,0,shared with another player
+DEN,Nikola Jokic,last name,jokic,3,rare (2.16)
+DEN,Rui Hachimura,first name,rui,1,uncommon (2.86)
+DEN,Rui Hachimura,last name,hachimura,3,rare (0.00)
+DEN,Ryan Nembhard,first name,ryan,0,shared with another player
+DEN,Ryan Nembhard,last name,nembhard,1,shared with another player or coach
+DEN,Spencer Jones,first name,spencer,0,common (4.07)
+DEN,Spencer Jones,last name,jones,1,shared with another player or coach
+DEN,Trevon Brazile,first name,trevon,1,uncommon (1.76)
+DEN,Trevon Brazile,last name,brazile,3,rare (2.32)
+DEN,Tyus Jones,first name,tyus,1,uncommon (2.07)
+DEN,Tyus Jones,last name,jones,1,shared with another player or coach
+GSW,Al Horford,first name,al,0,initials or too short
+GSW,Al Horford,last name,horford,3,rare (2.40)
+GSW,Brandin Podziemski,first name,brandin,1,uncommon (1.95)
+GSW,Brandin Podziemski,last name,podziemski,3,rare (0.00)
+GSW,Brandon Williams,first name,brandon,0,shared with another player
+GSW,Brandon Williams,last name,williams,1,shared with another player or coach
+GSW,Charles Bassey,first name,charles,0,common (4.77)
+GSW,Charles Bassey,last name,bassey,3,rare (2.44)
+GSW,De'Anthony Melton,first name,de'anthony,0,common (4.35)
+GSW,De'Anthony Melton,last name,melton,3,rare (2.91)
+GSW,Draymond Green,first name,draymond,1,uncommon (2.88)
+GSW,Draymond Green,last name,green,1,shared with another player or coach
+GSW,Gary Payton II,first name,gary,0,shared with another player
+GSW,Gary Payton II,last name,payton,1,common (3.10)
+GSW,Georges Niang,first name,georges,0,common (3.41)
+GSW,Georges Niang,last name,niang,3,rare (2.27)
+GSW,Golden State Warriors,arena,chase center,3,unique
+GSW,Golden State Warriors,city,golden state,1,
+GSW,Golden State Warriors,city,san francisco,1,
+GSW,Golden State Warriors,city and team name,golden state warriors,3,
+GSW,Golden State Warriors,coach full name,steve kerr,3,
+GSW,Golden State Warriors,coach last name,kerr,1,common (3.64)
+GSW,Golden State Warriors,hashtag,#dubs,1,
+GSW,Golden State Warriors,hashtag,#goldenstatewarriors,3,
+GSW,Golden State Warriors,hashtag,#warriors,1,
+GSW,Golden State Warriors,slogan hashtag,#dubnation,3,
+GSW,Golden State Warriors,team name,dubs,1,everyday word
+GSW,Golden State Warriors,team name,warriors,1,everyday word
+GSW,Graham Ike,first name,graham,0,common (4.30)
+GSW,Graham Ike,last name,ike,1,common (3.42)
+GSW,Gui Santos,first name,gui,0,common (3.29)
+GSW,Gui Santos,last name,santos,1,common (3.70)
+GSW,Jimmy Butler III,first name,jimmy,0,common (4.44)
+GSW,Jimmy Butler III,last name,butler,1,common (4.08)
+GSW,Kristaps Porzingis,first name,kristaps,1,uncommon (1.97)
+GSW,Kristaps Porzingis,last name,porzingis,3,rare (2.37)
+GSW,LJ Cryer,first name,lj,0,initials or too short
+GSW,LJ Cryer,last name,cryer,1,override
+GSW,Malevy Leons,first name,malevy,1,uncommon (0.00)
+GSW,Malevy Leons,last name,leons,3,rare (1.33)
+GSW,Moses Moody,first name,moses,0,common (3.98)
+GSW,Moses Moody,last name,moody,1,common (3.70)
+GSW,Stephen Curry,first name,stephen,0,common (4.50)
+GSW,Stephen Curry,last name,curry,1,common (3.96)
+GSW,Will Richard,first name,will,0,shared with another player
+GSW,Will Richard,last name,richard,1,common (4.79)
+GSW,Yaxel Lendeborg,first name,yaxel,1,uncommon (0.00)
+GSW,Yaxel Lendeborg,last name,lendeborg,3,rare (0.00)
+HOU,Alperen Sengun,first name,alperen,1,uncommon (0.00)
+HOU,Alperen Sengun,last name,sengun,3,rare (0.00)
+HOU,Amen Thompson,first name,amen,0,common (3.93)
+HOU,Amen Thompson,last name,thompson,1,shared with another player or coach
+HOU,Bogdan Bogdanovic,first name,bogdan,1,uncommon (2.62)
+HOU,Bogdan Bogdanovic,last name,bogdanovic,3,rare (1.87)
+HOU,Bruce Thornton,first name,bruce,0,common (4.34)
+HOU,Bruce Thornton,last name,thornton,1,common (3.51)
+HOU,Clint Capela,first name,clint,0,common (3.53)
+HOU,Clint Capela,last name,capela,3,rare (2.10)
+HOU,Fred VanVleet,first name,fred,0,common (4.21)
+HOU,Fred VanVleet,last name,vanvleet,3,rare (1.77)
+HOU,Houston Rockets,arena,toyota center,1,generic
+HOU,Houston Rockets,city,houston,1,
+HOU,Houston Rockets,city and team name,houston rockets,3,
+HOU,Houston Rockets,coach full name,ime udoka,3,
+HOU,Houston Rockets,coach last name,udoka,3,rare (1.18)
+HOU,Houston Rockets,hashtag,#houstonrockets,3,
+HOU,Houston Rockets,hashtag,#rockets,1,
+HOU,Houston Rockets,slogan hashtag,#clutchcity,1,
+HOU,Houston Rockets,team name,rockets,1,everyday word
+HOU,Isaiah Crawford,first name,isaiah,0,shared with another player
+HOU,Isaiah Crawford,last name,crawford,1,common (3.84)
+HOU,Jabari Smith Jr.,first name,jabari,0,shared with another player
+HOU,Jabari Smith Jr.,last name,smith,1,shared with another player or coach
+HOU,Jae'Sean Tate,first name,jae'sean,1,uncommon (0.00)
+HOU,Jae'Sean Tate,last name,tate,1,common (3.72)
+HOU,Julian Phillips,first name,julian,0,shared with another player
+HOU,Julian Phillips,last name,phillips,1,common (4.03)
+HOU,Kevin Durant,first name,kevin,0,shared with another player
+HOU,Kevin Durant,last name,durant,3,override
+HOU,Marcus Smart,first name,marcus,0,shared with another player
+HOU,Marcus Smart,last name,smart,1,common (4.83)
+HOU,Oscar Tshiebwe,first name,oscar,0,common (4.31)
+HOU,Oscar Tshiebwe,last name,tshiebwe,3,rare (0.00)
+HOU,Quadir Copeland,first name,quadir,1,uncommon (1.30)
+HOU,Quadir Copeland,last name,copeland,1,common (3.23)
+HOU,Reed Sheppard,first name,reed,0,common (4.07)
+HOU,Reed Sheppard,last name,sheppard,1,shared with another player or coach
+HOU,Steven Adams,first name,steven,0,common (4.24)
+HOU,Steven Adams,last name,adams,1,common (4.25)
+HOU,Tari Eason,first name,tari,1,uncommon (2.25)
+HOU,Tari Eason,last name,eason,3,rare (2.48)
+IND,Aaron Nesmith,first name,aaron,0,shared with another player
+IND,Aaron Nesmith,last name,nesmith,3,rare (2.01)
+IND,Andrew Nembhard,first name,andrew,0,shared with another player
+IND,Andrew Nembhard,last name,nembhard,1,shared with another player or coach
+IND,Ben Sheppard,first name,ben,0,shared with another player
+IND,Ben Sheppard,last name,sheppard,1,shared with another player or coach
+IND,Braden Smith,first name,braden,1,uncommon (2.83)
+IND,Braden Smith,last name,smith,1,shared with another player or coach
+IND,Indiana Pacers,arena,gainbridge fieldhouse,3,unique
+IND,Indiana Pacers,city,indiana,1,
+IND,Indiana Pacers,city,indianapolis,1,
+IND,Indiana Pacers,coach full name,rick carlisle,3,
+IND,Indiana Pacers,coach last name,carlisle,1,common (3.46)
+IND,Indiana Pacers,hashtag,#indianapacers,3,
+IND,Indiana Pacers,hashtag,#pacers,3,
+IND,Indiana Pacers,slogan hashtag,#boombaby,1,
+IND,Indiana Pacers,team name,pacers,3,clean
+IND,Ivica Zubac,first name,ivica,1,uncommon (2.11)
+IND,Ivica Zubac,last name,zubac,3,rare (1.39)
+IND,Jalen Slawson,first name,jalen,0,shared with another player
+IND,Jalen Slawson,last name,slawson,3,rare (1.42)
+IND,Jarace Walker,first name,jarace,1,uncommon (0.00)
+IND,Jarace Walker,last name,walker,1,shared with another player or coach
+IND,Jay Huff,first name,jay,0,common (4.38)
+IND,Jay Huff,last name,huff,1,common (3.12)
+IND,Johnny Furphy,first name,johnny,0,common (4.35)
+IND,Johnny Furphy,last name,furphy,3,rare (1.62)
+IND,Kelly Oubre Jr.,first name,kelly,0,common (4.44)
+IND,Kelly Oubre Jr.,last name,oubre,3,rare (1.58)
+IND,Kobe Brown,first name,kobe,0,shared with another player
+IND,Kobe Brown,last name,brown,1,shared with another player or coach
+IND,Larry Nance Jr.,first name,larry,0,common (4.28)
+IND,Larry Nance Jr.,last name,nance,1,shared with another player or coach
+IND,Obi Toppin,first name,obi,0,common (3.35)
+IND,Obi Toppin,last name,toppin,3,rare (1.52)
+IND,Pascal Siakam,first name,pascal,0,common (3.39)
+IND,Pascal Siakam,last name,siakam,3,rare (1.44)
+IND,Quenton Jackson,first name,quenton,1,uncommon (1.52)
+IND,Quenton Jackson,last name,jackson,1,shared with another player or coach
+IND,T.J. McConnell,first name,t.j.,0,initials or too short
+IND,T.J. McConnell,last name,mcconnell,1,common (3.54)
+IND,Tyrese Haliburton,first name,tyrese,0,shared with another player
+IND,Tyrese Haliburton,last name,haliburton,3,rare (2.12)
+LAC,Aaron Gordon,first name,aaron,0,shared with another player
+LAC,Aaron Gordon,last name,gordon,1,common (4.37)
+LAC,Baba Miller,first name,baba,0,common (3.58)
+LAC,Baba Miller,last name,miller,1,shared with another player or coach
+LAC,Blake Wesley,first name,blake,0,common (4.16)
+LAC,Blake Wesley,last name,wesley,1,common (3.70)
+LAC,Bradley Beal,first name,bradley,0,common (4.01)
+LAC,Bradley Beal,last name,beal,3,rare (2.99)
+LAC,Brandon Ingram,first name,brandon,0,shared with another player
+LAC,Brandon Ingram,last name,ingram,1,shared with another player or coach
+LAC,Brook Lopez,first name,brook,0,common (3.74)
+LAC,Brook Lopez,last name,lopez,1,shared with another player or coach
+LAC,Cam Christie,first name,cam,0,shared with another player
+LAC,Cam Christie,last name,christie,1,shared with another player or coach
+LAC,Darius Garland,first name,darius,0,shared with another player
+LAC,Darius Garland,last name,garland,1,common (3.46)
+LAC,Gradey Dick,first name,gradey,1,uncommon (0.00)
+LAC,Gradey Dick,last name,dick,1,common (4.70)
+LAC,Isaiah Jackson,first name,isaiah,0,shared with another player
+LAC,Isaiah Jackson,last name,jackson,1,shared with another player or coach
+LAC,Jalen Pickett,first name,jalen,0,shared with another player
+LAC,Jalen Pickett,last name,pickett,3,rare (2.89)
+LAC,Jordan Miller,first name,jordan,0,shared with another player
+LAC,Jordan Miller,last name,miller,1,shared with another player or coach
+LAC,Keaton Wagler,first name,keaton,0,common (3.15)
+LAC,Keaton Wagler,last name,wagler,3,rare (1.22)
+LAC,Kobe Sanders,first name,kobe,0,shared with another player
+LAC,Kobe Sanders,last name,sanders,1,common (3.98)
+LAC,LA Clippers,arena,intuit dome,3,unique
+LAC,LA Clippers,city and team name,la clippers,3,
+LAC,LA Clippers,city and team name,los angeles clippers,3,
+LAC,LA Clippers,coach full name,tyronn lue,3,
+LAC,LA Clippers,coach last name,lue,3,rare (2.43)
+LAC,LA Clippers,hashtag,#clippers,1,
+LAC,LA Clippers,hashtag,#clips,1,
+LAC,LA Clippers,hashtag,#laclippers,3,
+LAC,LA Clippers,slogan hashtag,#clippernation,3,
+LAC,LA Clippers,team name,clippers,1,everyday word
+LAC,LA Clippers,team name,clips,1,everyday word
+LAC,Max Strus,first name,max,0,shared with another player
+LAC,Max Strus,last name,strus,3,rare (0.00)
+LAC,Nick Martinelli,first name,nick,0,shared with another player
+LAC,Nick Martinelli,last name,martinelli,3,rare (2.32)
+LAC,Yanic Konan Niederhauser,first name,yanic,1,uncommon (0.00)
+LAC,Yanic Konan Niederhauser,last name,konan niederhauser,3,rare (0.00)
+LAC,Zeke Nnaji,first name,zeke,0,common (3.19)
+LAC,Zeke Nnaji,last name,nnaji,3,rare (1.47)
+LAL,AK Okereke,first name,ak,0,initials or too short
+LAL,AK Okereke,last name,okereke,3,rare (1.44)
+LAL,Adou Thiero,first name,adou,1,uncommon (0.00)
+LAL,Adou Thiero,last name,thiero,3,rare (0.00)
+LAL,Arthur Kaluma,first name,arthur,0,common (4.41)
+LAL,Arthur Kaluma,last name,kaluma,3,rare (0.00)
+LAL,Austin Reaves,first name,austin,0,common (4.36)
+LAL,Austin Reaves,last name,reaves,3,rare (2.41)
+LAL,Bronny James,first name,bronny,1,uncommon (1.36)
+LAL,Bronny James,last name,james,1,shared with another player or coach
+LAL,Cameron Carr,first name,cameron,0,shared with another player
+LAL,Cameron Carr,last name,carr,1,common (3.70)
+LAL,Carson Cooper,first name,carson,0,common (3.91)
+LAL,Carson Cooper,last name,cooper,1,common (4.26)
+LAL,Chris Manon,first name,chris,0,shared with another player
+LAL,Chris Manon,last name,manon,3,rare (2.58)
+LAL,Collin Sexton,first name,collin,0,shared with another player
+LAL,Collin Sexton,last name,sexton,1,common (3.08)
+LAL,Jaden Hardy,first name,jaden,0,shared with another player
+LAL,Jaden Hardy,last name,hardy,1,shared with another player or coach
+LAL,Jake LaRavia,first name,jake,0,common (4.17)
+LAL,Jake LaRavia,last name,laravia,3,rare (0.00)
+LAL,Jarred Vanderbilt,first name,jarred,1,uncommon (2.60)
+LAL,Jarred Vanderbilt,last name,vanderbilt,1,common (3.27)
+LAL,Kevon Looney,first name,kevon,1,uncommon (1.89)
+LAL,Kevon Looney,last name,looney,1,common (3.00)
+LAL,Los Angeles Lakers,arena,crypto.com arena,3,unique
+LAL,Los Angeles Lakers,coach full name,jj redick,3,
+LAL,Los Angeles Lakers,coach last name,redick,3,rare (2.35)
+LAL,Los Angeles Lakers,hashtag,#laker,3,
+LAL,Los Angeles Lakers,hashtag,#lakers,3,
+LAL,Los Angeles Lakers,hashtag,#losangeleslakers,3,
+LAL,Los Angeles Lakers,slogan hashtag,#lakerswin,3,
+LAL,Los Angeles Lakers,slogan hashtag,#lakeshow,3,
+LAL,Los Angeles Lakers,team name,laker,3,clean
+LAL,Los Angeles Lakers,team name,lakers,3,clean
+LAL,Luka Doncic,first name,luka,0,shared with another player
+LAL,Luka Doncic,last name,doncic,3,rare (2.07)
+LAL,Matisse Thybulle,first name,matisse,1,uncommon (2.88)
+LAL,Matisse Thybulle,last name,thybulle,3,rare (0.00)
+LAL,Quentin Grimes,first name,quentin,0,common (3.49)
+LAL,Quentin Grimes,last name,grimes,1,common (3.33)
+LAL,Sandro Mamukelashvili,first name,sandro,1,uncommon (2.91)
+LAL,Sandro Mamukelashvili,last name,mamukelashvili,3,rare (0.00)
+LAL,Walker Kessler,first name,walker,0,common (4.42)
+LAL,Walker Kessler,last name,kessler,1,common (3.15)
+LAL,Ziaire Williams,first name,ziaire,1,uncommon (0.00)
+LAL,Ziaire Williams,last name,williams,1,shared with another player or coach
+MEM,Cam Spencer,first name,cam,0,shared with another player
+MEM,Cam Spencer,last name,spencer,1,shared with another player or coach
+MEM,Cameron Boozer,first name,cameron,0,shared with another player
+MEM,Cameron Boozer,last name,boozer,3,rare (2.56)
+MEM,Cedric Coward,first name,cedric,0,common (3.08)
+MEM,Cedric Coward,last name,coward,1,common (3.67)
+MEM,GG Jackson,first name,gg,0,initials or too short
+MEM,GG Jackson,last name,jackson,1,shared with another player or coach
+MEM,Isaiah Stewart,first name,isaiah,0,shared with another player
+MEM,Isaiah Stewart,last name,stewart,1,common (4.25)
+MEM,Jahmai Mashack,first name,jahmai,1,uncommon (0.00)
+MEM,Jahmai Mashack,last name,mashack,3,rare (0.00)
+MEM,Javon Small,first name,javon,1,uncommon (1.89)
+MEM,Javon Small,last name,small,1,common (5.51)
+MEM,Jaylen Wells,first name,jaylen,0,shared with another player
+MEM,Jaylen Wells,last name,wells,1,common (4.25)
+MEM,Jerami Grant,first name,jerami,1,uncommon (1.51)
+MEM,Jerami Grant,last name,grant,1,common (4.67)
+MEM,Karim Lopez,first name,karim,0,common (3.18)
+MEM,Karim Lopez,last name,lopez,1,shared with another player or coach
+MEM,Kris Murray,first name,kris,0,shared with another player
+MEM,Kris Murray,last name,murray,1,shared with another player or coach
+MEM,Lawson Lovering,first name,lawson,0,common (3.60)
+MEM,Lawson Lovering,last name,lovering,3,rare (1.93)
+MEM,Memphis Grizzlies,arena,fedexforum,3,unique
+MEM,Memphis Grizzlies,city,memphis,1,
+MEM,Memphis Grizzlies,city and team name,memphis grizzlies,3,
+MEM,Memphis Grizzlies,coach full name,tuomas iisalo,3,
+MEM,Memphis Grizzlies,coach last name,iisalo,3,rare (0.00)
+MEM,Memphis Grizzlies,hashtag,#grizz,1,
+MEM,Memphis Grizzlies,hashtag,#grizzlies,1,
+MEM,Memphis Grizzlies,hashtag,#memphisgrizzlies,3,
+MEM,Memphis Grizzlies,slogan hashtag,#bigmemphis,3,
+MEM,Memphis Grizzlies,slogan hashtag,#grindcity,3,
+MEM,Memphis Grizzlies,team name,grizz,1,everyday word
+MEM,Memphis Grizzlies,team name,grizzlies,1,everyday word
+MEM,Olivier-Maxence Prosper,first name,olivier-maxence,1,uncommon (1.65)
+MEM,Olivier-Maxence Prosper,last name,prosper,1,common (3.45)
+MEM,Quinten Post,first name,quinten,1,uncommon (1.80)
+MEM,Quinten Post,last name,post,1,common (5.43)
+MEM,Richie Saunders,first name,richie,0,common (3.67)
+MEM,Richie Saunders,last name,saunders,1,common (3.63)
+MEM,Scotty Pippen Jr.,first name,scotty,0,common (3.21)
+MEM,Scotty Pippen Jr.,last name,pippen,3,rare (2.47)
+MEM,Taylor Hendricks,first name,taylor,0,common (4.65)
+MEM,Taylor Hendricks,last name,hendricks,1,common (3.17)
+MEM,Ty Jerome,first name,ty,0,initials or too short
+MEM,Ty Jerome,last name,jerome,1,common (3.66)
+MEM,Zach Edey,first name,zach,0,shared with another player
+MEM,Zach Edey,last name,edey,3,rare (1.48)
+MIA,Andrew Wiggins,first name,andrew,0,shared with another player
+MIA,Andrew Wiggins,last name,wiggins,1,shared with another player or coach
+MIA,Bam Adebayo,first name,bam,0,common (3.64)
+MIA,Bam Adebayo,last name,adebayo,3,rare (2.04)
+MIA,Bobby Portis,first name,bobby,0,common (4.22)
+MIA,Bobby Portis,last name,portis,3,rare (2.16)
+MIA,Davion Mitchell,first name,davion,1,uncommon (1.77)
+MIA,Davion Mitchell,last name,mitchell,1,shared with another player or coach
+MIA,Dru Smith,first name,dru,1,uncommon (2.60)
+MIA,Dru Smith,last name,smith,1,shared with another player or coach
+MIA,Giannis Antetokounmpo,first name,giannis,1,uncommon (2.84)
+MIA,Giannis Antetokounmpo,last name,antetokounmpo,3,rare (2.08)
+MIA,Keshad Johnson,first name,keshad,1,uncommon (0.00)
+MIA,Keshad Johnson,last name,johnson,1,shared with another player or coach
+MIA,Klay Thompson,first name,klay,1,uncommon (2.90)
+MIA,Klay Thompson,last name,thompson,1,shared with another player or coach
+MIA,Miami Heat,arena,kaseya center,3,unique
+MIA,Miami Heat,city,miami,1,
+MIA,Miami Heat,city and team name,miami heat,3,
+MIA,Miami Heat,coach full name,erik spoelstra,3,
+MIA,Miami Heat,coach last name,spoelstra,3,rare (1.95)
+MIA,Miami Heat,hashtag,#heat,1,
+MIA,Miami Heat,hashtag,#miamiheat,3,
+MIA,Miami Heat,slogan hashtag,#heatculture,3,
+MIA,Miami Heat,slogan hashtag,#heatnation,3,
+MIA,Miami Heat,team name,heat,1,everyday word
+MIA,Myron Gardner,first name,myron,1,uncommon (2.88)
+MIA,Myron Gardner,last name,gardner,1,common (3.76)
+MIA,Nick Richards,first name,nick,0,shared with another player
+MIA,Nick Richards,last name,richards,1,common (3.85)
+MIA,Nikola Jovic,first name,nikola,0,shared with another player
+MIA,Nikola Jovic,last name,jovic,3,rare (1.47)
+MIA,Pelle Larsson,first name,pelle,1,uncommon (2.56)
+MIA,Pelle Larsson,last name,larsson,1,common (3.03)
+MIA,Ryan Conwell,first name,ryan,0,shared with another player
+MIA,Ryan Conwell,last name,conwell,3,rare (1.90)
+MIA,Simone Fontecchio,first name,simone,0,common (3.63)
+MIA,Simone Fontecchio,last name,fontecchio,3,rare (0.00)
+MIA,Tim Hardaway Jr.,first name,tim,0,common (4.51)
+MIA,Tim Hardaway Jr.,last name,hardaway,3,rare (2.49)
+MIA,Tre Donaldson,first name,tre,0,everyday word
+MIA,Tre Donaldson,last name,donaldson,1,common (3.29)
+MIA,Vladislav Goldin,first name,vladislav,1,uncommon (2.49)
+MIA,Vladislav Goldin,last name,goldin,3,rare (2.43)
+MIL,AJ Green,first name,aj,0,initials or too short
+MIL,AJ Green,last name,green,1,shared with another player or coach
+MIL,Bogoljub Markovic,first name,bogoljub,1,uncommon (0.00)
+MIL,Bogoljub Markovic,last name,markovic,3,rare (2.24)
+MIL,Brayden Burries,first name,brayden,1,uncommon (2.44)
+MIL,Brayden Burries,last name,burries,3,rare (0.00)
+MIL,Caris LeVert,first name,caris,1,uncommon (2.14)
+MIL,Caris LeVert,last name,levert,3,rare (2.16)
+MIL,Cormac Ryan,first name,cormac,1,uncommon (2.63)
+MIL,Cormac Ryan,last name,ryan,1,common (4.59)
+MIL,Gary Trent Jr.,first name,gary,0,shared with another player
+MIL,Gary Trent Jr.,last name,trent,1,common (3.80)
+MIL,Jaime Jaquez Jr.,first name,jaime,0,common (3.54)
+MIL,Jaime Jaquez Jr.,last name,jaquez,3,rare (1.02)
+MIL,Jericho Sims,first name,jericho,0,common (3.33)
+MIL,Jericho Sims,last name,sims,1,common (3.78)
+MIL,Kam Jones,first name,kam,0,everyday word
+MIL,Kam Jones,last name,jones,1,shared with another player or coach
+MIL,Kasparas Jakucionis,first name,kasparas,1,uncommon (0.00)
+MIL,Kasparas Jakucionis,last name,jakucionis,3,rare (0.00)
+MIL,Kel'el Ware,first name,kel'el,1,uncommon (0.00)
+MIL,Kel'el Ware,last name,ware,1,common (3.55)
+MIL,Kyle Kuzma,first name,kyle,0,shared with another player
+MIL,Kyle Kuzma,last name,kuzma,3,rare (2.18)
+MIL,Milwaukee Bucks,arena,fiserv forum,3,unique
+MIL,Milwaukee Bucks,city,milwaukee,1,
+MIL,Milwaukee Bucks,city and team name,milwaukee bucks,3,
+MIL,Milwaukee Bucks,coach full name,taylor jenkins,3,
+MIL,Milwaukee Bucks,coach last name,jenkins,1,shared with another player or coach
+MIL,Milwaukee Bucks,hashtag,#bucks,1,
+MIL,Milwaukee Bucks,hashtag,#milwaukeebucks,3,
+MIL,Milwaukee Bucks,slogan hashtag,#fearthedeer,3,
+MIL,Milwaukee Bucks,team name,bucks,1,everyday word
+MIL,Myles Turner,first name,myles,0,common (3.23)
+MIL,Myles Turner,last name,turner,1,common (4.19)
+MIL,Nate Ament,first name,nate,0,shared with another player
+MIL,Nate Ament,last name,ament,3,rare (1.79)
+MIL,Ousmane Dieng,first name,ousmane,1,uncommon (2.03)
+MIL,Ousmane Dieng,last name,dieng,3,rare (1.99)
+MIL,Pete Nance,first name,pete,0,common (4.12)
+MIL,Pete Nance,last name,nance,1,shared with another player or coach
+MIL,Ryan Rollins,first name,ryan,0,shared with another player
+MIL,Ryan Rollins,last name,rollins,1,common (3.37)
+MIL,Tyler Herro,first name,tyler,0,shared with another player
+MIL,Tyler Herro,last name,herro,3,rare (1.89)
+MIN,Anthony Edwards,first name,anthony,0,shared with another player
+MIN,Anthony Edwards,last name,edwards,1,shared with another player or coach
+MIN,Ayo Dosunmu,first name,ayo,0,everyday word
+MIN,Ayo Dosunmu,last name,dosunmu,3,rare (1.06)
+MIN,Bones Hyland,first name,bones,0,common (4.32)
+MIN,Bones Hyland,last name,hyland,3,rare (2.68)
+MIN,Cody Williams,first name,cody,0,common (3.77)
+MIN,Cody Williams,last name,williams,1,shared with another player or coach
+MIN,Donte DiVincenzo,first name,donte,1,uncommon (2.14)
+MIN,Donte DiVincenzo,last name,divincenzo,3,rare (1.44)
+MIN,Isaiah Evans,first name,isaiah,0,shared with another player
+MIN,Isaiah Evans,last name,evans,1,common (4.22)
+MIN,Jaden McDaniels,first name,jaden,0,shared with another player
+MIN,Jaden McDaniels,last name,mcdaniels,3,rare (2.38)
+MIN,Jaylen Clark,first name,jaylen,0,shared with another player
+MIN,Jaylen Clark,last name,clark,1,common (4.38)
+MIN,Joan Beringer,first name,joan,0,common (4.01)
+MIN,Joan Beringer,last name,beringer,3,rare (1.94)
+MIN,Johni Broome,first name,johni,1,uncommon (1.09)
+MIN,Johni Broome,last name,broome,3,rare (2.93)
+MIN,Jonathan Kuminga,first name,jonathan,0,shared with another player
+MIN,Jonathan Kuminga,last name,kuminga,3,rare (0.00)
+MIN,LaMelo Ball,first name,lamelo,1,uncommon (1.55)
+MIN,LaMelo Ball,last name,ball,1,common (5.04)
+MIN,Minnesota Timberwolves,arena,target center,1,generic
+MIN,Minnesota Timberwolves,city,minneapolis,1,
+MIN,Minnesota Timberwolves,city,minnesota,1,
+MIN,Minnesota Timberwolves,city and team name,minnesota wolves,3,
+MIN,Minnesota Timberwolves,coach full name,chris finch,3,
+MIN,Minnesota Timberwolves,coach last name,finch,1,common (3.55)
+MIN,Minnesota Timberwolves,hashtag,#minnesotatimberwolves,3,
+MIN,Minnesota Timberwolves,hashtag,#timberwolves,3,
+MIN,Minnesota Timberwolves,hashtag,#wolves,1,
+MIN,Minnesota Timberwolves,slogan hashtag,#raisedbywolves,1,
+MIN,Minnesota Timberwolves,team name,timberwolves,3,clean
+MIN,Minnesota Timberwolves,team name,wolves,1,everyday word
+MIN,Rocco Zikarsky,first name,rocco,0,common (3.11)
+MIN,Rocco Zikarsky,last name,zikarsky,3,rare (0.00)
+MIN,Rudy Gobert,first name,rudy,0,common (3.62)
+MIN,Rudy Gobert,last name,gobert,3,rare (2.22)
+MIN,Terrence Shannon Jr.,first name,terrence,0,common (3.15)
+MIN,Terrence Shannon Jr.,last name,shannon,1,common (3.76)
+MIN,Trey Lyles,first name,trey,0,shared with another player
+MIN,Trey Lyles,last name,lyles,3,rare (2.44)
+MIN,Zyon Pullin,first name,zyon,1,uncommon (0.00)
+MIN,Zyon Pullin,last name,pullin,1,override
+NOP,AJ Johnson,first name,aj,0,initials or too short
+NOP,AJ Johnson,last name,johnson,1,shared with another player or coach
+NOP,Bennedict Mathurin,first name,bennedict,1,uncommon (0.00)
+NOP,Bennedict Mathurin,last name,mathurin,3,rare (1.54)
+NOP,Bryce McGowens,first name,bryce,0,shared with another player
+NOP,Bryce McGowens,last name,mcgowens,3,rare (0.00)
+NOP,DeAndre Jordan,first name,deandre,0,shared with another player
+NOP,DeAndre Jordan,last name,jordan,1,common (4.51)
+NOP,Derik Queen,first name,derik,1,uncommon (1.61)
+NOP,Derik Queen,last name,queen,1,common (4.86)
+NOP,Herbert Jones,first name,herbert,0,common (3.85)
+NOP,Herbert Jones,last name,jones,1,shared with another player or coach
+NOP,Jalen Green,first name,jalen,0,shared with another player
+NOP,Jalen Green,last name,green,1,shared with another player or coach
+NOP,Jaron Pierre Jr.,first name,jaron,1,uncommon (2.10)
+NOP,Jaron Pierre Jr.,last name,pierre,1,common (3.95)
+NOP,Jeremiah Fears,first name,jeremiah,0,common (3.48)
+NOP,Jeremiah Fears,last name,fears,1,common (4.17)
+NOP,Julian Reese,first name,julian,0,shared with another player
+NOP,Julian Reese,last name,reese,1,common (3.49)
+NOP,Karlo Matkovic,first name,karlo,1,uncommon (1.79)
+NOP,Karlo Matkovic,last name,matkovic,3,rare (0.00)
+NOP,Malik Dia,first name,malik,0,shared with another player
+NOP,Malik Dia,last name,dia,1,common (3.34)
+NOP,Michael Porter Jr.,first name,michael,0,shared with another player
+NOP,Michael Porter Jr.,last name,porter,1,shared with another player or coach
+NOP,New Orleans Pelicans,arena,smoothie king center,3,unique
+NOP,New Orleans Pelicans,city,new orleans,1,
+NOP,New Orleans Pelicans,city,nola,1,
+NOP,New Orleans Pelicans,city and team name,new orleans pelicans,3,
+NOP,New Orleans Pelicans,coach full name,jamahl mosley,3,
+NOP,New Orleans Pelicans,coach last name,mosley,3,rare (2.99)
+NOP,New Orleans Pelicans,hashtag,#neworleanspelicans,3,
+NOP,New Orleans Pelicans,hashtag,#pelicans,1,
+NOP,New Orleans Pelicans,hashtag,#pels,3,
+NOP,New Orleans Pelicans,slogan hashtag,#wbd,1,
+NOP,New Orleans Pelicans,team name,pelicans,1,everyday word
+NOP,New Orleans Pelicans,team name,pels,3,clean
+NOP,Saddiq Bey,first name,saddiq,1,uncommon (1.43)
+NOP,Saddiq Bey,last name,bey,1,common (3.31)
+NOP,Terance Mann,first name,terance,1,uncommon (1.02)
+NOP,Terance Mann,last name,mann,1,shared with another player or coach
+NOP,Trendon Watford,first name,trendon,1,uncommon (0.00)
+NOP,Trendon Watford,last name,watford,1,common (3.32)
+NOP,Yves Missi,first name,yves,0,common (3.18)
+NOP,Yves Missi,last name,missi,3,rare (1.98)
+NOP,Zion Williamson,first name,zion,0,common (3.46)
+NOP,Zion Williamson,last name,williamson,1,common (3.60)
+NYK,Andre Drummond,first name,andre,0,common (3.85)
+NYK,Andre Drummond,last name,drummond,1,common (3.22)
+NYK,Dalton Knecht,first name,dalton,0,common (3.53)
+NYK,Dalton Knecht,last name,knecht,3,rare (2.02)
+NYK,Jaden Akins,first name,jaden,0,shared with another player
+NYK,Jaden Akins,last name,akins,3,rare (2.10)
+NYK,Jalen Brunson,first name,jalen,0,shared with another player
+NYK,Jalen Brunson,last name,brunson,3,rare (2.53)
+NYK,James Wiseman,first name,james,0,shared with another player
+NYK,James Wiseman,last name,wiseman,1,override
+NYK,Jordan Clarkson,first name,jordan,0,shared with another player
+NYK,Jordan Clarkson,last name,clarkson,1,common (3.48)
+NYK,Jose Alvarado,first name,jose,0,common (4.21)
+NYK,Jose Alvarado,last name,alvarado,3,rare (2.76)
+NYK,Josh Hart,first name,josh,0,shared with another player
+NYK,Josh Hart,last name,hart,1,common (4.04)
+NYK,Karl-Anthony Towns,first name,karl-anthony,0,common (3.86)
+NYK,Karl-Anthony Towns,last name,towns,1,common (4.39)
+NYK,Landry Shamet,first name,landry,0,common (3.10)
+NYK,Landry Shamet,last name,shamet,3,rare (1.18)
+NYK,Mikal Bridges,first name,mikal,1,uncommon (2.05)
+NYK,Mikal Bridges,last name,bridges,1,shared with another player or coach
+NYK,Miles McBride,first name,miles,0,shared with another player
+NYK,Miles McBride,last name,mcbride,1,common (3.30)
+NYK,Mohamed Diawara,first name,mohamed,0,common (3.57)
+NYK,Mohamed Diawara,last name,diawara,3,rare (1.64)
+NYK,New York Knicks,arena,madison square garden,3,unique
+NYK,New York Knicks,arena,msg,1,generic
+NYK,New York Knicks,coach full name,mike brown,3,
+NYK,New York Knicks,coach last name,brown,1,shared with another player or coach
+NYK,New York Knicks,hashtag,#knick,3,
+NYK,New York Knicks,hashtag,#knicks,3,
+NYK,New York Knicks,hashtag,#newyorkknicks,3,
+NYK,New York Knicks,slogan hashtag,#knickstape,3,
+NYK,New York Knicks,slogan hashtag,#newyorkforever,3,
+NYK,New York Knicks,team name,knick,3,clean
+NYK,New York Knicks,team name,knicks,3,clean
+NYK,OG Anunoby,first name,og,0,initials or too short
+NYK,OG Anunoby,last name,anunoby,3,rare (1.06)
+NYK,Pacome Dadiet,first name,pacome,1,uncommon (0.00)
+NYK,Pacome Dadiet,last name,dadiet,3,rare (0.00)
+NYK,Tyler Kolek,first name,tyler,0,shared with another player
+NYK,Tyler Kolek,last name,kolek,3,rare (0.00)
+NYK,Tyler Nickel,first name,tyler,0,shared with another player
+NYK,Tyler Nickel,last name,nickel,1,common (3.82)
+OKC,Aday Mara,first name,aday,0,everyday word
+OKC,Aday Mara,last name,mara,1,common (3.45)
+OKC,Ajay Mitchell,first name,ajay,0,common (3.05)
+OKC,Ajay Mitchell,last name,mitchell,1,shared with another player or coach
+OKC,Alex Caruso,first name,alex,0,shared with another player
+OKC,Alex Caruso,last name,caruso,3,rare (2.82)
+OKC,Bennett Stirtz,first name,bennett,0,common (4.03)
+OKC,Bennett Stirtz,last name,stirtz,3,rare (0.00)
+OKC,Brooks Barnhizer,first name,brooks,0,common (4.04)
+OKC,Brooks Barnhizer,last name,barnhizer,3,rare (0.00)
+OKC,Cason Wallace,first name,cason,1,uncommon (1.99)
+OKC,Cason Wallace,last name,wallace,1,common (4.05)
+OKC,Chet Holmgren,first name,chet,0,common (3.13)
+OKC,Chet Holmgren,last name,holmgren,3,rare (2.16)
+OKC,Isaiah Hartenstein,first name,isaiah,0,shared with another player
+OKC,Isaiah Hartenstein,last name,hartenstein,3,rare (1.56)
+OKC,Jalen Williams,first name,jalen,0,shared with another player
+OKC,Jalen Williams,last name,williams,1,shared with another player or coach
+OKC,Jared McCain,first name,jared,0,common (3.79)
+OKC,Jared McCain,last name,mccain,1,common (3.77)
+OKC,Jaylin Williams,first name,jaylin,0,shared with another player
+OKC,Jaylin Williams,last name,williams,1,shared with another player or coach
+OKC,Josh Dix,first name,josh,0,shared with another player
+OKC,Josh Dix,last name,dix,1,common (3.06)
+OKC,Kenrich Williams,first name,kenrich,1,uncommon (0.00)
+OKC,Kenrich Williams,last name,williams,1,shared with another player or coach
+OKC,Micah Peavy,first name,micah,0,shared with another player
+OKC,Micah Peavy,last name,peavy,3,rare (2.18)
+OKC,Nikola Topic,first name,nikola,0,shared with another player
+OKC,Nikola Topic,last name,topic,1,common (4.49)
+OKC,Nique Clifford,first name,nique,0,everyday word
+OKC,Nique Clifford,last name,clifford,1,common (3.77)
+OKC,Oklahoma City Thunder,arena,paycom center,3,unique
+OKC,Oklahoma City Thunder,city,okc,1,
+OKC,Oklahoma City Thunder,city,oklahoma city,1,
+OKC,Oklahoma City Thunder,city and team name,okc thunder,3,
+OKC,Oklahoma City Thunder,city and team name,oklahoma city thunder,3,
+OKC,Oklahoma City Thunder,coach full name,mark daigneault,3,
+OKC,Oklahoma City Thunder,coach last name,daigneault,3,rare (1.10)
+OKC,Oklahoma City Thunder,hashtag,#oklahomacitythunder,3,
+OKC,Oklahoma City Thunder,hashtag,#thunder,1,
+OKC,Oklahoma City Thunder,slogan hashtag,#thunderup,3,
+OKC,Oklahoma City Thunder,team name,thunder,1,everyday word
+OKC,Shai Gilgeous-Alexander,first name,shai,1,uncommon (2.50)
+OKC,Shai Gilgeous-Alexander,last name,gilgeous-alexander,3,rare (0.00)
+OKC,Thomas Sorber,first name,thomas,0,shared with another player
+OKC,Thomas Sorber,last name,sorber,3,rare (1.04)
+ORL,Alex Morales,first name,alex,0,shared with another player
+ORL,Alex Morales,last name,morales,1,common (3.33)
+ORL,Anthony Black,first name,anthony,0,shared with another player
+ORL,Anthony Black,last name,black,1,shared with another player or coach
+ORL,Colin Castleton,first name,colin,0,common (4.09)
+ORL,Colin Castleton,last name,castleton,3,rare (2.37)
+ORL,Desmond Bane,first name,desmond,0,common (3.41)
+ORL,Desmond Bane,last name,bane,1,common (3.26)
+ORL,Franz Wagner,first name,franz,0,common (3.53)
+ORL,Franz Wagner,last name,wagner,1,shared with another player or coach
+ORL,Goga Bitadze,first name,goga,1,uncommon (1.69)
+ORL,Goga Bitadze,last name,bitadze,3,rare (0.00)
+ORL,Izaiyah Nelson,first name,izaiyah,1,uncommon (0.00)
+ORL,Izaiyah Nelson,last name,nelson,1,shared with another player or coach
+ORL,Jalen Suggs,first name,jalen,0,shared with another player
+ORL,Jalen Suggs,last name,suggs,3,rare (2.42)
+ORL,Jamal Cain,first name,jamal,0,shared with another player
+ORL,Jamal Cain,last name,cain,1,common (3.54)
+ORL,Jase Richardson,first name,jase,1,uncommon (2.39)
+ORL,Jase Richardson,last name,richardson,1,common (3.91)
+ORL,Jevon Carter,first name,jevon,1,uncommon (1.79)
+ORL,Jevon Carter,last name,carter,1,shared with another player or coach
+ORL,Jonathan Isaac,first name,jonathan,0,shared with another player
+ORL,Jonathan Isaac,last name,isaac,1,common (3.93)
+ORL,Kevin Porter Jr.,first name,kevin,0,shared with another player
+ORL,Kevin Porter Jr.,last name,porter,1,shared with another player or coach
+ORL,Nikola Vucevic,first name,nikola,0,shared with another player
+ORL,Nikola Vucevic,last name,vucevic,3,rare (1.87)
+ORL,Noah Penda,first name,noah,0,shared with another player
+ORL,Noah Penda,last name,penda,3,rare (1.72)
+ORL,Orlando Magic,arena,kia center,1,generic
+ORL,Orlando Magic,city,orlando,1,
+ORL,Orlando Magic,city and team name,orlando magic,3,
+ORL,Orlando Magic,coach full name,sean sweeney,3,
+ORL,Orlando Magic,coach last name,sweeney,1,common (3.35)
+ORL,Orlando Magic,hashtag,#magic,1,
+ORL,Orlando Magic,hashtag,#orlandomagic,3,
+ORL,Orlando Magic,slogan hashtag,#magictogether,3,
+ORL,Orlando Magic,team name,magic,1,everyday word
+ORL,Paolo Banchero,first name,paolo,0,common (3.40)
+ORL,Paolo Banchero,last name,banchero,3,rare (0.00)
+ORL,Tristan da Silva,first name,tristan,0,shared with another player
+ORL,Tristan da Silva,last name,da silva,1,common (3.70)
+ORL,Wendell Carter Jr.,first name,wendell,0,common (3.24)
+ORL,Wendell Carter Jr.,last name,carter,1,shared with another player or coach
+PHI,Adem Bona,first name,adem,1,uncommon (2.07)
+PHI,Adem Bona,last name,bona,1,common (3.25)
+PHI,Anfernee Simons,first name,anfernee,1,uncommon (1.47)
+PHI,Anfernee Simons,last name,simons,1,common (3.09)
+PHI,Ariel Hukporti,first name,ariel,0,common (3.54)
+PHI,Ariel Hukporti,last name,hukporti,3,rare (0.00)
+PHI,Caleb Love,first name,caleb,0,shared with another player
+PHI,Caleb Love,last name,love,1,common (5.82)
+PHI,Dean Wade,first name,dean,0,common (4.40)
+PHI,Dean Wade,last name,wade,1,common (3.98)
+PHI,Dominick Barlow,first name,dominick,1,uncommon (2.74)
+PHI,Dominick Barlow,last name,barlow,1,common (3.36)
+PHI,Jabari Walker,first name,jabari,0,shared with another player
+PHI,Jabari Walker,last name,walker,1,shared with another player or coach
+PHI,Jaylen Brown,first name,jaylen,0,shared with another player
+PHI,Jaylen Brown,last name,brown,1,shared with another player or coach
+PHI,Joel Embiid,first name,joel,0,common (3.97)
+PHI,Joel Embiid,last name,embiid,3,rare (2.64)
+PHI,Justin Edwards,first name,justin,0,shared with another player
+PHI,Justin Edwards,last name,edwards,1,shared with another player or coach
+PHI,Kentavious Caldwell-Pope,first name,kentavious,1,uncommon (1.32)
+PHI,Kentavious Caldwell-Pope,last name,caldwell-pope,1,common (3.38)
+PHI,Labaron Philon Jr.,first name,labaron,1,uncommon (0.00)
+PHI,Labaron Philon Jr.,last name,philon,3,rare (1.10)
+PHI,LeBron James,first name,lebron,1,override
+PHI,LeBron James,last name,james,1,shared with another player or coach
+PHI,Philadelphia 76ers,arena,wells fargo center,1,generic
+PHI,Philadelphia 76ers,arena,xfinity mobile arena,3,unique
+PHI,Philadelphia 76ers,city,philadelphia,1,
+PHI,Philadelphia 76ers,city,philly,1,
+PHI,Philadelphia 76ers,coach full name,nick nurse,3,
+PHI,Philadelphia 76ers,coach last name,nurse,1,common (4.40)
+PHI,Philadelphia 76ers,hashtag,#76ers,3,
+PHI,Philadelphia 76ers,hashtag,#philadelphia76ers,3,
+PHI,Philadelphia 76ers,hashtag,#sixers,3,
+PHI,Philadelphia 76ers,slogan hashtag,#philaunite,3,
+PHI,Philadelphia 76ers,team name,76ers,3,clean
+PHI,Philadelphia 76ers,team name,sixers,3,clean
+PHI,Rayan Rupert,first name,rayan,1,uncommon (1.70)
+PHI,Rayan Rupert,last name,rupert,1,common (3.61)
+PHI,Tacko Fall,first name,tacko,1,uncommon (1.08)
+PHI,Tacko Fall,last name,fall,1,common (5.13)
+PHI,Tyrese Maxey,first name,tyrese,0,shared with another player
+PHI,Tyrese Maxey,last name,maxey,3,rare (2.09)
+PHI,VJ Edgecombe,first name,vj,0,initials or too short
+PHI,VJ Edgecombe,last name,edgecombe,3,rare (2.03)
+PHX,Collin Gillespie,first name,collin,0,shared with another player
+PHX,Collin Gillespie,last name,gillespie,1,shared with another player or coach
+PHX,Dejounte Murray,first name,dejounte,1,uncommon (1.07)
+PHX,Dejounte Murray,last name,murray,1,shared with another player or coach
+PHX,Devin Booker,first name,devin,0,shared with another player
+PHX,Devin Booker,last name,booker,1,common (3.55)
+PHX,Dillon Brooks,first name,dillon,0,shared with another player
+PHX,Dillon Brooks,last name,brooks,1,common (4.04)
+PHX,Drew Timme,first name,drew,0,shared with another player
+PHX,Drew Timme,last name,timme,3,rare (1.22)
+PHX,Duop Reath,first name,duop,1,uncommon (0.00)
+PHX,Duop Reath,last name,reath,3,rare (1.38)
+PHX,Jamaree Bouyea,first name,jamaree,1,uncommon (0.00)
+PHX,Jamaree Bouyea,last name,bouyea,3,rare (0.00)
+PHX,Jordan Goodwin,first name,jordan,0,shared with another player
+PHX,Jordan Goodwin,last name,goodwin,1,common (3.41)
+PHX,Khaman Maluach,first name,khaman,1,uncommon (0.00)
+PHX,Khaman Maluach,last name,maluach,3,rare (0.00)
+PHX,Koa Peat,first name,koa,0,everyday word
+PHX,Koa Peat,last name,peat,1,common (3.30)
+PHX,Luke Kennard,first name,luke,0,shared with another player
+PHX,Luke Kennard,last name,kennard,3,rare (2.46)
+PHX,Mark Williams,first name,mark,0,common (5.05)
+PHX,Mark Williams,last name,williams,1,shared with another player or coach
+PHX,Miles Bridges,first name,miles,0,shared with another player
+PHX,Miles Bridges,last name,bridges,1,shared with another player or coach
+PHX,Oso Ighodaro,first name,oso,0,everyday word
+PHX,Oso Ighodaro,last name,ighodaro,3,rare (0.00)
+PHX,Pat Spencer,first name,pat,0,common (4.24)
+PHX,Pat Spencer,last name,spencer,1,shared with another player or coach
+PHX,Phoenix Suns,arena,footprint center,3,unique
+PHX,Phoenix Suns,arena,mortgage matchup center,3,unique
+PHX,Phoenix Suns,city,phoenix,1,
+PHX,Phoenix Suns,city and team name,phoenix suns,3,
+PHX,Phoenix Suns,coach full name,jordan ott,3,
+PHX,Phoenix Suns,coach last name,ott,1,common (3.11)
+PHX,Phoenix Suns,hashtag,#phoenixsuns,3,
+PHX,Phoenix Suns,hashtag,#suns,1,
+PHX,Phoenix Suns,slogan hashtag,#rallythevalley,3,
+PHX,Phoenix Suns,slogan hashtag,#wearethevalley,3,
+PHX,Phoenix Suns,team name,suns,1,everyday word
+PHX,Rasheer Fleming,first name,rasheer,1,uncommon (0.00)
+PHX,Rasheer Fleming,last name,fleming,1,common (3.56)
+PHX,Ryan Dunn,first name,ryan,0,shared with another player
+PHX,Ryan Dunn,last name,dunn,1,shared with another player or coach
+POR,Branden Carlson,first name,branden,1,uncommon (2.39)
+POR,Branden Carlson,last name,carlson,1,common (3.40)
+POR,Chris Youngblood,first name,chris,0,shared with another player
+POR,Chris Youngblood,last name,youngblood,1,override
+POR,Damian Lillard,first name,damian,0,common (3.39)
+POR,Damian Lillard,last name,lillard,3,rare (2.82)
+POR,Deni Avdija,first name,deni,1,uncommon (2.18)
+POR,Deni Avdija,last name,avdija,3,rare (0.00)
+POR,Donovan Clingan,first name,donovan,0,shared with another player
+POR,Donovan Clingan,last name,clingan,3,rare (1.41)
+POR,Ja Morant,first name,ja,0,initials or too short
+POR,Ja Morant,last name,morant,3,rare (2.12)
+POR,Jayson Kent,first name,jayson,0,shared with another player
+POR,Jayson Kent,last name,kent,1,common (4.17)
+POR,John Tonje,first name,john,0,shared with another player
+POR,John Tonje,last name,tonje,3,rare (1.06)
+POR,Jrue Holiday,first name,jrue,1,uncommon (2.20)
+POR,Jrue Holiday,last name,holiday,1,common (4.66)
+POR,Micah Potter,first name,micah,0,shared with another player
+POR,Micah Potter,last name,potter,1,common (4.11)
+POR,Portland Trail Blazers,arena,moda center,3,unique
+POR,Portland Trail Blazers,city,portland,1,
+POR,Portland Trail Blazers,city and team name,portland blazers,3,
+POR,Portland Trail Blazers,coach full name,micah nori,3,
+POR,Portland Trail Blazers,coach last name,nori,1,override
+POR,Portland Trail Blazers,hashtag,#blazers,1,
+POR,Portland Trail Blazers,hashtag,#portlandtrailblazers,3,
+POR,Portland Trail Blazers,hashtag,#trailblazers,3,
+POR,Portland Trail Blazers,slogan hashtag,#ripcity,3,
+POR,Portland Trail Blazers,team name,blazers,1,everyday word
+POR,Portland Trail Blazers,team name,trail blazers,3,clean
+POR,Robert Williams III,first name,robert,0,common (4.85)
+POR,Robert Williams III,last name,williams,1,shared with another player or coach
+POR,Scoot Henderson,first name,scoot,0,everyday word
+POR,Scoot Henderson,last name,henderson,1,common (3.93)
+POR,Shaedon Sharpe,first name,shaedon,1,uncommon (0.00)
+POR,Shaedon Sharpe,last name,sharpe,1,shared with another player or coach
+POR,Sidy Cissoko,first name,sidy,1,uncommon (1.11)
+POR,Sidy Cissoko,last name,cissoko,3,rare (0.00)
+POR,Toumani Camara,first name,toumani,1,uncommon (1.54)
+POR,Toumani Camara,last name,camara,1,override
+POR,Vit Krejci,first name,vit,0,everyday word
+POR,Vit Krejci,last name,krejci,3,rare (1.97)
+POR,Yang Hansen,first name,yang,0,common (3.91)
+POR,Yang Hansen,last name,hansen,1,common (3.61)
+SAC,Alex Karaban,first name,alex,0,shared with another player
+SAC,Alex Karaban,last name,karaban,3,rare (0.00)
+SAC,Ben Simmons,first name,ben,0,shared with another player
+SAC,Ben Simmons,last name,simmons,1,common (3.78)
+SAC,Daeqwon Plowden,first name,daeqwon,1,uncommon (0.00)
+SAC,Daeqwon Plowden,last name,plowden,3,rare (1.83)
+SAC,Darius Acuff Jr.,first name,darius,0,shared with another player
+SAC,Darius Acuff Jr.,last name,acuff,3,rare (1.74)
+SAC,De'Andre Hunter,first name,de'andre,0,common (3.83)
+SAC,De'Andre Hunter,last name,hunter,1,common (4.37)
+SAC,Domantas Sabonis,first name,domantas,1,uncommon (1.20)
+SAC,Domantas Sabonis,last name,sabonis,3,rare (1.88)
+SAC,Dylan Cardwell,first name,dylan,0,shared with another player
+SAC,Dylan Cardwell,last name,cardwell,3,rare (2.45)
+SAC,Emanuel Sharp,first name,emanuel,0,common (3.24)
+SAC,Emanuel Sharp,last name,sharp,1,common (4.48)
+SAC,Gabe Vincent,first name,gabe,0,common (3.31)
+SAC,Gabe Vincent,last name,vincent,1,common (4.14)
+SAC,Jonathan Mogbo,first name,jonathan,0,shared with another player
+SAC,Jonathan Mogbo,last name,mogbo,3,rare (0.00)
+SAC,Keegan Murray,first name,keegan,0,common (3.05)
+SAC,Keegan Murray,last name,murray,1,shared with another player or coach
+SAC,Leaky Black,first name,leaky,0,everyday word
+SAC,Leaky Black,last name,black,1,shared with another player or coach
+SAC,Malik Monk,first name,malik,0,shared with another player
+SAC,Malik Monk,last name,monk,1,common (3.93)
+SAC,Maxime Raynaud,first name,maxime,1,uncommon (2.66)
+SAC,Maxime Raynaud,last name,raynaud,3,rare (1.71)
+SAC,Precious Achiuwa,first name,precious,0,common (4.33)
+SAC,Precious Achiuwa,last name,achiuwa,3,rare (0.00)
+SAC,Sacramento Kings,arena,golden 1 center,3,unique
+SAC,Sacramento Kings,city,sacramento,1,
+SAC,Sacramento Kings,city and team name,sacramento kings,3,
+SAC,Sacramento Kings,coach full name,mike woodson,3,
+SAC,Sacramento Kings,coach last name,woodson,1,override
+SAC,Sacramento Kings,hashtag,#kings,1,
+SAC,Sacramento Kings,hashtag,#sacramentokings,3,
+SAC,Sacramento Kings,slogan hashtag,#lightthebeam,3,
+SAC,Sacramento Kings,slogan hashtag,#sacramentoproud,1,
+SAC,Sacramento Kings,team name,kings,1,everyday word
+SAC,Sean Pedulla,first name,sean,0,common (4.31)
+SAC,Sean Pedulla,last name,pedulla,3,rare (1.37)
+SAC,Zach LaVine,first name,zach,0,shared with another player
+SAC,Zach LaVine,last name,lavine,3,rare (2.51)
+SAS,Carter Bryant,first name,carter,0,common (4.35)
+SAS,Carter Bryant,last name,bryant,1,shared with another player or coach
+SAS,David Jones Garcia,first name,david,0,common (5.13)
+SAS,David Jones Garcia,last name,jones garcia,1,common (3.83)
+SAS,De'Aaron Fox,first name,de'aaron,0,common (4.19)
+SAS,De'Aaron Fox,last name,fox,1,common (4.66)
+SAS,Devin Vassell,first name,devin,0,shared with another player
+SAS,Devin Vassell,last name,vassell,3,rare (1.51)
+SAS,Dylan Harper,first name,dylan,0,shared with another player
+SAS,Dylan Harper,last name,harper,1,shared with another player or coach
+SAS,Harrison Barnes,first name,harrison,0,shared with another player
+SAS,Harrison Barnes,last name,barnes,1,shared with another player or coach
+SAS,Ja'Kobi Gillespie,first name,ja'kobi,1,uncommon (0.00)
+SAS,Ja'Kobi Gillespie,last name,gillespie,1,shared with another player or coach
+SAS,Jayden Quaintance,first name,jayden,1,uncommon (2.77)
+SAS,Jayden Quaintance,last name,quaintance,3,rare (1.39)
+SAS,Jordan McLaughlin,first name,jordan,0,shared with another player
+SAS,Jordan McLaughlin,last name,mclaughlin,1,common (3.35)
+SAS,Julian Champagnie,first name,julian,0,shared with another player
+SAS,Julian Champagnie,last name,champagnie,1,shared with another player or coach
+SAS,Keldon Johnson,first name,keldon,1,uncommon (1.15)
+SAS,Keldon Johnson,last name,johnson,1,shared with another player or coach
+SAS,Luke Kornet,first name,luke,0,shared with another player
+SAS,Luke Kornet,last name,kornet,3,rare (1.63)
+SAS,Maliq Brown,first name,maliq,1,uncommon (1.24)
+SAS,Maliq Brown,last name,brown,1,shared with another player or coach
+SAS,San Antonio Spurs,arena,frost bank center,3,unique
+SAS,San Antonio Spurs,city,san antonio,1,
+SAS,San Antonio Spurs,city and team name,san antonio spurs,3,
+SAS,San Antonio Spurs,coach full name,mitch johnson,3,
+SAS,San Antonio Spurs,coach last name,johnson,1,shared with another player or coach
+SAS,San Antonio Spurs,hashtag,#sanantoniospurs,3,
+SAS,San Antonio Spurs,hashtag,#spurs,1,
+SAS,San Antonio Spurs,slogan hashtag,#gospursgo,3,
+SAS,San Antonio Spurs,slogan hashtag,#porvida,1,
+SAS,San Antonio Spurs,team name,spurs,1,everyday word
+SAS,Stephon Castle,first name,stephon,1,uncommon (2.11)
+SAS,Stephon Castle,last name,castle,1,common (4.45)
+SAS,Tarris Reed Jr.,first name,tarris,1,uncommon (0.00)
+SAS,Tarris Reed Jr.,last name,reed,1,shared with another player or coach
+SAS,Tobias Harris,first name,tobias,0,common (3.29)
+SAS,Tobias Harris,last name,harris,1,common (4.44)
+SAS,Victor Wembanyama,first name,victor,0,common (4.18)
+SAS,Victor Wembanyama,last name,wembanyama,3,rare (0.00)
+TOR,Alijah Martin,first name,alijah,1,uncommon (1.22)
+TOR,Alijah Martin,last name,martin,1,shared with another player or coach
+TOR,Allen Graves,first name,allen,0,common (4.38)
+TOR,Allen Graves,last name,graves,1,common (3.87)
+TOR,Collin Murray-Boyles,first name,collin,0,shared with another player
+TOR,Collin Murray-Boyles,last name,murray-boyles,3,rare (2.08)
+TOR,Immanuel Quickley,first name,immanuel,1,uncommon (2.70)
+TOR,Immanuel Quickley,last name,quickley,3,rare (0.00)
+TOR,Ja'Kobe Walter,first name,ja'kobe,1,uncommon (0.00)
+TOR,Ja'Kobe Walter,last name,walter,1,common (4.36)
+TOR,Jaden Bradley,first name,jaden,0,shared with another player
+TOR,Jaden Bradley,last name,bradley,1,common (4.01)
+TOR,Jakob Poeltl,first name,jakob,0,common (3.02)
+TOR,Jakob Poeltl,last name,poeltl,3,rare (1.09)
+TOR,Jamal Shead,first name,jamal,0,shared with another player
+TOR,Jamal Shead,last name,shead,3,rare (1.77)
+TOR,Jamison Battle,first name,jamison,1,uncommon (2.88)
+TOR,Jamison Battle,last name,battle,1,common (4.94)
+TOR,Kawhi Leonard,first name,kawhi,1,uncommon (2.99)
+TOR,Kawhi Leonard,last name,leonard,1,common (4.01)
+TOR,Kevin McCullar Jr.,first name,kevin,0,shared with another player
+TOR,Kevin McCullar Jr.,last name,mccullar,3,rare (0.00)
+TOR,Kyle Anderson,first name,kyle,0,shared with another player
+TOR,Kyle Anderson,last name,anderson,1,shared with another player or coach
+TOR,Malachi Smith,first name,malachi,1,uncommon (2.77)
+TOR,Malachi Smith,last name,smith,1,shared with another player or coach
+TOR,Nate Bittle,first name,nate,0,shared with another player
+TOR,Nate Bittle,last name,bittle,3,rare (1.44)
+TOR,RJ Barrett,first name,rj,0,initials or too short
+TOR,RJ Barrett,last name,barrett,1,common (3.64)
+TOR,Scottie Barnes,first name,scottie,1,uncommon (2.95)
+TOR,Scottie Barnes,last name,barnes,1,shared with another player or coach
+TOR,Toronto Raptors,arena,scotiabank arena,3,unique
+TOR,Toronto Raptors,city,toronto,1,
+TOR,Toronto Raptors,coach full name,darko rajakovic,3,
+TOR,Toronto Raptors,coach last name,rajakovic,3,rare (0.00)
+TOR,Toronto Raptors,hashtag,#raps,1,
+TOR,Toronto Raptors,hashtag,#raptors,3,
+TOR,Toronto Raptors,hashtag,#torontoraptors,3,
+TOR,Toronto Raptors,slogan hashtag,#wethenorth,3,
+TOR,Toronto Raptors,team name,raps,1,everyday word
+TOR,Toronto Raptors,team name,raptors,3,clean
+TOR,Trayce Jackson-Davis,first name,trayce,1,uncommon (1.11)
+TOR,Trayce Jackson-Davis,last name,jackson-davis,1,common (4.23)
+UTA,Ace Bailey,first name,ace,0,common (4.11)
+UTA,Ace Bailey,last name,bailey,1,common (4.06)
+UTA,Brice Sensabaugh,first name,brice,1,uncommon (2.98)
+UTA,Brice Sensabaugh,last name,sensabaugh,3,rare (1.20)
+UTA,Cam Thomas,first name,cam,0,shared with another player
+UTA,Cam Thomas,last name,thomas,1,shared with another player or coach
+UTA,Darryn Peterson,first name,darryn,1,uncommon (1.58)
+UTA,Darryn Peterson,last name,peterson,1,shared with another player or coach
+UTA,Harrison Ingram,first name,harrison,0,shared with another player
+UTA,Harrison Ingram,last name,ingram,1,shared with another player or coach
+UTA,Isaiah Collier,first name,isaiah,0,shared with another player
+UTA,Isaiah Collier,last name,collier,1,common (3.37)
+UTA,Jaren Jackson Jr.,first name,jaren,1,uncommon (1.86)
+UTA,Jaren Jackson Jr.,last name,jackson,1,shared with another player or coach
+UTA,Jaxson Hayes,first name,jaxson,1,uncommon (1.75)
+UTA,Jaxson Hayes,last name,hayes,1,common (3.87)
+UTA,Jonas Aidoo,first name,jonas,0,common (3.74)
+UTA,Jonas Aidoo,last name,aidoo,3,rare (1.28)
+UTA,Josh Green,first name,josh,0,shared with another player
+UTA,Josh Green,last name,green,1,shared with another player or coach
+UTA,Josh Okogie,first name,josh,0,shared with another player
+UTA,Josh Okogie,last name,okogie,3,rare (1.26)
+UTA,Jusuf Nurkic,first name,jusuf,1,uncommon (1.93)
+UTA,Jusuf Nurkic,last name,nurkic,3,rare (1.60)
+UTA,Keyonte George,first name,keyonte,1,uncommon (0.00)
+UTA,Keyonte George,last name,george,1,shared with another player or coach
+UTA,Kobe Bufkin,first name,kobe,0,shared with another player
+UTA,Kobe Bufkin,last name,bufkin,3,rare (0.00)
+UTA,Kyle Filipowski,first name,kyle,0,shared with another player
+UTA,Kyle Filipowski,last name,filipowski,3,rare (0.00)
+UTA,Lauri Markkanen,first name,lauri,1,uncommon (2.48)
+UTA,Lauri Markkanen,last name,markkanen,3,rare (1.62)
+UTA,Mo Bamba,first name,mo,0,initials or too short
+UTA,Mo Bamba,last name,bamba,1,override
+UTA,Svi Mykhailiuk,first name,svi,1,uncommon (1.83)
+UTA,Svi Mykhailiuk,last name,mykhailiuk,3,rare (0.00)
+UTA,Utah Jazz,arena,delta center,3,unique
+UTA,Utah Jazz,city,salt lake city,1,
+UTA,Utah Jazz,city,utah,1,
+UTA,Utah Jazz,city and team name,utah jazz,3,
+UTA,Utah Jazz,coach full name,will hardy,3,
+UTA,Utah Jazz,coach last name,hardy,1,shared with another player or coach
+UTA,Utah Jazz,hashtag,#jazz,1,
+UTA,Utah Jazz,hashtag,#utahjazz,3,
+UTA,Utah Jazz,slogan hashtag,#takenote,1,
+UTA,Utah Jazz,team name,jazz,1,everyday word
+WAS,AJ Dybantsa,first name,aj,0,initials or too short
+WAS,AJ Dybantsa,last name,dybantsa,3,rare (0.00)
+WAS,Alex Sarr,first name,alex,0,shared with another player
+WAS,Alex Sarr,last name,sarr,3,rare (1.92)
+WAS,Anthony Davis,first name,anthony,0,shared with another player
+WAS,Anthony Davis,last name,davis,1,common (4.49)
+WAS,Anthony Gill,first name,anthony,0,shared with another player
+WAS,Anthony Gill,last name,gill,1,common (3.63)
+WAS,Bilal Coulibaly,first name,bilal,1,uncommon (2.83)
+WAS,Bilal Coulibaly,last name,coulibaly,3,rare (1.79)
+WAS,Bub Carrington,first name,bub,0,everyday word
+WAS,Bub Carrington,last name,carrington,1,common (3.14)
+WAS,Deandre Ayton,first name,deandre,0,shared with another player
+WAS,Deandre Ayton,last name,ayton,3,rare (2.33)
+WAS,Felix Okpara,first name,felix,0,common (3.84)
+WAS,Felix Okpara,last name,okpara,3,rare (1.17)
+WAS,Jamir Watkins,first name,jamir,1,uncommon (1.35)
+WAS,Jamir Watkins,last name,watkins,1,common (3.51)
+WAS,John Ukomadu,first name,john,0,shared with another player
+WAS,John Ukomadu,last name,ukomadu,3,rare (0.00)
+WAS,Justin Champagnie,first name,justin,0,shared with another player
+WAS,Justin Champagnie,last name,champagnie,1,shared with another player or coach
+WAS,Khris Middleton,first name,khris,1,uncommon (2.07)
+WAS,Khris Middleton,last name,middleton,1,common (3.52)
+WAS,Kyshawn George,first name,kyshawn,1,uncommon (0.00)
+WAS,Kyshawn George,last name,george,1,shared with another player or coach
+WAS,Trae Young,first name,trae,1,uncommon (2.43)
+WAS,Trae Young,last name,young,1,common (5.43)
+WAS,Tre Johnson,first name,tre,0,everyday word
+WAS,Tre Johnson,last name,johnson,1,shared with another player or coach
+WAS,Tre Mann,first name,tre,0,everyday word
+WAS,Tre Mann,last name,mann,1,shared with another player or coach
+WAS,Tristan Vukcevic,first name,tristan,0,shared with another player
+WAS,Tristan Vukcevic,last name,vukcevic,3,rare (0.00)
+WAS,Washington Wizards,arena,capital one arena,3,unique
+WAS,Washington Wizards,city,washington,1,
+WAS,Washington Wizards,city and team name,washington wizards,3,
+WAS,Washington Wizards,coach full name,adam caporn,3,
+WAS,Washington Wizards,coach last name,caporn,3,rare (0.00)
+WAS,Washington Wizards,hashtag,#washingtonwizards,3,
+WAS,Washington Wizards,hashtag,#wiz,1,
+WAS,Washington Wizards,hashtag,#wizards,1,
+WAS,Washington Wizards,slogan hashtag,#dcaboveall,1,
+WAS,Washington Wizards,team name,wiz,1,everyday word
+WAS,Washington Wizards,team name,wizards,1,everyday word
+WAS,Will Riley,first name,will,0,shared with another player
+WAS,Will Riley,last name,riley,1,common (3.90)
