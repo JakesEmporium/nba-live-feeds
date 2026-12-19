@@ -249,6 +249,19 @@ posts; nothing removed; go into the Pistons rules file in step 4b):**
 Player names are roster words, so they switch off if the player leaves. Not added: "AT"
 for Ausar (matching ignores capitals, so it would match "at").
 
+**Pistons nicknames from the first registry import (approved 2026-12-19),** roster
+nicknames, so each switches off if the player leaves:
+
+| Points | Nicknames |
+|---|---|
+| 3 | Cade Icewood, Strokin' Joe, Dunkin' Deacon, K'Von, Headband Huerter |
+| 1 | MotorCade, Smooth Operator, Zai, The Baptist, Red Mamba, Jimmy Neutron, Dunc |
+| Kept | BBall Paul 3 (permanent), Red Velvet 1, Woo 1, JC 1 |
+| Dropped | Deuce (shared with other players), Sheen, Alley (everyday words), EJ (initials) |
+
+No new Pistons hashtags: `#DetroitPistons`, `#DetroitBasketball` and `#Pistons` are the ones
+used.
+
 Unchanged: Jetstream and the cursor, whole-word matching, the threshold of 3, English only,
 deletes and edits, tiers moving up fast and down slowly, the 90-day rule, no names in the
 repo.
