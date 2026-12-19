@@ -535,6 +535,11 @@ hosting plan. Next: the moderation plan, after the first week of saved posts (ab
   hours before its next game, using the games table, so all 30 go out within about a
   week; signs in with the app password in `.env`, records what it posted, and shows a dry
   run of all 30 for approval first. After step 7 and the moderation filter.
+- **Share the repo (decided 2026-12-19: after the first week, not in feed descriptions).**
+  A link in the owner's Bluesky bio or the announcement posts. First: a short "How these
+  feeds pick posts" intro at the top of this README, a license if others should reuse
+  the code (MIT is the usual simple one; none means look but don't reuse), and decide
+  whether Issues stay on.
 
 ## First after launch: the whole NBA
 
