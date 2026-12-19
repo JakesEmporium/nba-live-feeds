@@ -16,7 +16,9 @@ Owner's to-do list. Not part of the feed's design (that's README.md).
       that expose my email".
 - [x] Check the Pi's Python version: 3.13.5.
 - [x] Delete the merged step branches on GitHub; only `main` is left (2026-12-19).
-- [ ] Go live (README, "Going live"): Tailscale name `nba-feeds` and HTTPS, `feed.env` on
-      the Pi and desktop, start the server, Funnel, then publish (Pistons first).
+- [x] Go live: all 30 feeds published 2026-12-19.
+- [ ] Set a reminder for about 2027-01-19: one-month review of the feeds.
+- [ ] During the week: run the feedback report and the 2-point-rule query (README, "Going
+      live"), then review the `scoring-fixes` branch.
 - [ ] After publishing all 30: revoke the app password in Bluesky.
 - [ ] Delete the merged `step-7-publish` branch on GitHub.
