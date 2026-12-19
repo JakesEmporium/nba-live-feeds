@@ -545,6 +545,14 @@ gameday window opens. Traded players' words move to their new team the same day.
   team should stay in, so not decided yet).
 - Team accounts: find each team's official account and copies (Bluesky search plus the
   team's own domain) and list them in `accounts.local.toml`.
+- **Near-miss posts for sentiment analysis (noted 2026-12-19, not decided, no build):**
+  the listener saves only posts scoring 3+ or let in by a tier, so most fan replies are
+  never stored (46 of 350 pass on words alone, see "Checks of the scoring"). That's right
+  for the feeds, but it leaves a lot of fan mood out of howardDB's planned sentiment
+  analysis. Idea: also save posts scoring 1-2 for a team in a separate table (e.g.
+  `near_misses`), which the feed server never reads, so the feeds don't change, and copy
+  it into howardDB's bronze beside `posts`. Deletes handled the same way as `posts`. To
+  weigh: how many rows a day, and the SD card's writes until the SSD.
 
 ## After launch
 
