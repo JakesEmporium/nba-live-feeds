@@ -237,3 +237,31 @@ def test_feed_skips_deleted_posts_and_pages_back(game_day):
     first = db.team_feed(game_day, "DET", limit=2)
     assert rkeys(first) == ["lal-fan", "lal-gt"]
     assert rkeys(db.team_feed(game_day, "DET", limit=2, before=first[-1])) == ["det-gt", "det-gd"]
+
+
+# --- Replies -------------------------------------------------------------------------------
+
+def reply(text, did, at, rkey, root_rkey, root_did="did:plc:fan"):
+    raw = json.loads(message(text, did, at, rkey))
+    root = {"uri": f"at://{root_did}/app.bsky.feed.post/{root_rkey}", "cid": "x"}
+    raw["commit"]["record"]["reply"] = {"root": root, "parent": root}
+    return json.dumps(raw)
+
+
+def test_replies_need_their_thread_in_the_feed(conn):
+    live = Live(tiers={"did:plc:det-writer": {"DET": "writer"}}, windows=[])
+    at = "2026-12-19T15:00:00"
+    for raw in [
+        message("Pistons win", "did:plc:fan", at, "det-root"),
+        reply("Pistons defense all night", "did:plc:other", at, "det-reply", "det-root"),
+        message("Celtics roll", "did:plc:fan", at, "bos-root"),
+        reply("Pistons fans watching this", "did:plc:other", at, "under-bos", "bos-root"),
+        reply("Pistons forever", "did:plc:other", at, "under-unsaved", "never-saved"),
+        message("Long night of film", "did:plc:det-writer", at, "writer-root"),
+        reply("Part two", "did:plc:det-writer", at, "writer-reply", "writer-root",
+              root_did="did:plc:det-writer"),
+    ]:
+        handle_message(conn, raw, live)
+    feed = set(rkeys(db.team_feed(conn, "DET")))
+    assert {"det-root", "det-reply", "writer-root", "writer-reply"} <= feed
+    assert "under-bos" not in feed and "under-unsaved" not in feed

@@ -143,13 +143,21 @@ RULES = load_rules()
 THRESHOLD = RULES.threshold
 
 
+# Web links in a post's text: "https://..." and bare "site.com/path" (Bluesky shortens
+# links in the text to "www.espn.com/nba/g..."). Removed before scoring, so a word inside
+# a link ("/LCA-2025.jpg") doesn't count; a link card's title and description still do.
+LINKS = re.compile(r"https?://\S+|(?<![\w@])[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/\S*", re.IGNORECASE)
+
+
 def score(text: str, rules: Rules = RULES) -> dict[str, TeamScore]:
     """Points per team for the text: {team: TeamScore}, only teams with 1+ points.
 
-    Each phrase counts once. Matches don't overlap, and the longest phrase at each
-    place wins, so a shorter phrase inside a longer one isn't counted again.
-    Game words add 1 each, but only to teams the post already has a point for.
+    Links are removed first. Each phrase counts once. Matches don't overlap, and the
+    longest phrase at each place wins, so a shorter phrase inside a longer one isn't
+    counted again. Game words add 1 each, but only to teams the post already has a
+    point for.
     """
+    text = LINKS.sub(" ", text)
     found = dict.fromkeys(m.group(1) for m in rules.pattern.finditer(plain(text)))
 
     result: dict[str, TeamScore] = {}

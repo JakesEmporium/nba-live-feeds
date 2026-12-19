@@ -152,3 +152,12 @@ def test_post_text_includes_link_card_and_alt_text():
                                    "media": {"$type": "app.bsky.embed.images",
                                              "images": [{"alt": "Ausar dunking"}]}}}
     assert post_text(quote) == ("", "Ausar dunking")
+
+
+def test_words_inside_links_dont_count():
+    # An image link with "LCA" in its path, and Bluesky's shortened link text.
+    assert score("chart: acb0a5d7.ssl.cf5.rackcdn.com/10108/LCA-2025.png") == {}
+    assert score("recap www.espn.com/nba/game/_/pistons-celtics...") == {}
+    assert score("read https://example.com/detroit-pistons-win") == {}
+    # The words around a link still count.
+    assert score("Pistons win, recap at www.espn.com/nba/x")["DET"].points == 3

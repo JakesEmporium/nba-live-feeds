@@ -322,6 +322,11 @@ def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: in
     gametime window: its posts scoring `threshold`+ and its team, writer, gameday and
     gametime accounts' posts (owner's call, 2026-12-19: opponents at gametime, not all day).
 
+    A reply is in only if its thread's first post is saved for the same team, scoring
+    `threshold`+ or from a tiered account (owner's call, 2026-12-19): the app shows a
+    reply's parent above it, so a Pistons reply under a Celtics thread would show a
+    Celtics post in the Pistons feed.
+
     `before` is the last row (uri, seen_at) of the previous page, to page back from: the
     feed server's cursor. Both parts are needed because two posts can share a seen_at.
     """
@@ -335,6 +340,10 @@ def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: in
         JOIN post_teams AS t ON t.uri = p.uri
         LEFT JOIN game_windows AS w ON w.game_id = t.game_id AND w.team = :team
         WHERE p.deleted_at IS NULL
+          AND (p.is_reply = 0 OR EXISTS (
+                SELECT 1 FROM post_teams AS r
+                WHERE r.uri = p.reply_root AND r.team = t.team
+                  AND (r.score >= :threshold OR r.via_tier IS NOT NULL)))
           AND (:before_at IS NULL OR p.seen_at < :before_at
                OR (p.seen_at = :before_at AND p.uri < :before_uri))
           AND (
