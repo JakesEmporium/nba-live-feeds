@@ -179,8 +179,7 @@ rewritten to match when step 4b is built.
    which score 0 alone.
 4. **Team names:** clean names score 3 alone ("Celtics", like "Pistons"); team names that
    are everyday words (Heat, Magic, Jazz, Thunder, Suns, Kings, Nets, Spurs, Hawks...) score
-   1 alone and 3 with their city ("Miami Heat"). The owner approves the full list with the
-   nickname registry.
+   1 alone and 3 with their city ("Miami Heat"); judged by Claude (see 11).
 5. **Opponent accounts on game days:** the opponent's writer and gameday tiers are in for
    the gameday window, its gametime tier for the gametime window. Pistons tiers as before.
 6. **howardDB names:** `dataset=nba_listener` and `bronze_social.bluesky_nba_listener`,
@@ -194,6 +193,24 @@ rewritten to match when step 4b is built.
    accounts at each share, natural gaps, tier sizes; no names in the repo), and the owner
    sets each team's cutoffs in its rules file. Reviewed yearly with the nickname registry.
    No fully automatic cutoffs: they would invent writers for teams that have none.
+
+9. **Team hashtags score 3.** Generated from ESPN team data (`#Celtics`, `#BostonCeltics`)
+   plus each team's slogan hashtags (`#DubNation`, `#HeatCulture`...). Claude judges the
+   non-Pistons slogans with the nickname test; the owner reviews the Pistons ones.
+10. **Team accounts are auto-in** (a `team` tier per team, whatever the share numbers say,
+   since they often post images with little text): official team accounts, and unofficial
+   copies or mirrors of them, **unless their posts are irrelevant**. A copy counts if it
+   posted in the last 30 days and most of its posts that have text score at least 1 for
+   its team (image-only posts don't count against it). In its own team's feed always; in
+   the Pistons feed during the gameday window when that team is the opponent, like an
+   opponent writer. Found with Bluesky's search plus each team's own domain; handles live
+   in the gitignored `accounts.local.toml`, never the repo. The league's own verified
+   account goes to the general NBA feed (step 8). Checked Dec 2026: the NBA's account
+   exists; the official Pistons, Celtics, Lakers and Heat accounts don't, but copies do.
+11. **Judging words for other teams:** Claude decides non-Pistons nicknames, team names and
+   slogan hashtags by one test, how many other meanings the word has (3 if it means only
+   that player or team, 1 if common elsewhere: "Joker", "The King", "Heat"). The owner
+   reviews Pistons words only.
 
 Unchanged: Jetstream and the cursor, whole-word matching, the threshold of 3, English only,
 deletes and edits, tiers moving up fast and down slowly, the 90-day rule, no names in the
