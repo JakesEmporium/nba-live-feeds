@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>nba-live-feeds map</title>
-<meta name="claude:search" content="A visual map of a personal Bluesky custom feed for live Detroit Pistons chatter, built on a Raspberry Pi with Python and SQLite. Tabs show the build steps and their status, how a post gets scored and let in (with a live scorer you can type into), the weekly account tiers, the repository's folders, the machines and how they connect, and the database tables. Built parts are drawn solid and planned parts dashed.">
+<meta name="claude:search" content="A visual map of Bluesky custom feeds for NBA chatter, one per team (live since December 2026), built on a Raspberry Pi with Python and SQLite. Tabs show the build steps and their status, how a post gets scored and let in (with a live scorer you can type into), the weekly account tiers, the repository's folders, the machines and how they connect, and the database tables. Built parts are drawn solid and planned parts dashed.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -153,7 +153,7 @@ td.new{border-left:3px solid var(--hot)}
 <body>
 <header><div class="wrap">
   <h1>nba-live-feeds, mapped</h1>
-  <p class="lede">A Bluesky feed of live Detroit Pistons chatter, built on an engine that scores all 30 NBA teams: what's built, how a post gets in, who gets in automatically, where the code lives and how the machines fit together. Drawn from the repo as of 19 Dec 2026, after step 4b part 2.</p>
+  <p class="lede">Bluesky feeds of NBA chatter, one for each of the 30 teams, live since 19 Dec 2026. It started as a Detroit Pistons feed, so the examples here use the Pistons: what's built, how a post gets in, who gets in automatically, where the code lives and how the machines fit together. Drawn from the repo as of 19 Dec 2026, launch night.</p>
   <div class="key">
     <span><i class="sw"></i>Built (in the repo)</span>
     <span><i class="sw p"></i>Planned, not built yet</span>
@@ -374,10 +374,10 @@ td.new{border-left:3px solid var(--hot)}
       <text x="364" y="230">games · systemd timer, 6am and noon ET</text><text class="s" x="364" y="248">schedules, each team's windows, rosters</text>
       <rect class="inner" x="350" y="268" width="340" height="62" rx="6"/>
       <text class="hl" x="364" y="292">feed.sqlite · WAL mode</text><text class="s" x="364" y="312">posts, teams, matches, accounts, tiers</text>
-      <rect class="inner p" x="350" y="340" width="340" height="50" rx="6"/>
-      <text class="pl" x="364" y="362">feed server · systemd service · planned</text><text class="s" x="364" y="380">getFeedSkeleton, did.json</text>
-      <rect class="inner p" x="350" y="400" width="340" height="50" rx="6"/>
-      <text class="pl" x="364" y="422">Tailscale Funnel · planned</text><text class="s" x="364" y="440">public HTTPS for the feed server only</text>
+      <rect class="inner" x="350" y="340" width="340" height="50" rx="6"/>
+      <text x="364" y="362">feed server · systemd service</text><text class="s" x="364" y="380">30 feeds; show more / less taps to feedback.sqlite</text>
+      <rect class="inner" x="350" y="400" width="340" height="50" rx="6"/>
+      <text x="364" y="422">Tailscale Funnel · nba-feeds</text><text class="s" x="364" y="440">public HTTPS for the feed server only</text>
       <rect class="inner p" x="350" y="460" width="340" height="44" rx="6"/>
       <text class="pl" x="364" y="487">howardDB ingest · reads SQLite read-only</text>
       <!-- your devices -->
@@ -472,7 +472,7 @@ const steps=[
   ['<code>feed/server.py</code>, Python\'s built-in web server: <code>getFeedSkeleton</code> (newest first, 30 a page, up to 100, a cursor that never skips a post), <code>describeFeedGenerator</code> and <code>/.well-known/did.json</code>.','Feed names like <code>detroit-pistons</code> and <code>miami-heat</code>, a short form where the full name is over 15 characters (<code>la-lakers</code>, <code>okc-thunder</code>).','Listens on the Pi only, reads the database read-only, never reads who is viewing; hostname and the owner\'s DID in a gitignored <code>feed.env</code>.'],
   '104 tests pass, including real requests to a running server; it answered from a database filled by a real listener run.'],
  ['6','Pi setup','done','Runs on its own and comes back after a reboot.',
-  ['A system user <code>nbafeed</code> with no login; the public repo cloned to <code>/opt</code>, settings in <code>/etc</code>, the database in <code>/var/lib</code>.','systemd units in <code>deploy/</code>: the listener and feed server as services, the games job at 6am and noon Eastern and the tier job Sundays 4am Eastern as timers.','Logs in the system journal. The feed server is installed but waits for the hostname (step 7).'],
+  ['A system user <code>nbafeed</code> with no login; the public repo cloned to <code>/opt</code>, settings in <code>/etc</code>, the database in <code>/var/lib</code>.','systemd units in <code>deploy/</code>: the listener and feed server as services, the games job at 6am and noon Eastern and the tier job Sundays 4am Eastern as timers.','Logs in the system journal, kept across reboots.'],
   'Running on the Pi since 2026-12-19: the listener saved posts from its first second, and a restart resumed from its saved cursor.'],
  ['7','Publish','done','A public address, and the 30 feed records on the owner\'s account.',
   ['Tailscale Funnel gives the Pi public HTTPS as <code>nba-feeds.&lt;tailnet&gt;.ts.net</code>; only the feed server is exposed.','<code>tools/publish_feeds.py</code>: dry run first, then one <code>app.bsky.feed.generator</code> record per team (titled "Detroit Pistons", "not affiliated with the NBA"), Pistons first. Re-running updates them in place, so the server can move later.','"Show more / Show less like this" on: each tap is kept (not who tapped) in <code>feedback.sqlite</code>, with a report for the moderation review.','Set a reminder for one month after launch to review and tune.'],

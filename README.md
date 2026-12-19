@@ -1,25 +1,39 @@
 # nba-live-feeds
 
-Bluesky custom feeds (a "feed generator") for live NBA game chatter, one per team. It
-started as a personal Detroit Pistons feed. The engine scores every post for all 30
-teams, and all 30 feeds go live at launch (owner's call, 2026-12-19). A general NBA feed
-follows (step 8).
+Bluesky custom feeds (a "feed generator") for NBA chatter, one per team: posts about the
+team from fans, writers and the team itself, opening up on game nights to the whole
+conversation, opposing fans included. It started as a personal Detroit Pistons feed; the
+engine scores every post for all 30 teams, and all 30 feeds are live. A general NBA feed
+comes next (step 8).
 
-Status: **live since 2026-12-19**: all 30 team feeds are published and show in the app. Listener steps 1 (connect), 2 (scoring), 3 (database) and 4a (account
-tiers) are done, and so is step 4b part 1 (all 30 teams: scoring, the new schema, per-team
-tiers). So are step 4b part 2 (games, game windows, opponents) and step 5 (the feed
-server, all 30 feeds). Step 6, Pi setup, is running on the Pi since 2026-12-19: the
-listener and both timers. Step 7 (going live: Funnel, the publish script, show more / show
-less feedback) went live 2026-12-19 (see "Going live"). Scoring fixes from the first night's
-"show less" taps (links, replies) are in review on `scoring-fixes`. Then the moderation plan,
-after the first week of saved posts (about 2026-12-26). This file records
-the decisions made so far, so they don't depend on any one chat session.
+Status: **live since 2026-12-19.** All 30 team feeds are published on the owner's account
+(titled by team, e.g. "Detroit Pistons") and served from a Raspberry Pi through Tailscale
+Funnel. Steps 1-7 are done:
+
+| Step | What | Done |
+|---|---|---|
+| 1-3 | Listener: Jetstream, scoring, database | 2026-12-17/18 |
+| 4a | Account tiers (weekly job) | 2026-12-19 |
+| 4b | All 30 teams; games, game windows and opponents | 2026-12-19 |
+| 5 | Feed server | 2026-12-19 |
+| 6 | Pi setup (systemd units) | 2026-12-19 |
+| 7 | Going live: Funnel, the publish script, show more / show less feedback | 2026-12-19 |
+
+**Now (first week):** watch the feeds and collect "Show less" taps; review the
+`scoring-fixes` branch (links in text, replies under other teams' threads, found from the
+first night's taps); decide the 2-point rule from a week of data (see "Checking on the
+live feeds"). **Then:** the moderation plan (about 2026-12-26), the general NBA feed and
+each team's review (step 8), and the one-month review (about 2027-01-19).
+
+This file records the decisions made so far, so they don't depend on any one chat session.
 
 ## How it fits together
 
 ```
-Jetstream ──► listener ──► SQLite ◄── feed server ◄── Bluesky app servers ◄── you scrolling
-              (matching)   (posts)      (skeleton)      (fill in the posts)
+Jetstream ──► listener ──► SQLite ◄── feed server ◄── Tailscale ◄── Bluesky app ◄── readers
+              (matching)   (posts)      (skeleton)      Funnel       servers
+                                           │
+                                           └──► feedback.sqlite (show more / show less taps)
 ```
 
 1. **Listener (firehose consumer):** reads posts from Jetstream, scores each one against the
@@ -290,8 +304,8 @@ Jetstream → listener → feed's SQLite ──(howardDB ingest, read-only)─�
 The engine scores every post for all 30 teams from the start. All 30 feeds are published at
 launch (changed 2026-12-19, step 5; first planned as the Pistons alone, the rest in step 8),
 and a general NBA feed comes in step 8.
-These decisions **replace the Pistons-only parts** of the sections below. Step 4b part 1
-built them (see Code); the game windows and opponents come in part 2.
+These decisions **replace the Pistons-only parts** of the sections below. Step 4b built
+them (see Code).
 
 1. **Game words need a team signal.** Shared game words (halftime, rebounds...) count only
    toward a team the post already has a point for. "halftime rebounds buzzer" alone is no
@@ -518,45 +532,47 @@ gameday window opens. Traded players' words move to their new team the same day.
   data.
 
 - The per-team calibration report (decision 8): not built yet; it's only useful after the
-  1-2 week warm-up of real data, so it comes once the listener runs on the Pi.
+  1-2 week warm-up of real data (the listener has run on the Pi since 2026-12-19), so
+  early January.
+- The 2-point rule (proposed 2026-12-19, not decided): a post would need at least one 2- or
+  3-point word to get in on words, so common last names plus game words ("Green",
+  "Robinson", "reb", "rebounds") can't add up to 3 on their own. A 15-minute late-night
+  sample was too small to judge (22 posts reached 3; the 1 it would drop was a real Spurs
+  post), so it's decided from a week of the Pi's data.
+- Keeping accounts out of the feeds: `block` in `accounts.local.toml` only removes an
+  account from tiers; its posts still get in on words. Whether to add a feed-level block
+  is part of the moderation plan (owner, 2026-12-19: national reporters who weigh in on a
+  team should stay in, so not decided yet).
 - Team accounts: find each team's official account and copies (Bluesky search plus the
   team's own domain) and list them in `accounts.local.toml`.
 
-Step 6 (Pi setup, 2026-12-19): the listener and both timers run on the Pi (see "On the
-Pi" under the hosting plan). Step 7 (going live, 2026-12-19): see "Going live" under the
-hosting plan. Next: the moderation plan, after the first week of saved posts (about
-2026-12-26), as an enhancement to the live feeds.
+## After launch
 
-## At launch
-
-- Schedule a reminder for **one month after launch** to review how the feed is working and
-  tune the rules (junk getting in, good posts missing).
-- **Announcement posts (tabled 2026-12-19, not decided):** one post per team feed from the
+- **One-month review, about 2027-01-19:** how the feeds are working; tune the rules (junk
+  getting in, good posts missing).
+- **Launch post (2026-12-19):** one general post from the owner's account announcing all
+  30 feeds, with the Pistons feed attached as a card and pinned to the profile.
+- **Per-team announcement posts (tabled 2026-12-19, not decided):** one post per team feed from the
   owner's account. Draft: a short post (under 300 characters) with the feed as a card,
   the team's hashtags from its rules file (not @-mentions), wording varied a little per
   team. Idea for automating it: a script on the Pi posts each team's announcement about 2
   hours before its next game, using the games table, so all 30 go out within about a
   week; signs in with the app password in `.env`, records what it posted, and shows a dry
-  run of all 30 for approval first. After step 7 and the moderation filter.
+  run of all 30 for approval first. After the moderation plan.
 - **Share the repo (decided 2026-12-19: after the first week, not in feed descriptions).**
   A link in the owner's Bluesky bio or the announcement posts. First: a short "How these
   feeds pick posts" intro at the top of this README, a license if others should reuse
   the code (MIT is the usual simple one; none means look but don't reuse), and decide
   whether Issues stay on.
 
-## First after launch: the whole NBA
+## Step 8: the general NBA feed and each team's review
 
 Decided 2026-12-19 (and why the repo is named nba-live-feeds): the first thing after launch
-is expanding to all 30 teams, one feed each. (Later the same day the 30 team feeds moved
-into the launch itself, since the engine already covers them; what's left here is the
-general NBA feed and each team's review.) The shape, from the 19 Dec discussion (details decided when
-we get there):
+was expanding to all 30 teams, one feed each. That moved into the launch itself, since the
+engine already covers them: one listener, one feed server with 30 feed records, one rules
+file per team, ESPN rosters and schedules for every team. What's left (details decided
+when we get there):
 
-- **One listener, not 30.** One Jetstream connection; each post is checked against every
-  team's words at once and tagged with the teams it matches (a `team` column).
-- **One feed server** publishing 30 feed records.
-- **One rules file per team.** Generic game words are shared; names, nicknames and hashtags
-  are per team. ESPN serves rosters and schedules for every team.
 - **Per-team checks.** Team names that are everyday words (Heat, Magic, Thunder, Jazz, Suns,
   Kings, Nets) need lower points or a second word, and shared cities (LA, New York) need
   care. Each team gets the random-post check the Pistons rules passed.
@@ -568,10 +584,9 @@ we get there):
   feed gets its own league-wide tier: share = posts about any team (plus league words to be
   decided, like trades and the draft), with its own cutoffs set from a calibration report.
 
-Since step 4b already scores every team, and all 30 feeds are now published at launch
-(owner's call, 2026-12-19), step 8 is the general NBA feed plus reviewing each team's words
-and cutoffs once they're live: the other 29 teams' false-positive check (Raptors the
-dinosaurs, Cavs the dog breed) and their team accounts.
+So step 8 is the general NBA feed plus reviewing each team's words and cutoffs now that
+they're live: the other 29 teams' false-positive check (Raptors the dinosaurs, Cavs the
+dog breed) and their team accounts.
 
 ## Later (not v1)
 
@@ -580,7 +595,7 @@ dinosaurs, Cavs the dog breed) and their team accounts.
   hashtags and slang. Output is a list of suggestions for the owner to approve, not
   automatic rule changes.
 
-- Feed interactions: the "Show more / Show less" taps are collected from launch (step 7);
+- Feed interactions: the "Show more / Show less" taps are collected from launch;
   later, use them to tune the rules automatically or per reader, if that ever seems worth it.
 
 - Data dictionary: a description for every table and column the feed keeps, written once
@@ -614,7 +629,7 @@ read-only to them. Both settings files are optional except that the feed server 
 | Unit | Runs |
 |---|---|
 | `nba-feed-listener.service` | always; restarts on failure |
-| `nba-feed-server.service` | always, once `feed.env` is filled in (not started yet) |
+| `nba-feed-server.service` | always (since 2026-12-19); needs `feed.env` |
 | `nba-feed-games.timer` | the games job, 6am and noon Eastern (up to 5 minutes late) |
 | `nba-feed-tiers.timer` | the tier job, Sundays 4am Eastern (up to 15 minutes late) |
 
@@ -647,7 +662,7 @@ git -C /opt/nba-live-feeds pull
 /opt/nba-live-feeds/.venv/bin/pip install -r /opt/nba-live-feeds/requirements.txt   # if requirements.txt changed
 sudo install -m 644 /opt/nba-live-feeds/deploy/nba-feed-* /etc/systemd/system/      # if deploy/ changed
 sudo systemctl daemon-reload                                                         # if deploy/ changed
-sudo systemctl restart nba-feed-listener.service    # and nba-feed-server.service once it runs
+sudo systemctl restart nba-feed-listener.service nba-feed-server.service
 ```
 
 The timers' jobs start fresh each run, so they need no restart. Editing a settings file:
@@ -657,8 +672,10 @@ it if it's new, then restart the service that reads it.
 Checking on it:
 
 ```sh
-systemctl status nba-feed-listener.service
+systemctl status nba-feed-listener.service nba-feed-server.service
 journalctl -u nba-feed-listener -f            # follow the listener's log (Ctrl+C stops)
+journalctl -u nba-feed-server -n 20           # the feed server's last requests
+tailscale funnel status                       # what's public (only the feed server)
 journalctl -u nba-feed-games -n 20            # the last games run
 systemctl list-timers 'nba-feed-*'            # next runs (times shown in UTC)
 ```
@@ -689,9 +706,9 @@ since the last copy.
   Pi back the `nba-feeds` Tailscale name (remove the old machine first). If it can't, set
   the new name in `feed.env` and re-run `tools/publish_feeds.py --apply`.
 
-### Going live (step 7)
+### Going live (step 7, done 2026-12-19)
 
-Decided 2026-12-19: publish now; the moderation plan follows as an enhancement (Bluesky's
+Kept as the reference for a reinstall. Decided 2026-12-19: publish now; the moderation plan follows as an enhancement (Bluesky's
 own moderation already applies: posts it takes down never show, and readers' mutes and
 blocks still work). The public hostname is `nba-feeds.<tailnet>.ts.net`: the Pi's
 Tailscale machine name, renamed so it says nothing about the Pi.
@@ -754,17 +771,56 @@ BSKY_APP_PASSWORD=xxxx-xxxx-xxxx-xxxx
 Re-run with `--apply` after changing a title or description: records are updated in place.
 `--remove DET --apply` takes one feed down.
 
-**Reviewing the show more / show less taps** (on the Pi): posts with the most "less"
-first, each with its text and why it got in (score and matched phrases, or the tier):
+After publishing, revoke the app password; make a new one when the records need changing.
+
+**Moving the server later.** A feed's link is the owner's DID plus its feed name; the
+hostname is a field in the record. To move hosts, change `FEED_HOSTNAME` and re-run the
+script with `--apply`: saved and pinned feeds follow (not yet tried).
+
+### Checking on the live feeds
+
+On the Pi. **The show more / show less taps**: posts with the most "less" first, each with
+its text and why it got in (score and matched phrases, or the tier). A tap on a post shown
+above a reply counts for that parent post, which may not be in the feed itself:
 
 ```sh
 cd /opt/nba-live-feeds && sudo -u nbafeed env FEED_DB=/var/lib/nba-live-feeds/feed.sqlite \
   FEED_FEEDBACK_DB=/var/lib/nba-live-feeds/feedback.sqlite .venv/bin/python -m feed.feedback --days 7
 ```
 
-**Moving the server later.** A feed's link is the owner's DID plus its feed name; the
-hostname is a field in the record. To move hosts, change `FEED_HOSTNAME` and re-run the
-script with `--apply`: saved and pinned feeds follow (not yet tried).
+**The latest posts in a team's feed and why each got in** (change `'DET'`):
+
+```sh
+sudo -u nbafeed python3 -c "
+import sqlite3
+c = sqlite3.connect('file:/var/lib/nba-live-feeds/feed.sqlite?mode=ro', uri=True)
+for r in c.execute('''
+    SELECT t.score, t.via_tier,
+           (SELECT group_concat(m.phrase || ' ' || m.points, ', ') FROM post_matches m
+             WHERE m.uri = p.uri AND m.team = t.team) AS matched,
+           substr(replace(p.text, char(10), ' '), 1, 100)
+    FROM posts p JOIN post_teams t ON t.uri = p.uri AND t.team = 'DET'
+    WHERE p.deleted_at IS NULL AND (t.score >= 3 OR t.via_tier IS NOT NULL)
+    ORDER BY p.seen_at DESC LIMIT 10'''):
+    print(r)"
+```
+
+**What the 2-point rule would remove**, per team (posts in on words alone with no 2- or
+3-point word):
+
+```sh
+sudo -u nbafeed python3 -c "
+import sqlite3
+c = sqlite3.connect('file:/var/lib/nba-live-feeds/feed.sqlite?mode=ro', uri=True)
+for r in c.execute('''
+    SELECT team, COUNT(*) AS in_on_words, SUM(top < 2) AS would_drop
+    FROM (SELECT t.team,
+                 (SELECT MAX(m.points) FROM post_matches m
+                   WHERE m.uri = t.uri AND m.team = t.team) AS top
+          FROM post_teams t WHERE t.score >= 3 AND t.via_tier IS NULL)
+    GROUP BY team ORDER BY would_drop DESC'''):
+    print(r)"
+```
 
 ## Personal-info check
 
