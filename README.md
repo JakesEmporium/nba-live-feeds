@@ -289,8 +289,9 @@ Traded players' names and roster nicknames turn off; new ones turn on.
 
 - How howardDB's ingest carries deletions through (see howardDB integration).
 
-Next: listener step 4, the extras: creator list, author bio bonus, then the game window
-with ESPN schedule and rosters.
+Next: step 4, in order: (a) account tiers and the weekly re-sort, (b) Pistons bio bonus,
+(c) ESPN schedule and rosters, the two game windows, opponent signals and the opponent bio
+bonus.
 
 ## At launch
 
