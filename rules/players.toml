@@ -27,7 +27,7 @@
 
 ["Ronald Holland II"]
 aliases = ["Ron Holland"]
-1 = ["holland", "ron"]
+# "holland" and "ron" removed 2026-12-19 (Dutch trains); the full names still score 3.
 
 ["Kevin Huerter"]
 3 = ["huerter", "headband huerter", "k'von"]

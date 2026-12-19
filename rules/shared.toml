@@ -19,6 +19,9 @@ game_words = [
   "halftime", "turnovers", "rebounds", "assists", "free throws", "buzzer",
   "layup", "lob", "injury report", "questionable", "starters", "first half",
   "from deep", "pts", "reb", "ast",
+  # Results (2026-12-19, in review): so "Pistons win" still reaches 3 now that "pistons"
+  # is 2, while "replaced the pistons" doesn't.
+  "win", "wins", "won", "beat", "lost", "tipoff", "tip off",
 ]
 
 # Account tiers, re-sorted weekly by feed/tiers.py from each account's last 30 days.

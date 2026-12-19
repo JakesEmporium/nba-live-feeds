@@ -40,13 +40,13 @@ def rows(conn, sql):
 def test_matching_post_is_saved_with_its_matches(conn):
     handle_message(conn, message("Pistons up 10 at halftime"))
     assert rows(conn, "SELECT text, is_reply FROM posts") == [("Pistons up 10 at halftime", 0)]
-    assert rows(conn, "SELECT team, score, via_tier FROM post_teams") == [("DET", 4, None)]
+    assert rows(conn, "SELECT team, score, via_tier FROM post_teams") == [("DET", 3, None)]
     assert sorted(rows(conn, "SELECT team, phrase, points FROM post_matches")) == [
-        ("DET", "halftime", 1), ("DET", "pistons", 3)]
+        ("DET", "halftime", 1), ("DET", "pistons", 2)]
 
 
 def test_every_team_mentioned_is_linked(conn):
-    handle_message(conn, message("Celtics at Pistons tonight, Boston favored"))
+    handle_message(conn, message("Celtics at the Detroit Pistons tonight, Boston favored"))
     assert sorted(rows(conn, "SELECT team, score FROM post_teams")) == [("BOS", 4), ("DET", 3)]
 
 
@@ -57,9 +57,9 @@ def test_other_team_posts_are_saved_too(conn):
 
 def test_link_card_text_counts(conn):
     card = {"$type": "app.bsky.embed.external",
-            "external": {"title": "Pistons' bench woes", "description": ""}}
+            "external": {"title": "Detroit Pistons' bench woes", "description": ""}}
     handle_message(conn, message("New column", embed=card))
-    assert rows(conn, "SELECT extra_text FROM posts") == [("Pistons' bench woes",)]
+    assert rows(conn, "SELECT extra_text FROM posts") == [("Detroit Pistons' bench woes",)]
     assert rows(conn, "SELECT team, score FROM post_teams") == [("DET", 3)]
 
 
@@ -78,7 +78,7 @@ def test_replayed_post_is_saved_once(conn):
     handle_message(conn, message("Pistons win"))
     handle_message(conn, message("Pistons win"))  # same post again after a reconnect
     assert rows(conn, "SELECT COUNT(*) FROM posts") == [(1,)]
-    assert rows(conn, "SELECT COUNT(*) FROM post_matches") == [(1,)]
+    assert rows(conn, "SELECT COUNT(*) FROM post_matches") == [(2,)]   # pistons, win
     assert rows(conn, "SELECT COUNT(*) FROM post_teams") == [(1,)]
 
 
@@ -129,7 +129,7 @@ def test_team_accounts_are_auto_in(conn):
 
 
 def test_tier_post_also_records_teams_it_scored_for(conn):
-    handle_message(conn, message("Knicks at Pistons tonight"), Live(tiers={"did:plc:example": {"DET": "writer"}}))
+    handle_message(conn, message("Knicks at the Detroit Pistons tonight"), Live(tiers={"did:plc:example": {"DET": "writer"}}))
     assert sorted(rows(conn, "SELECT team, score, via_tier FROM post_teams")) == [
         ("DET", 3, "writer"), ("NYK", 3, None)]
 

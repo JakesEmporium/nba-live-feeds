@@ -253,10 +253,10 @@ def test_replies_need_their_thread_in_the_feed(conn):
     at = "2026-12-19T15:00:00"
     for raw in [
         message("Pistons win", "did:plc:fan", at, "det-root"),
-        reply("Pistons defense all night", "did:plc:other", at, "det-reply", "det-root"),
+        reply("#Pistons defense all night", "did:plc:other", at, "det-reply", "det-root"),
         message("Celtics roll", "did:plc:fan", at, "bos-root"),
-        reply("Pistons fans watching this", "did:plc:other", at, "under-bos", "bos-root"),
-        reply("Pistons forever", "did:plc:other", at, "under-unsaved", "never-saved"),
+        reply("#Pistons fans watching this", "did:plc:other", at, "under-bos", "bos-root"),
+        reply("#Pistons forever", "did:plc:other", at, "under-unsaved", "never-saved"),
         message("Long night of film", "did:plc:det-writer", at, "writer-root"),
         reply("Part two", "did:plc:det-writer", at, "writer-reply", "writer-root",
               root_did="did:plc:det-writer"),

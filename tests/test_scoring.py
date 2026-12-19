@@ -22,10 +22,12 @@ HAND_SCORED = [
     ("O Senado aprovou projeto que regulamenta as big techs. O Cade fiscalizará o setor", 2, False),
     ("and joe rogan interviews are the lincoln-douglas debates", 1, False),
     ("I want to know why were often so weak in the first quarter.", 0, False),
-    ("Love Ron. Hope he sticks.", 1, False),
+    ("Love Ron. Hope he sticks.", 0, False),        # "ron" removed 2026-12-19
     ("I hope we can shock the world and peel off Siakam at the deadline. "
-     "He is a dream fit for the Pistons (or really any team lol)", 3, True),
-    ("Pistons might be lucky they aren't scheduled to play Sunday or Monday..", 3, True),
+     "He is a dream fit for the Pistons (or really any team lol)", 2, False),
+    ("Pistons might be lucky they aren't scheduled to play Sunday or Monday..", 2, False),
+    # The owner scored both of these in. With "pistons" at 2 (in review, 2026-12-19) they
+    # drop out: the cost of keeping engine posts out. Decide with the week's data.
 ]
 
 
@@ -46,7 +48,7 @@ def test_case_and_possessive():
 
 
 def test_each_phrase_counts_once():
-    assert det("Pistons pistons PISTONS")[0] == 3
+    assert det("Pistons pistons PISTONS")[0] == 2
 
 
 def test_full_name_not_double_counted():
@@ -82,8 +84,18 @@ def test_language_filter():
 
 
 def test_singular_piston():
-    assert det("a Piston for life")[1] == {"piston": 3}
-    assert det("Pistons win")[1] == {"pistons": 3}   # plural doesn't also count as singular
+    # "piston" removed and "pistons" 2 (2026-12-19, in review): engine talk stays out.
+    assert det("a Piston for life")[0] == 0
+    assert det("replaced the pistons and rings")[0] == 2
+    assert det("Pistons win")[1] == {"pistons": 2, "win": 1}
+    assert det("Detroit Pistons")[0] == 3
+
+
+def test_lca_and_holland_need_help():
+    assert det("life cycle assessment (LCA)")[1] == {"lca": 1}
+    assert det("Pistons at LCA")[0] == 3
+    assert det("trains across Holland")[0] == 0
+    assert det("Ron Holland block!")[1] == {"ron holland": 3}
 
 
 def test_approved_additions():
@@ -107,7 +119,7 @@ def test_game_words_need_a_team_signal():
 
 def test_every_team_gets_the_game_words_it_has_a_point_for():
     result = score("Pistons vs Celtics at halftime")
-    assert result["DET"].points == 4 and result["BOS"].points == 4
+    assert result["DET"].points == 3 and result["BOS"].points == 4
 
 
 def test_cities():
@@ -118,7 +130,7 @@ def test_cities():
 
 def test_everyday_team_names_need_their_city():
     assert score("the heat is unbearable")["MIA"].points == 1
-    assert score("Miami Heat win")["MIA"].matched == {"miami heat": 3}
+    assert score("Miami Heat win")["MIA"].matched == {"miami heat": 3, "win": 1}
     assert score("LA Clippers")["LAC"].points == 3
 
 
