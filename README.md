@@ -329,6 +329,25 @@ weekly re-sort) is built.
 - Schedule a reminder for **one month after launch** to review how the feed is working and
   tune the rules (junk getting in, good posts missing).
 
+## First after launch: the whole NBA
+
+Decided 2026-12-19 (and why the repo is named nba-live-feeds): the first thing after launch
+is expanding to all 30 teams, one feed each. The Pistons feed comes first so the rules are
+proven before they're copied. The shape, from the 19 Dec discussion (details decided when
+we get there):
+
+- **One listener, not 30.** One Jetstream connection; each post is checked against every
+  team's words at once and tagged with the teams it matches (a `team` column).
+- **One feed server** publishing 30 feed records.
+- **One rules file per team.** Generic game words are shared; names, nicknames and hashtags
+  are per team. ESPN serves rosters and schedules for every team.
+- **Per-team checks.** Team names that are everyday words (Heat, Magic, Thunder, Jazz, Suns,
+  Kings, Nets) need lower points or a second word, and shared cities (LA, New York) need
+  care. Each team gets the random-post check the Pistons rules passed.
+- **Shared account checks.** The weekly tier job reads each account once and scores it for
+  every team, so national writers aren't fetched 30 times; spread over the night to stay
+  well inside Bluesky's public API limits.
+
 ## Later (not v1)
 
 - Occasional trend analysis: compare words in the feed's posts against a random sample of

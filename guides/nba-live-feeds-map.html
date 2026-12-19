@@ -173,7 +173,7 @@ td.new{border-left:3px solid var(--hot)}
 
 <section id="v-plan">
   <div class="intro">
-    <div><h2>Four steps built, the matching rules next</h2><p>The listener reads every new Bluesky post, scores it and saves the Pistons ones. Step 4 finishes the matching rules before anything goes live: the account tiers are done, the bio bonus and the game windows are next. Then the feed server, the Pi and publishing.</p></div>
+    <div><h2>Four steps built, the matching rules next</h2><p>The listener reads every new Bluesky post, scores it and saves the Pistons ones. Step 4 finishes the matching rules before anything goes live: the account tiers are done, the bio bonus and the game windows are next. Then the feed server, the Pi and publishing, and right after launch, the whole NBA.</p></div>
     <div><p>Each step goes to a review branch first, is explained before it's built, and merges into <code>main</code> only after the owner approves. Steps are in order but have no dates.</p></div>
   </div>
 
@@ -470,8 +470,11 @@ const steps=[
  ['7','Publish','planned','A public address that never changes, and the feed record on the owner\'s account.',
   ['Tailscale Funnel gives the Pi public HTTPS.','Publish the <code>app.bsky.feed.generator</code> record pointing at <code>did:web:&lt;hostname&gt;</code>.','Set a reminder for one month after launch to review and tune.'],
   'The feed shows up in the Bluesky app on the owner\'s phone.'],
- ['Later','After launch','later','Improve from real use, then maybe more teams.',
-  ['Trend analysis: suggest new nicknames and hashtags for the owner to approve.','"Show more / show less" interactions, logged with the rules that matched.','The same engine for all 30 teams: one listener, one rules file per team.'],
+ ['8','The whole NBA','planned','First thing after launch: a feed for every team, from the same engine.',
+  ['One listener and one feed server for all 30; each post tagged with the teams it matches.','One rules file per team; everyday team names (Heat, Magic, Jazz) and shared cities need care.','The weekly tier job reads each account once and scores it for every team.'],
+  'Each team\'s feed passes the same random-post check the Pistons rules passed.'],
+ ['Later','After that','later','Improve from real use.',
+  ['Trend analysis: suggest new nicknames and hashtags for the owner to approve.','"Show more / show less" interactions, logged with the rules that matched.'],
   'Decided after the one-month review.']];
 $('strip').innerHTML=steps.map(s=>`<a class="${s[2]}" href="#plan-${s[0]}"><b>${esc(s[0])}</b>${esc(s[1])}</a>`).join('');
 $('phase-list').innerHTML=steps.map(s=>`<li class="ph ${s[2]}" id="plan-${s[0]}"><div class="num">${esc(s[0])}</div><div><h3>${esc(s[1])}</h3><p class="pr">${esc(s[3])}</p><ul>${s[4].map(x=>`<li>${x}</li>`).join('')}</ul><p class="done-when"><b>Done when</b> ${esc(s[5])}</p><div class="chips"><i class="st ${s[2]}"></i>${stLabel[s[2]]}</div></div></li>`).join('');
