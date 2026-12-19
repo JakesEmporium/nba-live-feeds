@@ -588,6 +588,13 @@ when we get there):
   feed gets its own league-wide tier: share = posts about any team (plus league words to be
   decided, like trades and the draft), with its own cutoffs set from a calibration report.
 
+- **Posts about many teams go to the NBA feed instead** (owner's idea, 2026-12-19, not
+  decided): a post reaching 3 for more than N teams (a roundup, a scores list, a stats
+  bot) leaves the team feeds and goes to the general NBA feed. N is at least 2, since a
+  game post names both teams; 3 or 4 is the likely cut, set from the Pi's data (how many
+  saved posts reach 3 for 1, 2, 3, 4+ teams). To decide: whether a tiered account's post
+  (a team's own beat writer posting a league roundup) stays in its team's feed anyway.
+
 So step 8 is the general NBA feed plus reviewing each team's words and cutoffs now that
 they're live: the other 29 teams' false-positive check (Raptors the dinosaurs, Cavs the
 dog breed) and their team accounts.
