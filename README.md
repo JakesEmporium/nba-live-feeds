@@ -387,6 +387,14 @@ Traded players' names and roster nicknames turn off; new ones turn on.
 ## Open items
 
 - How howardDB's ingest carries deletions through (see howardDB integration).
+- **Moderation plan, to be designed in its own session** (before launch). Starting points
+  from the 19 Dec discussion, not decisions: no general swearing filter (negative fan
+  sentiment stays); egregious posts (slurs, harassment, spam) kept for analysis but not
+  served; a private hide list for the owner. **Requirement:** people can flag posts back
+  using Bluesky's built-in features, to feed the owner's review. To work out: Bluesky's
+  "Report" goes to Bluesky's moderators (or a labeler the reporter subscribes to), not to
+  the feed, while "Show less like this" does reach the feed (feed interactions, below), so
+  the plan picks how reports reach the owner.
 
 Next: step 4b, in two parts (see All-team matching): (1) all-team scoring, the new schema
 and per-team tiers; (2) ESPN schedules and rosters for all 30 teams and the two game
@@ -432,6 +440,10 @@ cutoffs and publishing its feed record.
 
 - Feed interactions: "Show more / Show less like this" via `app.bsky.feed.sendInteractions`,
   logged with which rules matched, to guide tightening.
+
+- Data dictionary: a description for every table and column the feed keeps, written once
+  and reused by howardDB's bronze models (howardDB's rule: every column gets a
+  description).
 
 ## Hosting plan
 
