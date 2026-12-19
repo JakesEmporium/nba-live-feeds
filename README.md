@@ -195,7 +195,7 @@ The words and points below are kept in `feed/rules.toml`, which is what the code
 Settled: **bball paul = 3, permanent** (stays even if Paul Reed leaves). **Woo = 1** and
 **Red Velvet = 1**, roster nicknames (both words have common other meanings).
 
-**Nickname registry (settled 2026-12-19): once a season, at the start of the playoffs.**
+**Nickname registry (settled 2026-12-19): once a season, at the end of the regular season.**
 A one-time read of Basketball Reference's nicknames list, never a fetch the Pi repeats:
 it isn't an official data feed, it limits automated requests, and nicknames change
 slowly. Each time:
