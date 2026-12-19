@@ -513,6 +513,13 @@ timers). Then the moderation plan, then step 7, publishing all 30 feeds.
 
 - Schedule a reminder for **one month after launch** to review how the feed is working and
   tune the rules (junk getting in, good posts missing).
+- **Announcement posts (tabled 2026-12-19, not decided):** one post per team feed from the
+  owner's account. Draft: a short post (under 300 characters) with the feed as a card,
+  the team's hashtags from its rules file (not @-mentions), wording varied a little per
+  team. Idea for automating it: a script on the Pi posts each team's announcement about 2
+  hours before its next game, using the games table, so all 30 go out within about a
+  week; signs in with the app password in `.env`, records what it posted, and shows a dry
+  run of all 30 for approval first. After step 7 and the moderation filter.
 
 ## First after launch: the whole NBA
 
