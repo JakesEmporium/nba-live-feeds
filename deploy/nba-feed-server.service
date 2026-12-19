@@ -18,8 +18,8 @@ NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
 PrivateTmp=yes
-# Required: the server won't start without FEED_HOSTNAME and FEED_PUBLISHER_DID.
-EnvironmentFile=/etc/nba-live-feeds/feed.env
+# The server reads FEED_SETTINGS itself and won't start without FEED_HOSTNAME and
+# FEED_PUBLISHER_DID there. No EnvironmentFile=: it would override the FEED_DB above.
 ExecStart=/opt/nba-live-feeds/.venv/bin/python -m feed.server
 Restart=on-failure
 RestartSec=10

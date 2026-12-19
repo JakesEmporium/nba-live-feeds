@@ -18,7 +18,6 @@ NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
 PrivateTmp=yes
-EnvironmentFile=-/etc/nba-live-feeds/feed.env
 ExecStart=/opt/nba-live-feeds/.venv/bin/python -m feed.listener
 # Stops with SIGTERM; the listener saves its cursor first.
 Restart=on-failure
