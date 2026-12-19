@@ -1,0 +1,11 @@
+[Unit]
+Description=NBA live feeds: account tiers, Sundays around 4am Eastern
+
+[Timer]
+OnCalendar=Sun *-*-* 04:00:00 America/New_York
+RandomizedDelaySec=15min
+# Run at the next boot if the Pi was off at the time.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

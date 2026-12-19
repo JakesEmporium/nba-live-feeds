@@ -8,7 +8,9 @@ follows (step 8).
 Status: **building**. Listener steps 1 (connect), 2 (scoring), 3 (database) and 4a (account
 tiers) are done, and so is step 4b part 1 (all 30 teams: scoring, the new schema, per-team
 tiers). So are step 4b part 2 (games, game windows, opponents) and step 5 (the feed
-server, all 30 feeds). Next: step 6, Pi setup. This file records
+server, all 30 feeds). Step 6, Pi setup, is running on the Pi since 2026-12-19: the
+listener and both timers; the feed server waits for the hostname decision (step 7). Next:
+the moderation plan. This file records
 the decisions made so far, so they don't depend on any one chat session.
 
 ## How it fits together
@@ -64,6 +66,7 @@ accounts.local.example.toml  shape of the private seed/pin/team/block file (fake
 feed.env.example      shape of the private feed server settings (fake hostname and DID)
 requirements.txt      exact library versions the feed needs
 requirements-dev.txt  extra tools for development only (pytest, wordfreq)
+deploy/               systemd units for the Pi: listener, feed server, games and tiers timers
 ```
 
 ### Setup decisions
@@ -110,7 +113,7 @@ requirements-dev.txt  extra tools for development only (pytest, wordfreq)
 | Feed names | Hand-set in `server.FEED_NAMES`: the full team name (`detroit-pistons`, `miami-heat`) where it fits in 15 characters, a common short form otherwise (`la-lakers`, `okc-thunder`, `pdx-blazers`, `mn-timberwolves`) | The name is the end of the feed's link and can't change once published. Bluesky's spec allows 512 characters, and no shorter limit was found in its app or server code (checked 2026-12-19); another feed project reports a 15-character limit, so every name fits 15 anyway, and shorter names read better. The title people see can be the full name |
 | Pages | 30 posts by default, at most 100; no age limit | The usual feed page size |
 | Page cursor | The last post's `seen_at` plus its link (`<seen_at>\|<uri>`) | Two posts can arrive in the same instant; the link breaks the tie, so paging never skips or repeats one |
-| Server settings | Gitignored `feed.env` (`FEED_HOSTNAME`, `FEED_PUBLISHER_DID`, `FEED_PORT`, `FEED_PUBLISHED`, `FEED_DB`); `feed.env.example` shows the shape. Environment variables win over the file | Keeps the hostname and the owner's DID out of the repo; systemd can read the same file |
+| Server settings | Gitignored `feed.env` (`FEED_HOSTNAME`, `FEED_PUBLISHER_DID`, `FEED_PORT`, `FEED_PUBLISHED`, `FEED_DB`); `feed.env.example` shows the shape. Environment variables win over the file | Keeps the hostname and the owner's DID out of the repo; on the Pi the server reads it itself (`FEED_SETTINGS`), so the units' `FEED_DB` wins |
 | Where it listens | `127.0.0.1`, port 3000 | Only the Pi itself can reach it; Tailscale Funnel passes public requests in (step 7) |
 | Database access | Read-only (SQLite `mode=ro`); the server won't start until the listener has made the file | A bug or odd request to the public server can't change any data; only the listener writes |
 | Viewers | The viewer's login token, which Bluesky sends with each request, isn't read or logged | Nothing is known or stored about who reads the feeds. No personalized feeds (not planned) |
@@ -506,8 +509,10 @@ gameday window opens. Traded players' words move to their new team the same day.
 - Team accounts: find each team's official account and copies (Bluesky search plus the
   team's own domain) and list them in `accounts.local.toml`.
 
-Next: step 6, Pi setup (systemd units for the listener, the feed server and the two
-timers). Then the moderation plan, then step 7, publishing all 30 feeds.
+Step 6 (Pi setup, 2026-12-19): the listener and both timers run on the Pi (see "On the
+Pi" under the hosting plan). The feed server's unit is installed but not started until the
+hostname is decided. Next: the moderation plan, then step 7, publishing all 30 feeds
+(decide the hostname, fill in `feed.env`, start the server, Tailscale Funnel).
 
 ## At launch
 
@@ -569,6 +574,71 @@ dinosaurs, Cavs the dog breed) and their team accounts.
 Raspberry Pi 4, own system user, systemd services, public HTTPS via Tailscale Funnel.
 Admin over Tailscale (SSH via the Tailscale web console from the phone). The repo is
 public, so the Pi deploys with a plain `git clone` / `git pull` (no key needed).
+
+### On the Pi
+
+Set up 2026-12-19. The Pi's clock is UTC; the timers name `America/New_York`, so they run
+on Eastern time whatever the clock says.
+
+| What | Where | Owner |
+|---|---|---|
+| Code and venv | `/opt/nba-live-feeds` (a clone of this repo) | your login, so `git pull` needs no sudo; the services only read it |
+| Settings (`feed.env`, `accounts.local.toml`) | `/etc/nba-live-feeds/` | root, group `nbafeed`, mode 750 (files 640) |
+| Database | `/var/lib/nba-live-feeds/feed.sqlite` | `nbafeed` (systemd creates the folder) |
+| Units | `/etc/systemd/system/nba-feed-*` (copies of `deploy/`) | root |
+
+The units run as the system user `nbafeed` (no login), with the system and home folders
+read-only to them. Both settings files are optional except that the feed server needs
+`feed.env`; the tier job finds accounts on its own from saved posts and follows, and
+`accounts.local.toml` is only for pins, blocks and team accounts.
+
+| Unit | Runs |
+|---|---|
+| `nba-feed-listener.service` | always; restarts on failure |
+| `nba-feed-server.service` | always, once `feed.env` is filled in (not started yet) |
+| `nba-feed-games.timer` | the games job, 6am and noon Eastern (up to 5 minutes late) |
+| `nba-feed-tiers.timer` | the tier job, Sundays 4am Eastern (up to 15 minutes late) |
+
+A timer that missed its time while the Pi was off runs at the next boot.
+
+First-time setup (from your login on the Pi; the unit files copied over first if they
+aren't on `main` yet):
+
+```sh
+sudo useradd --system --no-create-home --home-dir /var/lib/nba-live-feeds --shell /usr/sbin/nologin nbafeed
+sudo mkdir /opt/nba-live-feeds && sudo chown "$USER": /opt/nba-live-feeds
+git clone https://github.com/JakesEmporium/nba-live-feeds.git /opt/nba-live-feeds
+python3 -m venv /opt/nba-live-feeds/.venv
+/opt/nba-live-feeds/.venv/bin/pip install -r /opt/nba-live-feeds/requirements.txt
+sudo install -d -o root -g nbafeed -m 750 /etc/nba-live-feeds
+sudo install -m 644 /opt/nba-live-feeds/deploy/nba-feed-* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl start nba-feed-games.service      # first games and rosters
+sudo systemctl enable --now nba-feed-listener.service nba-feed-games.timer nba-feed-tiers.timer
+```
+
+Updating after a merge:
+
+```sh
+git -C /opt/nba-live-feeds pull
+/opt/nba-live-feeds/.venv/bin/pip install -r /opt/nba-live-feeds/requirements.txt   # if requirements.txt changed
+sudo install -m 644 /opt/nba-live-feeds/deploy/nba-feed-* /etc/systemd/system/      # if deploy/ changed
+sudo systemctl daemon-reload                                                         # if deploy/ changed
+sudo systemctl restart nba-feed-listener.service    # and nba-feed-server.service once it runs
+```
+
+The timers' jobs start fresh each run, so they need no restart. Editing a settings file:
+`sudoedit /etc/nba-live-feeds/feed.env`, then `sudo chgrp nbafeed` and `sudo chmod 640` on
+it if it's new, then restart the service that reads it.
+
+Checking on it:
+
+```sh
+systemctl status nba-feed-listener.service
+journalctl -u nba-feed-listener -f            # follow the listener's log (Ctrl+C stops)
+journalctl -u nba-feed-games -n 20            # the last games run
+systemctl list-timers 'nba-feed-*'            # next runs (times shown in UTC)
+```
 
 Checked 2026-12-19: the Pi 4 has 4 GB of memory, 4 cores, a fan, and 48 GB free on a 64 GB
 card. Measured on the live stream, the listener needs about 2% of one Pi core and 50 MB;
