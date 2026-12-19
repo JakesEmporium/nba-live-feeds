@@ -1,0 +1,81 @@
+"""Tests for tools/publish_feeds.py: titles and descriptions within Bluesky's limits, the
+record's shape, and publishing against a fake Bluesky. No network.
+Run with: .venv/bin/python -m pytest
+"""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+
+import publish_feeds as pf  # noqa: E402
+from feed import server  # noqa: E402
+
+PUBLISHER = "did:plc:000000000000000000000001"
+SETTINGS = server.Settings(hostname="feeds.example.com", publisher=PUBLISHER)
+
+
+def test_titles_and_descriptions_fit_bluesky_limits():
+    for team in server.FEED_NAMES:
+        assert len(pf.title(team)) <= pf.MAX_TITLE, team
+        assert len(pf.description(team)) <= pf.MAX_DESCRIPTION, team
+
+
+def test_pistons_record():
+    assert pf.title("DET") == "Detroit Pistons Live"
+    assert pf.nickname("POR") == "Trail Blazers"
+    assert pf.nickname("PHI") == "76ers"
+    rec = pf.record(SETTINGS, "DET", "2026-12-19T00:00:00.000Z")
+    assert rec["did"] == "did:web:feeds.example.com"
+    assert rec["$type"] == "app.bsky.feed.generator"
+    assert "posts about the Pistons" in rec["description"]
+    assert rec["description"].endswith("not affiliated with the NBA or the Pistons.")
+
+
+class FakeBluesky(pf.Bluesky):
+    def __init__(self, existing=None):
+        super().__init__("https://pds.example.com")
+        self.did = PUBLISHER
+        self.records = dict(existing or {})
+
+    def get_record(self, rkey):
+        return self.records.get(rkey)
+
+    def put_record(self, rkey, value):
+        self.records[rkey] = value
+
+    def delete_record(self, rkey):
+        self.records.pop(rkey, None)
+
+
+def test_publishing_again_updates_in_place_and_keeps_the_creation_time():
+    api = FakeBluesky({"detroit-pistons": {"createdAt": "2026-12-19T00:00:00.000Z",
+                                           "did": "did:web:old.example.com"}})
+    pf.publish(api, SETTINGS, ["DET", "MIA"])
+    assert api.records["detroit-pistons"]["createdAt"] == "2026-12-19T00:00:00.000Z"
+    assert api.records["detroit-pistons"]["did"] == "did:web:feeds.example.com"
+    assert api.records["miami-heat"]["displayName"] == "Miami Heat Live"
+
+
+def test_remove_takes_a_feed_down():
+    api = FakeBluesky({"miami-heat": {}})
+    pf.remove(api, ["MIA"])
+    assert api.records == {}
+
+
+def test_dry_run_writes_nothing(tmp_path, monkeypatch, capsys):
+    env = tmp_path / "feed.env"
+    env.write_text(f"FEED_HOSTNAME=feeds.example.com\nFEED_PUBLISHER_DID={PUBLISHER}\n")
+    monkeypatch.setattr(server, "SETTINGS_FILE", env)
+    monkeypatch.setattr(server.load_settings, "__defaults__", (env, {}))
+
+    def no_network(*args, **kwargs):
+        raise AssertionError("the dry run went to the network")
+    monkeypatch.setattr(pf.urllib.request, "urlopen", no_network)
+
+    pf.main(["--only", "DET,POR"])
+    out = capsys.readouterr().out
+    assert "Title: Detroit Pistons Live" in out and "Title: Portland Blazers Live" in out
+    assert "Nothing was written" in out

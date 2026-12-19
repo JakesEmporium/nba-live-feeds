@@ -9,8 +9,9 @@ Status: **building**. Listener steps 1 (connect), 2 (scoring), 3 (database) and 
 tiers) are done, and so is step 4b part 1 (all 30 teams: scoring, the new schema, per-team
 tiers). So are step 4b part 2 (games, game windows, opponents) and step 5 (the feed
 server, all 30 feeds). Step 6, Pi setup, is running on the Pi since 2026-12-19: the
-listener and both timers; the feed server waits for the hostname decision (step 7). Next:
-the moderation plan, after the first week of saved posts (about 2026-12-26). This file records
+listener and both timers. Step 7 (going live: Funnel and the publish script) is built and
+in review on the `step-7-publish` branch, to go live 2026-12-19. Then the moderation plan,
+after the first week of saved posts (about 2026-12-26). This file records
 the decisions made so far, so they don't depend on any one chat session.
 
 ## How it fits together
@@ -26,7 +27,8 @@ Jetstream ──► listener ──► SQLite ◄── feed server ◄── Bl
 2. **Feed server:** answers `app.bsky.feed.getFeedSkeleton` with a list of post URIs only.
    Also serves `/.well-known/did.json` and `app.bsky.feed.describeFeedGenerator`.
 3. **Feed record:** an `app.bsky.feed.generator` record on the owner's account, pointing at
-   `did:web:<hostname>`. The hostname must never change once published.
+   `did:web:<hostname>`. Moving the server means updating the 30 records' hostname with
+   `tools/publish_feeds.py`; the feeds' links (owner's DID plus feed name) stay the same.
 
 **Two programs** (settled): the listener and the feed server run as separate systemd
 services, so a listener crash or restart doesn't blank the feed. Both use the same SQLite
@@ -60,8 +62,9 @@ rules/                the word lists and points: edit words here, not in code
   name_calls.csv      every generated name call and why, for review
 tools/
   build_rules.py      makes the generated rules files from ESPN data (dev machines only)
+  publish_feeds.py    writes the 30 feed records to the owner's account (step 7)
   pii_scan.sh         the personal-info check
-tests/                pytest tests (scoring; database and listener; tiers; games; server)
+tests/                pytest tests (scoring; database and listener; tiers; games; server; publishing)
 accounts.local.example.toml  shape of the private seed/pin/team/block file (fake handles)
 feed.env.example      shape of the private feed server settings (fake hostname and DID)
 requirements.txt      exact library versions the feed needs
@@ -117,7 +120,12 @@ deploy/               systemd units for the Pi: listener, feed server, games and
 | Where it listens | `127.0.0.1`, port 3000 | Only the Pi itself can reach it; Tailscale Funnel passes public requests in (step 7) |
 | Database access | Read-only (SQLite `mode=ro`); the server won't start until the listener has made the file | A bug or odd request to the public server can't change any data; only the listener writes |
 | Viewers | The viewer's login token, which Bluesky sends with each request, isn't read or logged | Nothing is known or stored about who reads the feeds. No personalized feeds (not planned) |
-| Filtering | None in the server yet: it serves what the listener saved | The moderation plan (before step 7) decides what's held back |
+| Filtering | None in the server yet: it serves what the listener saved | Bluesky's own moderation applies to every feed; the moderation plan (after launch, owner's call 2026-12-19) adds ours |
+| Publishing | `tools/publish_feeds.py`, run from the desktop: dry run by default, `--apply` writes, `--only` and `--remove` per team; signs in with an app password in the desktop's `.env` | The password never sits on the public-facing Pi; re-running updates records in place |
+| Feed titles | "Detroit Pistons Live"; the five over Bluesky's 24-character cap shortened ("GS Warriors Live", "Minnesota Wolves Live", "NOLA Pelicans Live", "OKC Thunder Live", "Portland Blazers Live") | Readable in the app's feed list |
+| Feed descriptions | One template for all 30, ending "Unofficial fan project, not affiliated with the NBA or the Pistons." | Thirty feeds named after real teams must not look official |
+| Avatars | None at launch; no team logos | Logos are trademarked and would look official |
+| Show more / less | Off (`acceptsInteractions` not set) | The server doesn't take that feedback yet ("Later") |
 | Not yet | Compression | Only if bandwidth turns out to matter |
 
 ### A virtual environment, briefly
@@ -495,7 +503,8 @@ gameday window opens. Traded players' words move to their new team the same day.
 ## Open items
 
 - How howardDB's ingest carries deletions through (see howardDB integration).
-- **Moderation plan, to be designed in its own session** (before launch), after the first
+- **Moderation plan, to be designed in its own session** (after launch, owner's call
+  2026-12-19; Bluesky's own moderation covers the feeds until then), after the first
   week of saved posts (about 2026-12-26), so it starts from real examples. Starting points
   from the 19 Dec discussion, not decisions: no general swearing filter (negative fan
   sentiment stays); egregious posts (slurs, harassment, spam) kept for analysis but not
@@ -511,9 +520,9 @@ gameday window opens. Traded players' words move to their new team the same day.
   team's own domain) and list them in `accounts.local.toml`.
 
 Step 6 (Pi setup, 2026-12-19): the listener and both timers run on the Pi (see "On the
-Pi" under the hosting plan). The feed server's unit is installed but not started until the
-hostname is decided. Next: the moderation plan after the first week of saved posts (about 2026-12-26), then step 7, publishing all 30 feeds
-(decide the hostname, fill in `feed.env`, start the server, Tailscale Funnel).
+Pi" under the hosting plan). Step 7 (going live, 2026-12-19): see "Going live" under the
+hosting plan. Next: the moderation plan, after the first week of saved posts (about
+2026-12-26), as an enhancement to the live feeds.
 
 ## At launch
 
@@ -666,11 +675,71 @@ since the last copy.
   reads), so old posts can be pruned after they're copied. That keeps the card from
   filling. Until then, check storage when the card passes about 70% full.
 - **An SSD for the Pi**, in place of the SD card, to end the wear problem.
-- **Keep the public hostname.** The published feeds point at `did:web:<hostname>`, which
-  can never change. With Tailscale Funnel the hostname comes from the machine's Tailscale
-  name, so a reinstall (for the SSD, or after a card failure) must give the Pi back the
-  same Tailscale name. Decide before publishing (step 7) whether that name is good enough
-  or a domain the owner controls is safer.
+- **Keep the public hostname** (`nba-feeds.<tailnet>.ts.net`, Funnel, no own domain:
+  decided 2026-12-19). A reinstall (for the SSD, or after a card failure) should give the
+  Pi back the `nba-feeds` Tailscale name (remove the old machine first). If it can't, set
+  the new name in `feed.env` and re-run `tools/publish_feeds.py --apply`.
+
+### Going live (step 7)
+
+Decided 2026-12-19: publish now; the moderation plan follows as an enhancement (Bluesky's
+own moderation already applies: posts it takes down never show, and readers' mutes and
+blocks still work). The public hostname is `nba-feeds.<tailnet>.ts.net`: the Pi's
+Tailscale machine name, renamed so it says nothing about the Pi.
+
+**1. Tailscale (admin page, once).** Machines: the Pi, then Edit machine name: `nba-feeds`
+(this turns off naming it after the Pi's own name; `ssh` then uses the new name). DNS:
+MagicDNS and HTTPS certificates on. Check the tailnet name at the top of the DNS page: the
+random `tailXXXX` kind is fine; anything personal in it would be public.
+
+**2. The feed server (on the Pi).** `sudoedit /etc/nba-live-feeds/feed.env`:
+
+```sh
+FEED_HOSTNAME=nba-feeds.<tailnet>.ts.net
+FEED_PUBLISHER_DID=did:plc:...        # your account's DID
+FEED_PORT=3000
+FEED_PUBLISHED=all
+```
+
+```sh
+sudo chgrp nbafeed /etc/nba-live-feeds/feed.env && sudo chmod 640 /etc/nba-live-feeds/feed.env
+sudo systemctl enable --now nba-feed-server.service
+curl -s http://127.0.0.1:3000/.well-known/did.json   # should show did:web:nba-feeds...
+```
+
+**3. Funnel (on the Pi).** Only port 3000 goes public, on HTTPS; SSH and everything else
+stay on the tailnet. `--bg` keeps it on across reboots. The first time, it may print a link
+to allow Funnel for this machine; open it, then run the command again.
+
+```sh
+sudo tailscale funnel --bg 3000
+tailscale funnel status
+```
+
+Check from outside: on the phone, with Tailscale switched off, open
+`https://nba-feeds.<tailnet>.ts.net/.well-known/did.json`.
+
+**4. Publish (on the desktop).** Make an app password in Bluesky (Settings, Privacy and
+security, App passwords). In the desktop clone, put the same `feed.env` lines in `feed.env`,
+and this in `.env` (both gitignored):
+
+```sh
+BSKY_HANDLE=your.handle
+BSKY_APP_PASSWORD=xxxx-xxxx-xxxx-xxxx
+```
+
+```sh
+.venv/bin/python tools/publish_feeds.py                     # dry run: read all 30
+.venv/bin/python tools/publish_feeds.py --only DET --apply  # Pistons first; check it in the app
+.venv/bin/python tools/publish_feeds.py --apply             # then the rest
+```
+
+Re-run with `--apply` after changing a title or description: records are updated in place.
+`--remove DET --apply` takes one feed down.
+
+**Moving the server later.** A feed's link is the owner's DID plus its feed name; the
+hostname is a field in the record. To move hosts, change `FEED_HOSTNAME` and re-run the
+script with `--apply`: saved and pinned feeds follow (not yet tried).
 
 ## Personal-info check
 
