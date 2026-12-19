@@ -212,6 +212,17 @@ rewritten to match when step 4b is built.
    that player or team, 1 if common elsewhere: "Joker", "The King", "Heat"). The owner
    reviews Pistons words only.
 
+12. **Other teams' first and last names** (the Pistons list stays as the owner set it):
+   last names that mean only that player score 3 (Antetokounmpo, Wembanyama, Jokić);
+   common last names score 1 (Brown, Smith, Green); first names score 1 only when uncommon
+   (Giannis, Luka), otherwise nothing. Full names stay 3.
+13. **Coaches and arenas** for every team: head coaches from ESPN (full name 3, last name
+   judged like players); arena names by the same test (a unique name like "Crypto.com
+   Arena" 3, a generic one 1).
+14. **Text beyond the post body is scored too:** a link card's title and description and
+   images' alt text count as part of the post (each phrase still once), so "New column 👇"
+   with a card titled "Pistons' bench woes" gets in, and so do described images.
+
 Unchanged: Jetstream and the cursor, whole-word matching, the threshold of 3, English only,
 deletes and edits, tiers moving up fast and down slowly, the 90-day rule, no names in the
 repo.
