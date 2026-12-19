@@ -15,5 +15,5 @@ Owner's to-do list. Not part of the feed's design (that's README.md).
 - [x] Turn on GitHub's "Keep my email addresses private" and "Block command line pushes
       that expose my email".
 - [x] Check the Pi's Python version: 3.13.5.
-- [ ] Delete the merged `step-4b2-game-windows` branch on GitHub (Branches page). The
-      earlier step branches are already deleted.
+- [ ] Delete the merged `step-4b2-game-windows` and `step-5-feed-server` branches on
+      GitHub (Branches page). The earlier step branches are already deleted.

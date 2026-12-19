@@ -7,8 +7,8 @@ follows (step 8).
 
 Status: **building**. Listener steps 1 (connect), 2 (scoring), 3 (database) and 4a (account
 tiers) are done, and so is step 4b part 1 (all 30 teams: scoring, the new schema, per-team
-tiers). So is step 4b part 2 (games, game windows, opponents). Step 5 (the feed server) is
-built and in review on the `step-5-feed-server` branch. This file records
+tiers). So are step 4b part 2 (games, game windows, opponents) and step 5 (the feed
+server, all 30 feeds). Next: step 6, Pi setup. This file records
 the decisions made so far, so they don't depend on any one chat session.
 
 ## How it fits together
