@@ -173,7 +173,7 @@ td.new{border-left:3px solid var(--hot)}
 
 <section id="v-plan">
   <div class="intro">
-    <div><h2>Four steps built, the matching rules next</h2><p>The listener reads every new Bluesky post, scores it and saves the Pistons ones. Step 4 finishes the matching rules before anything goes live: the account tiers are done, the game windows are next. Then the feed server, the Pi and publishing, and right after launch, the whole NBA.</p></div>
+    <div><h2>Four steps built, the matching rules next</h2><p>The listener reads every new Bluesky post, scores it and saves the Pistons ones. Step 4 finishes the matching rules before anything goes live: the account tiers are done; next, scoring all 30 teams and the game windows. Then the feed server, the Pi and publishing, and right after launch, the whole NBA.</p></div>
     <div><p>Each step goes to a review branch first, is explained before it's built, and merges into <code>main</code> only after the owner approves. Steps are in order but have no dates.</p></div>
   </div>
 
@@ -455,9 +455,9 @@ const steps=[
  ['4a','Account tiers','done','Accounts earn auto-in by their share of Pistons posts, re-sorted every week.',
   ['Writer 50%+, gameday 25%+, gametime 10%+ of 30 days\' posts.','Up the week it\'s earned, down after two weeks below, quiet for 90 days kept.','Writers active now; listener reloads tiers every 10 minutes.'],
   '46 tests pass; a real run checked 274 accounts: 3 writers, 8 gameday, 5 gametime.'],
- ['4b','Game windows and opponents','next','On game days the feed opens up: more accounts, and the other team counts.',
-  ['ESPN schedule and both rosters, refreshed before every game; keep the last good data.','Gameday window 8am-midnight Eastern; gametime from 1 hour before tipoff, for 6 hours.','Opponent names score: city + team 3, player full name 3, team alone 1, first or last name 1.'],
-  'A test game day lets in the right posts from both fan bases, and gameday and gametime accounts switch on and off on time.'],
+ ['4b','All 30 teams and game windows','next','Score every post for every team, then open the Pistons feed up on game days.',
+  ['Part 1: shared game words plus a rules file per team; game words count only with a team point; posts linked to every team they score for; tiers per account per team.','Part 2: ESPN schedules and rosters for all 30 teams; gameday window 8am-midnight Eastern, gametime from 1 hour before tipoff for 6 hours.','On game days the opponent\'s own 3+ posts and its tiered accounts join the Pistons feed. First: the nickname registry import for review.'],
+  'The Pistons feed works as before, and a test game day lets in both fan bases at the right times.'],
  ['5','Feed server','planned','Answer Bluesky\'s request for the feed with a list of post addresses.',
   ['<code>getFeedSkeleton</code>: newest first, deleted posts skipped, paging with a cursor.','<code>/.well-known/did.json</code> and <code>describeFeedGenerator</code>.','A separate program from the listener, reading the same file.'],
   'The feed renders in a Bluesky app pointed at a test address.'],
@@ -467,9 +467,9 @@ const steps=[
  ['7','Publish','planned','A public address that never changes, and the feed record on the owner\'s account.',
   ['Tailscale Funnel gives the Pi public HTTPS.','Publish the <code>app.bsky.feed.generator</code> record pointing at <code>did:web:&lt;hostname&gt;</code>.','Set a reminder for one month after launch to review and tune.'],
   'The feed shows up in the Bluesky app on the owner\'s phone.'],
- ['8','The whole NBA','planned','First thing after launch: a feed for every team, from the same engine.',
-  ['One listener and one feed server for all 30; each post tagged with the teams it matches.','One rules file per team; everyday team names (Heat, Magic, Jazz) and shared cities need care.','The weekly tier job reads each account once and scores it for every team.'],
-  'Each team\'s feed passes the same random-post check the Pistons rules passed.'],
+ ['8','The whole NBA','planned','First thing after launch: a feed for every team, and a general NBA feed.',
+  ['Each team\'s words and tier cutoffs reviewed from its calibration report, then its feed published.','A general NBA feed with national reporting: a league-wide tier, since national writers score low for any one team.','Most of the engine already exists from step 4b.'],
+  'Every feed passes the random-post check the Pistons rules passed.'],
  ['Later','After that','later','Improve from real use.',
   ['Trend analysis: suggest new nicknames and hashtags for the owner to approve.','"Show more / show less" interactions, logged with the rules that matched.'],
   'Decided after the one-month review.']];

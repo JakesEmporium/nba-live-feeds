@@ -162,6 +162,43 @@ Jetstream → listener → feed's SQLite ──(howardDB ingest, read-only)─�
 - Deleted posts: the feed sets `text` to NULL and fills `deleted_at`. Open: how howardDB's
   ingest carries that through, since its raw layer keeps data as fetched.
 
+## All-team matching (settled 2026-12-19)
+
+The engine scores every post for all 30 teams from the start; the Pistons feed is the only
+one published at launch, and the other feeds (plus a general NBA feed) come in step 8.
+These decisions **replace the Pistons-only parts** of the sections below; those sections are
+rewritten to match when step 4b is built.
+
+1. **Game words need a team signal.** Shared game words (halftime, rebounds...) count only
+   toward a team the post already has a point for. "halftime rebounds buzzer" alone is no
+   team's post.
+2. **Opponent posts are the opponent's own score.** No separate opponent points table: on a
+   Pistons game day, the Pistons feed also takes posts scoring 3+ for the opponent, using
+   that team's own word list.
+3. **City alone is 1 point** for every team, except cities two teams share (LA, New York),
+   which score 0 alone.
+4. **Team names:** clean names score 3 alone ("Celtics", like "Pistons"); team names that
+   are everyday words (Heat, Magic, Jazz, Thunder, Suns, Kings, Nets, Spurs, Hawks...) score
+   1 alone and 3 with their city ("Miami Heat"). The owner approves the full list with the
+   nickname registry.
+5. **Opponent accounts on game days:** the opponent's writer and gameday tiers are in for
+   the gameday window, its gametime tier for the gametime window. Pistons tiers as before.
+6. **howardDB names:** `dataset=nba_listener` and `bronze_social.bluesky_nba_listener`,
+   with a team column (replacing `pistons_listener`; nothing was built with the old name).
+7. **Build plan:** steps 2, 3 and 4a are reworked together as step 4b part 1 (all-team
+   scoring, a clean new schema with posts linked to teams, per-team tiers); part 2 is ESPN
+   schedules and rosters for all 30 teams and the game windows. No real data exists yet, so
+   the schema is replaced rather than migrated.
+8. **Per-team tier cutoffs:** every team starts at the Pistons cutoffs (50 / 25 / 10%).
+   After a 1-2 week warm-up the tier job writes a calibration report per team (how many
+   accounts at each share, natural gaps, tier sizes; no names in the repo), and the owner
+   sets each team's cutoffs in its rules file. Reviewed yearly with the nickname registry.
+   No fully automatic cutoffs: they would invent writers for teams that have none.
+
+Unchanged: Jetstream and the cursor, whole-word matching, the threshold of 3, English only,
+deletes and edits, tiers moving up fast and down slowly, the 90-day rule, no names in the
+repo.
+
 ## Matching rules
 
 A post is in the feed if **either**:
@@ -297,8 +334,9 @@ Traded players' names and roster nicknames turn off; new ones turn on.
 
 - How howardDB's ingest carries deletions through (see howardDB integration).
 
-Next: the rest of step 4: (b) ESPN schedule and rosters, the two game windows and opponent
-signals. Step 4a (account tiers and the weekly re-sort) is built.
+Next: step 4b, in two parts (see All-team matching): (1) all-team scoring, the new schema
+and per-team tiers; (2) ESPN schedules and rosters for all 30 teams and the two game
+windows. First, the nickname registry's first import (Dec 2026) for the owner to review.
 
 ## At launch
 
@@ -323,6 +361,13 @@ we get there):
 - **Shared account checks.** The weekly tier job reads each account once and scores it for
   every team, so national writers aren't fetched 30 times; spread over the night to stay
   well inside Bluesky's public API limits.
+- **A general NBA feed too** (decided 2026-12-19), covering national reporting as well as
+  every team. National writers score low for any one team but high for the league, so this
+  feed gets its own league-wide tier: share = posts about any team (plus league words to be
+  decided, like trades and the draft), with its own cutoffs set from a calibration report.
+
+Since step 4b already scores every team, most of step 8 is reviewing each team's words and
+cutoffs and publishing its feed record.
 
 ## Later (not v1)
 
