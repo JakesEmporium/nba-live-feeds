@@ -1,4 +1,4 @@
-# pistons-live-feed
+# nba-live-feeds
 
 A personal Bluesky custom feed (a "feed generator") for live Detroit Pistons game chatter.
 

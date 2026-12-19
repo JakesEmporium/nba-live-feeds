@@ -1,4 +1,4 @@
-# pistons-live-feed secret and personal-data scan (gitleaks, https://github.com/gitleaks/gitleaks).
+# nba-live-feeds secret and personal-data scan (gitleaks, https://github.com/gitleaks/gitleaks).
 #
 # This file is committed, so it holds only GENERIC rules: patterns that catch a
 # kind of personal data without naming anyone. Rules that would have to spell out
@@ -8,7 +8,7 @@
 # tools/pii_scan.sh picks the local file when it exists (it extends this one),
 # otherwise this file. CI rebuilds the local file from a repository secret.
 
-title = "pistons-live-feed gitleaks config"
+title = "nba-live-feeds gitleaks config"
 
 [extend]
 # Keep gitleaks' built-in rules for API keys, tokens and private keys.
