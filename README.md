@@ -79,6 +79,7 @@ rules/                the word lists and points: edit words here, not in code
 tools/
   build_rules.py      makes the generated rules files from ESPN data (dev machines only)
   publish_feeds.py    writes the 30 feed records to the owner's account (step 7)
+  rescore.py          re-scores saved posts with this checkout's rules: what a change would do
   pii_scan.sh         the personal-info check
 tests/                pytest tests (scoring; database and listener; tiers; games; server; publishing)
 accounts.local.example.toml  shape of the private seed/pin/team/block file (fake handles)
@@ -540,10 +541,15 @@ gameday window opens. Traded players' words move to their new team the same day.
   "Robinson", "reb", "rebounds") can't add up to 3 on their own. A 15-minute late-night
   sample was too small to judge (22 posts reached 3; the 1 it would drop was a real Spurs
   post), so it's decided from a week of the Pi's data.
-- "Pistons" as an automatic 3 (owner, 2026-12-19: the word is more common than expected,
-  e.g. engine parts). Check the Pi's saved posts and a live sample, then likely make
-  "piston" (singular) a 1 and have "pistons" need a second Pistons signal. The scoring may
-  be a little lenient overall; reviewed with the week's data.
+- Too lenient after launch night (owner, 2026-12-19): "pistons" (engine parts), "lca"
+  (life-cycle assessment and more) and "holland" (Dutch trains). In review on
+  `scoring-fixes`: "pistons" 3 → 2 (needs one more Pistons signal), "piston" removed,
+  "lca" 3 → 1, "holland" and "ron" removed (the full names still score 3), and result
+  game words (win, wins, won, beat, lost, tipoff, tip off) so "Pistons win" still reaches 3.
+  Known costs, to weigh with `tools/rescore.py` on the Pi: two of the owner's own
+  hand-scored Pistons posts ("…dream fit for the Pistons", "Pistons might be lucky…") drop
+  to 2, and two common names plus a result word now reach 3 ("Joe Green won"), which the
+  2-point rule would stop.
 - Keeping accounts out of the feeds: `block` in `accounts.local.toml` only removes an
   account from tiers; its posts still get in on words. Whether to add a feed-level block
   is part of the moderation plan (owner, 2026-12-19: national reporters who weigh in on a
@@ -800,6 +806,21 @@ hostname is a field in the record. To move hosts, change `FEED_HOSTNAME` and re-
 script with `--apply`: saved and pinned feeds follow (not yet tried).
 
 ### Checking on the live feeds
+
+**Trying a scoring change on real data** before merging it: check out the branch next to
+the live copy and re-score the saved posts with it (the database is opened read-only;
+nothing changes):
+
+```sh
+git -C /opt/nba-live-feeds fetch origin scoring-fixes
+git -C /opt/nba-live-feeds worktree add /tmp/scoring-review origin/scoring-fixes
+cd /tmp/scoring-review && sudo -u nbafeed env FEED_DB=/var/lib/nba-live-feeds/feed.sqlite \
+  /opt/nba-live-feeds/.venv/bin/python tools/rescore.py --team DET --show 25
+cd ~ && git -C /opt/nba-live-feeds worktree remove --force /tmp/scoring-review   # when done
+```
+
+It prints, per team, posts in on words before and after, how many would leave and join,
+and how many left in have no 2- or 3-point word; then examples for `--team`.
 
 On the Pi. **The show more / show less taps**: posts with the most "less" first, each with
 its text and why it got in (score and matched phrases, or the tier). A tap on a post shown
