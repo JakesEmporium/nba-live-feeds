@@ -601,6 +601,10 @@ read-only to them. Both settings files are optional except that the feed server 
 
 A timer that missed its time while the Pi was off runs at the next boot.
 
+Logs are kept across reboots (2026-12-19): Raspberry Pi OS keeps the journal in memory only
+(`40-rpi-volatile-storage.conf`), so `/etc/systemd/journald.conf.d/50-persistent.conf` sets
+`Storage=persistent`. No size cap of our own; journald's default stops at 4 GB.
+
 First-time setup (from your login on the Pi; the unit files copied over first if they
 aren't on `main` yet):
 
@@ -644,19 +648,28 @@ Checked 2026-12-19: the Pi 4 has 4 GB of memory, 4 cores, a fan, and 48 GB free 
 card. Measured on the live stream, the listener needs about 2% of one Pi core and 50 MB;
 the database grows about 1 GB a month with all 30 teams saved.
 
+**The Pi stays the feed's host** (owner's call, 2026-12-19): howardDB moves to the mini PC
+instead. The feed barely uses the Pi, and on separate machines neither can slow or stop
+the other. Nothing in the code is Pi-specific all the same: paths come from settings
+(`FEED_DB`, `FEED_ACCOUNTS`), and setup is a clone, a venv and the `deploy/` units.
+
+The weak point is the SD card: the listener writes all the time, and a worn card can take
+the database with it. Until the SSD, howardDB's copy of the feed's tables is the backup;
+losing the card then means a fresh install and the setup above, losing only the posts
+since the last copy.
+
 **Later (planned by the owner):**
 
 - **Offload data to howardDB.** Once howardDB copies the feed's tables, the feed's own
   database only needs recent posts (what the feeds serve, plus the 30 days the tier job
   reads), so old posts can be pruned after they're copied. That keeps the card from
   filling. Until then, check storage when the card passes about 70% full.
-- **The feed may move to the mini PC** that runs howardDB. To keep that easy, nothing in
-  the code is Pi-specific: paths come from settings (`FEED_DB`, `FEED_ACCOUNTS`), and setup
-  is a clone, a venv and systemd units. **The one thing that must move with it is the feed's
-  public hostname**: the published feed points at `did:web:<hostname>`, which can never
-  change. With Tailscale Funnel the hostname comes from the machine's Tailscale name, so
-  before publishing (step 7), decide whether to give it a name that isn't tied to the Pi
-  (so the mini PC can take it over), or to use a domain the owner controls.
+- **An SSD for the Pi**, in place of the SD card, to end the wear problem.
+- **Keep the public hostname.** The published feeds point at `did:web:<hostname>`, which
+  can never change. With Tailscale Funnel the hostname comes from the machine's Tailscale
+  name, so a reinstall (for the SSD, or after a card failure) must give the Pi back the
+  same Tailscale name. Decide before publishing (step 7) whether that name is good enough
+  or a domain the owner controls is safer.
 
 ## Personal-info check
 
