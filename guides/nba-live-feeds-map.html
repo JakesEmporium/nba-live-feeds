@@ -153,7 +153,7 @@ td.new{border-left:3px solid var(--hot)}
 <body>
 <header><div class="wrap">
   <h1>nba-live-feeds, mapped</h1>
-  <p class="lede">A Bluesky feed of live Detroit Pistons chatter, built on an engine that scores all 30 NBA teams: what's built, how a post gets in, who gets in automatically, where the code lives and how the machines fit together. Drawn from the repo as of 19 Dec 2026, step 4b part 2 (in review).</p>
+  <p class="lede">A Bluesky feed of live Detroit Pistons chatter, built on an engine that scores all 30 NBA teams: what's built, how a post gets in, who gets in automatically, where the code lives and how the machines fit together. Drawn from the repo as of 19 Dec 2026, after step 4b part 2.</p>
   <div class="key">
     <span><i class="sw"></i>Built (in the repo)</span>
     <span><i class="sw p"></i>Planned, not built yet</span>
@@ -467,7 +467,7 @@ const steps=[
   '64 tests pass; 0 of 37,052 random posts reach 3 for the Pistons.'],
  ['4b.2','Game windows','done','Open the Pistons feed up on game days.',
   ['<code>feed/games.py</code>, twice a day: ESPN games from yesterday to a week ahead, and all 30 rosters into the database (traded players\' words move the same day).','Windows in each team\'s own time: gameday 8am-midnight, gametime from 1 hour before tipoff for 6 hours.','<code>db.team_feed</code>: at gametime the opponent\'s 3+ posts and its tiered accounts join the Pistons feed.'],
-  '82 tests pass, including a made-up game day where both fan bases get in at the right times. In review.'],
+  '82 tests pass, including a made-up game day where both fan bases get in at the right times.'],
  ['5','Feed server','next','Answer Bluesky\'s request for the feed with a list of post addresses.',
   ['<code>getFeedSkeleton</code>: newest first, deleted posts skipped, paging with a cursor.','<code>/.well-known/did.json</code> and <code>describeFeedGenerator</code>.','A separate program from the listener, reading the same file.'],
   'The feed renders in a Bluesky app pointed at a test address.'],

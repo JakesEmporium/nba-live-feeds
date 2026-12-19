@@ -6,7 +6,7 @@ published at launch, and the other teams' feeds and a general NBA feed follow (s
 
 Status: **building**. Listener steps 1 (connect), 2 (scoring), 3 (database) and 4a (account
 tiers) are done, and so is step 4b part 1 (all 30 teams: scoring, the new schema, per-team
-tiers). Step 4b part 2 (games, game windows, opponents) is built and in review. This file records
+tiers). So is step 4b part 2 (games, game windows, opponents). Next: step 5, the feed server. This file records
 the decisions made so far, so they don't depend on any one chat session.
 
 ## How it fits together
@@ -475,7 +475,7 @@ gameday window opens. Traded players' words move to their new team the same day.
 - Team accounts: find each team's official account and copies (Bluesky search plus the
   team's own domain) and list them in `accounts.local.toml`.
 
-Next: step 5, the feed server (serving `db.team_feed`), after step 4b part 2 is reviewed.
+Next: step 5, the feed server (serving `db.team_feed`).
 
 ## At launch
 
