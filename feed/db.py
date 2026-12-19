@@ -305,10 +305,10 @@ def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: in
 
     In, always: posts scoring `threshold`+ for the team, and posts from its team
     accounts and writers. During the team's own windows for a game (in its own time):
-    its gameday accounts (gameday window) and gametime accounts (gametime window); and the
-    opponent's posts scoring `threshold`+, its team accounts, writers and gameday accounts
-    (gameday window), and its gametime accounts (gametime window). The gameday window
-    includes the gametime window, so a late game runs past midnight.
+    its gameday accounts (gameday window, which includes gametime, so a late game runs
+    past midnight) and gametime accounts (gametime window). The opponent only during the
+    gametime window: its posts scoring `threshold`+ and its team, writer, gameday and
+    gametime accounts' posts (owner's call, 2026-12-19: opponents at gametime, not all day).
 
     `before` is a seen_at to page back from (the step 5 feed server's cursor).
     """
@@ -326,10 +326,8 @@ def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: in
                 (t.team = :team AND (t.score >= :threshold OR t.via_tier IN ('team', 'writer')))
              OR (t.team = :team AND t.via_tier = 'gameday' AND {in_gameday})
              OR (t.team = :team AND t.via_tier = 'gametime' AND {in_gametime})
-             OR (t.team = w.opponent
-                 AND (t.score >= :threshold OR t.via_tier IN ('team', 'writer', 'gameday'))
-                 AND {in_gameday})
-             OR (t.team = w.opponent AND t.via_tier = 'gametime' AND {in_gametime})
+             OR (t.team = w.opponent AND (t.score >= :threshold OR t.via_tier IS NOT NULL)
+                 AND {in_gametime})
           )
         ORDER BY p.seen_at DESC, p.uri DESC
         LIMIT :limit

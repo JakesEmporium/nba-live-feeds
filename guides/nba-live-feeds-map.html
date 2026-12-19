@@ -258,9 +258,9 @@ td.new{border-left:3px solid var(--hot)}
 
       <rect class="box" x="590" y="200" width="340" height="110" rx="8"/>
       <text class="t" x="606" y="226">Opponents on game days</text>
-      <text class="s" x="606" y="250">The opponent's own 3+ posts join the Pistons</text>
-      <text class="s" x="606" y="268">feed, using its own words. Gameday and gametime</text>
-      <text class="s" x="606" y="286">accounts (both teams) get in during their windows.</text>
+      <text class="s" x="606" y="250">At gametime, the opponent's own 3+ posts and its</text>
+      <text class="s" x="606" y="268">tiered accounts join the Pistons feed. Pistons</text>
+      <text class="s" x="606" y="286">gameday accounts are in from 8am.</text>
       <path class="ar" d="M855 200V134" marker-end="url(#sh)"/>
       <rect class="box" x="400" y="200" width="150" height="110" rx="8"/>
       <text class="t" x="416" y="226">Game windows</text>
@@ -315,7 +315,7 @@ td.new{border-left:3px solid var(--hot)}
         <path class="ar" d="M260 36H310V120H356" marker-end="url(#th)"/>
         <path class="ar" d="M260 98H310"/><path class="ar" d="M260 160H310V120"/><path class="ar" d="M260 226H310V160"/>
       </svg>
-      <figcaption>Pins and blocks override the numbers when needed, per team. Writers and team accounts are in every day; gameday and gametime accounts during their team's game windows, and the opponent's during a Pistons game.</figcaption>
+      <figcaption>Pins and blocks override the numbers when needed, per team. Writers and team accounts are in every day; gameday and gametime accounts during their team's game windows, and all of the opponent's during a Pistons game's gametime window.</figcaption>
     </figure></div>
     <div class="notes">
       <div class="note hot"><h3>Why 50% for writers</h3><p>Only beat writers reached it. The most dedicated fans topped out around 40%, and national NBA writers sit at 2-6%, so they stay word-only.</p></div>
@@ -466,8 +466,8 @@ const steps=[
   ['Shared game words plus a rules file per team: the Pistons\' by hand, the other 29 generated from ESPN with every call recorded.','Accents ignored; link cards and alt text scored; game words count only with a team point; posts linked to every team they mention.','A new schema (posts, post_teams, account_tiers); team accounts auto-in; per-team cutoffs.'],
   '64 tests pass; 0 of 37,052 random posts reach 3 for the Pistons.'],
  ['4b.2','Game windows','done','Open the Pistons feed up on game days.',
-  ['<code>feed/games.py</code>, twice a day: ESPN games from yesterday to a week ahead, and all 30 rosters into the database (traded players\' words move the same day).','Windows in each team\'s own time: gameday 8am-midnight, gametime from 1 hour before tipoff for 6 hours.','<code>db.team_feed</code>: on game days the opponent\'s 3+ posts and its tiered accounts join the Pistons feed.'],
-  '81 tests pass, including a made-up game day where both fan bases get in at the right times. In review.'],
+  ['<code>feed/games.py</code>, twice a day: ESPN games from yesterday to a week ahead, and all 30 rosters into the database (traded players\' words move the same day).','Windows in each team\'s own time: gameday 8am-midnight, gametime from 1 hour before tipoff for 6 hours.','<code>db.team_feed</code>: at gametime the opponent\'s 3+ posts and its tiered accounts join the Pistons feed.'],
+  '82 tests pass, including a made-up game day where both fan bases get in at the right times. In review.'],
  ['5','Feed server','next','Answer Bluesky\'s request for the feed with a list of post addresses.',
   ['<code>getFeedSkeleton</code>: newest first, deleted posts skipped, paging with a cursor.','<code>/.well-known/did.json</code> and <code>describeFeedGenerator</code>.','A separate program from the listener, reading the same file.'],
   'The feed renders in a Bluesky app pointed at a test address.'],
@@ -577,7 +577,7 @@ const repo=[
    ['db.py','Every database read and write, and team_feed(): what a team\'s feed shows. Refuses a database from before step 4b.'],
    ['games.py','Twice a day: ESPN games and each team\'s two windows, and today\'s rosters. Keeps the last good data.'],
    ['server.py','Step 5: the feed server.',1]]],
-  ['tests/','pytest, 81 tests, no network.',0,[
+  ['tests/','pytest, 82 tests, no network.',0,[
    ['test_games.py','Windows on each team\'s clock, late tipoffs, postponements, ESPN failures, rosters, and a made-up game day through the feed query.'],
    ['test_scoring.py','The 7 hand-scored posts and every Pistons rule, plus other teams, game words, cities, accents, link cards.'],
    ['test_db_listener.py','Saving with teams, replays, deletes, ignored edits, the cursor, writer and team posts, the old-database refusal.'],

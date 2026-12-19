@@ -182,11 +182,11 @@ To run the tests (development machines only):
 
 ### Checks of the game windows (2026-12-19, step 4b part 2)
 
-- 81 tests pass, with ESPN faked: each team's windows on its own clock, late tipoffs past
+- 82 tests pass, with ESPN faked: each team's windows on its own clock, late tipoffs past
   midnight, postponements, preseason and All-Star skipped, last good data kept when ESPN
   fails or sends an odd roster, traded players' words moving with the roster, and a made-up
-  Pistons-Lakers game day where both fan bases get in at the right times (and the Lakers'
-  feed uses Pacific time).
+  Pistons-Lakers game day where both fan bases get in at the right times (the Lakers only
+  at gametime in the Pistons feed; the Lakers' own feed on Pacific time).
 - Real run against ESPN (scratch database): 62 games and all 30 rosters in about 10
   seconds; the Pistons' windows matched their schedule (Cavaliers tonight, at Boston
   Sunday). The listener then ran with them, saving posts for several teams.
@@ -254,14 +254,16 @@ built them (see Code); the game windows and opponents come in part 2.
    team's post.
 2. **Opponent posts are the opponent's own score.** No separate opponent points table: on a
    Pistons game day, the Pistons feed also takes posts scoring 3+ for the opponent, using
-   that team's own word list.
+   that team's own word list, **during the gametime window** (changed 2026-12-19 from the
+   gameday window: the opponent's side comes in around the game itself, not all day).
 3. **City alone is 1 point** for every team, except cities two teams share (LA, New York),
    which score 0 alone.
 4. **Team names:** clean names score 3 alone ("Celtics", like "Pistons"); team names that
    are everyday words (Heat, Magic, Jazz, Thunder, Suns, Kings, Nets, Spurs, Hawks...) score
    1 alone and 3 with their city ("Miami Heat"); judged by Claude (see 11).
-5. **Opponent accounts on game days:** the opponent's writer and gameday tiers are in for
-   the gameday window, its gametime tier for the gametime window. Pistons tiers as before.
+5. **Opponent accounts on game days:** the opponent's team accounts and all its tiers
+   (writer, gameday, gametime) are in for the **gametime window** only (changed 2026-12-19
+   from the gameday window). Pistons tiers as before.
 6. **howardDB names:** see howardDB integration (`bronze_bluesky`, topic `nba_feed`),
    with a team column (nothing was built with the old names).
 7. **Build plan:** steps 2, 3 and 4a are reworked together as step 4b part 1 (all-team
@@ -282,7 +284,7 @@ built them (see Code); the game windows and opponents come in part 2.
    copies or mirrors of them, **unless their posts are irrelevant**. A copy counts if it
    posted in the last 30 days and most of its posts that have text score at least 1 for
    its team (image-only posts don't count against it). In its own team's feed always; in
-   the Pistons feed during the gameday window when that team is the opponent, like an
+   the Pistons feed during the gametime window when that team is the opponent, like an
    opponent writer. Found with Bluesky's search plus each team's own domain; handles live
    in the gitignored `accounts.local.toml`, never the repo. The league's own verified
    account goes to the general NBA feed (step 8). Checked Dec 2026: the NBA's account
@@ -441,13 +443,14 @@ Two windows, in each team's own local time (the Pistons': Eastern):
 
 | Window | When | What turns on |
 |---|---|---|
-| **Gameday** | 8am to midnight on a game day | The team's gameday accounts; the opponent's 3+ posts, team accounts, writers and gameday accounts |
-| **Gametime** | 1 hour before tipoff, for 6 hours | Everything from gameday, plus both teams' gametime accounts |
+| **Gameday** | 8am to midnight on a game day | The team's gameday accounts |
+| **Gametime** | 1 hour before tipoff, for 6 hours | Everything from gameday, plus the team's gametime accounts, and the opponent's side: its 3+ posts and its team, writer, gameday and gametime accounts |
 
 A late tipoff's gametime keeps going past midnight until its 6 hours are up; a post counts
-as in the gameday window if it's in either. Opposing fans' posts are allowed in: on game
-days a team's feed takes posts scoring 3+ **for the opponent, using the opponent's own
-words** (All-team matching, decision 2). Writers' and team accounts' posts are in every day.
+as in the gameday window if it's in either. Opposing fans' posts are allowed in: during
+gametime a team's feed takes posts scoring 3+ **for the opponent, using the opponent's own
+words** (All-team matching, decision 2), so the opponent's side arrives around the game
+itself rather than all day. Writers' and team accounts' posts are in every day.
 
 **Data source (settled): ESPN's public JSON** for the schedule, tipoff times and rosters.
 No key needed, but it's unofficial and can change without notice, so: **if a fetch fails,

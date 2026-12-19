@@ -205,8 +205,18 @@ def test_tier_posts_are_saved_only_in_their_windows(game_day):
 
 
 def test_pistons_feed_takes_both_fan_bases_during_the_game(game_day):
+    # The Lakers' side only during gametime (6pm to midnight Eastern): their gameday
+    # account's morning post stays out of the Pistons feed.
     assert rkeys(db.team_feed(game_day, "DET")) == [
-        "det-fan", "lal-fan", "lal-gt", "det-gt", "lal-gd", "det-gd"]
+        "det-fan", "lal-fan", "lal-gt", "det-gt", "det-gd"]
+
+
+def test_opponent_posts_before_gametime_stay_out(game_day, conn):
+    live = Live(windows=db.load_windows(conn, "2026-12-18", "2026-12-21"))
+    handle_message(conn, message("Lakers looking sharp", "did:plc:fan", "2026-12-19T18:00:00",
+                                 "lal-fan-afternoon"), live)
+    assert "lal-fan-afternoon" not in rkeys(db.team_feed(conn, "DET"))
+    assert "lal-fan-afternoon" in rkeys(db.team_feed(conn, "LAL"))
 
 
 def test_lakers_feed_uses_the_lakers_clock(game_day):
@@ -226,4 +236,4 @@ def test_feed_skips_deleted_posts_and_pages_back(game_day):
     db.mark_deleted(game_day, uri, "2026-12-20T05:00:00+00:00")
     first = db.team_feed(game_day, "DET", limit=2)
     assert rkeys(first) == ["lal-fan", "lal-gt"]
-    assert rkeys(db.team_feed(game_day, "DET", limit=2, before=first[-1][1])) == ["det-gt", "lal-gd"]
+    assert rkeys(db.team_feed(game_day, "DET", limit=2, before=first[-1][1])) == ["det-gt", "det-gd"]
