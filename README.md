@@ -595,6 +595,15 @@ when we get there):
   saved posts reach 3 for 1, 2, 3, 4+ teams). A tiered account's post stays in its team's
   feed regardless (owner's call, 2026-12-19: a Pistons beat writer's league roundup stays
   in the Pistons feed); the cap applies only to posts that get in on words.
+  **The hard case (owner, 2026-12-19), to dive into with data:** a post can name many
+  teams and players while being about one team ("Pistons trade targets: X from Atlanta,
+  Y from Utah..."). So the test is focus, not just a count: a post with one clear main
+  team stays in that team's feed; a post spread evenly over many teams, with no main
+  team, goes to the NBA feed. That second kind is also a good way to find what belongs
+  in the NBA feed. Measures to compare on hand-labeled saved posts: the main team's
+  share of all team points, its margin over the next team, whether the team's own name
+  (not just players) is there, and how many times each team is mentioned (the score
+  counts each phrase once, so repeats would be a separate count).
 
 So step 8 is the general NBA feed plus reviewing each team's words and cutoffs now that
 they're live: the other 29 teams' false-positive check (Raptors the dinosaurs, Cavs the
