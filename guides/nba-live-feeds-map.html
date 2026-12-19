@@ -153,7 +153,7 @@ td.new{border-left:3px solid var(--hot)}
 <body>
 <header><div class="wrap">
   <h1>nba-live-feeds, mapped</h1>
-  <p class="lede">A Bluesky feed of live Detroit Pistons chatter, built on an engine that scores all 30 NBA teams: what's built, how a post gets in, who gets in automatically, where the code lives and how the machines fit together. Drawn from the repo as of 19 Dec 2026, after step 4b part 1.</p>
+  <p class="lede">A Bluesky feed of live Detroit Pistons chatter, built on an engine that scores all 30 NBA teams: what's built, how a post gets in, who gets in automatically, where the code lives and how the machines fit together. Drawn from the repo as of 19 Dec 2026, step 4b part 2 (in review).</p>
   <div class="key">
     <span><i class="sw"></i>Built (in the repo)</span>
     <span><i class="sw p"></i>Planned, not built yet</span>
@@ -173,7 +173,7 @@ td.new{border-left:3px solid var(--hot)}
 
 <section id="v-plan">
   <div class="intro">
-    <div><h2>All 30 teams scored; the game windows next</h2><p>The listener reads every new Bluesky post, scores it for every NBA team and saves the ones about any team. Step 4 finishes the matching rules before anything goes live: tiers and all-team scoring are built; next, schedules and the game windows. Then the feed server, the Pi and publishing, and right after launch, a feed for every team.</p></div>
+    <div><h2>Matching rules done; the feed server next</h2><p>The listener reads every new Bluesky post, scores it for every NBA team and saves the ones about any team. Step 4 finishes the matching rules before anything goes live: tiers, all-team scoring and the game windows are built. Next, the feed server, the Pi and publishing, and right after launch, a feed for every team.</p></div>
     <div><p>Each step goes to a review branch first, is explained before it's built, and merges into <code>main</code> only after the owner approves. Steps are in order but have no dates.</p></div>
   </div>
 
@@ -256,18 +256,18 @@ td.new{border-left:3px solid var(--hot)}
       <text class="lab" x="226" y="152">edits are ignored:</text><text class="lab" x="226" y="168">a post keeps its first text</text>
       <text class="lab" x="796" y="152">under 3: dropped</text>
 
-      <rect class="box p" x="590" y="200" width="340" height="110" rx="8"/>
-      <text class="t pl" x="606" y="226">Step 4b part 2: opponents on game days</text>
+      <rect class="box" x="590" y="200" width="340" height="110" rx="8"/>
+      <text class="t" x="606" y="226">Opponents on game days</text>
       <text class="s" x="606" y="250">The opponent's own 3+ posts join the Pistons</text>
       <text class="s" x="606" y="268">feed, using its own words. Gameday and gametime</text>
       <text class="s" x="606" y="286">accounts (both teams) get in during their windows.</text>
-      <path class="ar p" d="M855 200V134" marker-end="url(#shp)"/>
-      <rect class="box p" x="400" y="200" width="150" height="110" rx="8"/>
-      <text class="t pl" x="416" y="226">Game windows</text>
+      <path class="ar" d="M855 200V134" marker-end="url(#sh)"/>
+      <rect class="box" x="400" y="200" width="150" height="110" rx="8"/>
+      <text class="t" x="416" y="226">Game windows</text>
       <text class="s" x="416" y="250">gameday 8am-midnight;</text>
       <text class="s" x="416" y="268">gametime from 1h</text>
       <text class="s" x="416" y="286">before tipoff, 6h</text>
-      <path class="ar p" d="M475 200V134" marker-end="url(#shp)"/>
+      <path class="ar" d="M475 200V134" marker-end="url(#sh)"/>
     </svg>
     <figcaption>One message at a time, in this order. The cursor (how far the stream has been read) is saved about once a minute and on shutdown; after a restart the listener resumes 5 seconds early, and posts it already has are skipped.</figcaption>
   </figure></div>
@@ -315,7 +315,7 @@ td.new{border-left:3px solid var(--hot)}
         <path class="ar" d="M260 36H310V120H356" marker-end="url(#th)"/>
         <path class="ar" d="M260 98H310"/><path class="ar" d="M260 160H310V120"/><path class="ar" d="M260 226H310V160"/>
       </svg>
-      <figcaption>Pins and blocks override the numbers when needed, per team. Until the game windows exist (step 4b part 2), only writers and team accounts are auto-in; the other two tiers are sorted and stored.</figcaption>
+      <figcaption>Pins and blocks override the numbers when needed, per team. Writers and team accounts are in every day; gameday and gametime accounts during their team's game windows, and the opponent's during a Pistons game.</figcaption>
     </figure></div>
     <div class="notes">
       <div class="note hot"><h3>Why 50% for writers</h3><p>Only beat writers reached it. The most dedicated fans topped out around 40%, and national NBA writers sit at 2-6%, so they stay word-only.</p></div>
@@ -358,8 +358,8 @@ td.new{border-left:3px solid var(--hot)}
       <text class="t" x="36" y="58">Jetstream</text><text class="s" x="36" y="78">Bluesky's public post stream</text><text class="s" x="36" y="96">one websocket, all posts</text>
       <rect class="box" x="20" y="140" width="220" height="80" rx="8"/>
       <text class="t" x="36" y="168">Bluesky public API</text><text class="s" x="36" y="188">profiles, posts, follows</text><text class="s" x="36" y="206">no login</text>
-      <rect class="box p" x="20" y="250" width="220" height="80" rx="8"/>
-      <text class="t pl" x="36" y="278">ESPN JSON · step 4b.2</text><text class="s" x="36" y="298">schedules, tipoffs, rosters</text><text class="s" x="36" y="316">keep last good data</text>
+      <rect class="box" x="20" y="250" width="220" height="80" rx="8"/>
+      <text class="t" x="36" y="278">ESPN public JSON</text><text class="s" x="36" y="298">schedules, tipoffs, rosters</text><text class="s" x="36" y="316">keep last good data</text>
       <rect class="box" x="20" y="400" width="220" height="110" rx="8"/>
       <text class="t" x="36" y="428">GitHub</text><text x="36" y="450">the public repo</text><text class="s" x="36" y="470">code only, no data</text><text class="s" x="36" y="490">scanned on every push</text>
       <!-- the pi -->
@@ -370,8 +370,8 @@ td.new{border-left:3px solid var(--hot)}
       <text x="364" y="110">listener · systemd service</text><text class="s" x="364" y="128">scores posts for all 30 teams</text>
       <rect class="inner" x="350" y="148" width="340" height="50" rx="6"/>
       <text x="364" y="170">tiers · systemd timer, Sundays</text><text class="s" x="364" y="188">re-sorts accounts per team</text>
-      <rect class="inner p" x="350" y="208" width="340" height="50" rx="6"/>
-      <text class="pl" x="364" y="230">ESPN fetch · daily · planned</text><text class="s" x="364" y="248">schedules, tipoffs, rosters</text>
+      <rect class="inner" x="350" y="208" width="340" height="50" rx="6"/>
+      <text x="364" y="230">games · systemd timer, 6am and noon ET</text><text class="s" x="364" y="248">schedules, each team's windows, rosters</text>
       <rect class="inner" x="350" y="268" width="340" height="62" rx="6"/>
       <text class="hl" x="364" y="292">feed.sqlite · WAL mode</text><text class="s" x="364" y="312">posts, teams, matches, accounts, tiers</text>
       <rect class="inner p" x="350" y="340" width="340" height="50" rx="6"/>
@@ -398,7 +398,7 @@ td.new{border-left:3px solid var(--hot)}
       <!-- arrows -->
       <path class="ar hot" d="M240 70H346" marker-end="url(#mhh)"/><text class="lab" x="250" y="62">websocket</text>
       <path class="ar" d="M240 180H346" marker-end="url(#mh)"/><text class="lab" x="250" y="172">weekly</text>
-      <path class="ar p" d="M240 290H300V233H346" marker-end="url(#mhp)"/><text class="lab" x="250" y="282">daily</text>
+      <path class="ar" d="M240 290H300V233H346" marker-end="url(#mh)"/><text class="lab" x="250" y="282">twice a day</text>
       <path class="ar" d="M240 455H300V500" /><text class="lab" x="250" y="447">git pull</text>
       <path class="ar hot" d="M520 138V264" marker-end="url(#mhh)"/>
       <path class="ar p" d="M710 395H796" marker-end="url(#mhp)"/><text class="lab" x="720" y="387">post URIs</text>
@@ -417,19 +417,19 @@ td.new{border-left:3px solid var(--hot)}
 
 <section id="v-data" hidden>
   <div class="intro">
-    <div><h2>The database: seven tables in one SQLite file</h2><p>Defined in plain SQL in <code>feed/schema.sql</code>; every read and write is in <code>feed/db.py</code>. Posts are kept forever for now: they're small, and howardDB wants the history.</p></div>
+    <div><h2>The database: ten tables in one SQLite file</h2><p>Defined in plain SQL in <code>feed/schema.sql</code>; every read and write is in <code>feed/db.py</code>. Posts are kept forever for now: they're small, and howardDB wants the history.</p></div>
     <div><p>howardDB will copy each table into <code>raw/domain=bluesky/source=nba_feed/dataset=&lt;table&gt;</code> and then <code>bronze_bluesky.brz_nba_feed__&lt;table&gt;</code> (accounts as a weekly snapshot), where they can meet NBA data in gold. The layout was replaced, not migrated, in step 4b.</p></div>
   </div>
   <div class="card"><div class="scroll"><table id="tables"></table></div></div>
   <div class="layers">
     <div class="layer"><h3>Deletes are respected</h3><p>When an author deletes a saved post, its text becomes NULL and <code>deleted_at</code> is set; the row stays so howardDB can see the flag and remove its copy. Open item: exactly how howardDB carries that through.</p></div>
     <div class="layer"><h3>Edits are ignored</h3><p>Bluesky added editing in December 2026. A saved post keeps its original text; edits are rare enough not to matter.</p></div>
-    <div class="layer"><h3>Tuning is a query</h3><p>One row per matched phrase in <code>post_matches</code> makes "which phrase lets in the most posts?" a GROUP BY. The red edge marks columns and tables new in step 4b part 1.</p></div>
+    <div class="layer"><h3>Tuning is a query</h3><p>One row per matched phrase in <code>post_matches</code> makes "which phrase lets in the most posts?" a GROUP BY. The red edge marks columns and tables new in step 4b part 2.</p></div>
   </div>
 </section>
 
 </div></main>
-<footer><div class="wrap">Sources: <code>README.md</code>, <code>TODO.md</code>, <code>rules/</code>, <code>feed/</code> and <code>tests/</code> in JakesEmporium/nba-live-feeds at step 4b part 1 (19 Dec 2026). Account names, the Pi's name and the tailnet are left out on purpose. Lives in the repo at <code>guides/nba-live-feeds-map.html</code>; update it when a step is built.</div></footer>
+<footer><div class="wrap">Sources: <code>README.md</code>, <code>TODO.md</code>, <code>rules/</code>, <code>feed/</code> and <code>tests/</code> in JakesEmporium/nba-live-feeds at step 4b part 2 (19 Dec 2026). Account names, the Pi's name and the tailnet are left out on purpose. Lives in the repo at <code>guides/nba-live-feeds-map.html</code>; update it when a step is built.</div></footer>
 
 <script>
 {
@@ -465,10 +465,10 @@ const steps=[
  ['4b.1','All 30 teams','done','Score every post for every team, with a rules file per team and tiers per team.',
   ['Shared game words plus a rules file per team: the Pistons\' by hand, the other 29 generated from ESPN with every call recorded.','Accents ignored; link cards and alt text scored; game words count only with a team point; posts linked to every team they mention.','A new schema (posts, post_teams, account_tiers); team accounts auto-in; per-team cutoffs.'],
   '64 tests pass; 0 of 37,052 random posts reach 3 for the Pistons.'],
- ['4b.2','Game windows','next','Open the Pistons feed up on game days.',
-  ['ESPN schedules for all 30 teams and a daily roster refresh.','Gameday window 8am-midnight Eastern, gametime from 1 hour before tipoff for 6 hours.','On game days the opponent\'s own 3+ posts and its tiered accounts join the Pistons feed.'],
-  'A test game day lets in both fan bases at the right times.'],
- ['5','Feed server','planned','Answer Bluesky\'s request for the feed with a list of post addresses.',
+ ['4b.2','Game windows','done','Open the Pistons feed up on game days.',
+  ['<code>feed/games.py</code>, twice a day: ESPN games from yesterday to a week ahead, and all 30 rosters into the database (traded players\' words move the same day).','Windows in each team\'s own time: gameday 8am-midnight, gametime from 1 hour before tipoff for 6 hours.','<code>db.team_feed</code>: on game days the opponent\'s 3+ posts and its tiered accounts join the Pistons feed.'],
+  '81 tests pass, including a made-up game day where both fan bases get in at the right times. In review.'],
+ ['5','Feed server','next','Answer Bluesky\'s request for the feed with a list of post addresses.',
   ['<code>getFeedSkeleton</code>: newest first, deleted posts skipped, paging with a cursor.','<code>/.well-known/did.json</code> and <code>describeFeedGenerator</code>.','A separate program from the listener, reading the same file.'],
   'The feed renders in a Bluesky app pointed at a test address.'],
  ['6','Pi setup','planned','Runs on its own and comes back after a reboot.',
@@ -544,7 +544,7 @@ draw();
 const groups=[['Beat writers','active ones',52,100,1],['Pistons creators','fan-made shows, blogs',29,36,0],['Most dedicated fans','top of the fan scan',33,40,0],['Regular fan posters','',13,25,0],['National NBA writers','cover all 30 teams',2,6,0]];
 $('groups').innerHTML=groups.map(([n,s,a,b,w])=>`<div class="row"><div class="lbl">${esc(n)}${s?`<small>${esc(s)}</small>`:''}</div><div class="track"><b class="${w?'w':''}" style="left:${a}%;width:${Math.max(b-a,1.5)}%" title="${a}-${b}%"></b></div></div>`).join('');
 $('axis').innerHTML=[0,10,25,50,75,100].map(x=>`<span style="left:${x}%">${x}%</span>`).join('');
-const bands=[['w','Writer','3','50%+ of posts, at least 5 Pistons posts. Every post auto-in, always.'],['','Gameday','8','25-50%, at least 10 Pistons posts. Auto-in 8am to midnight on game days, from step 4b.'],['','Gametime','5','10-25%, at least 10 Pistons posts. Auto-in from an hour before tipoff, from step 4b.'],['e','No tier','258','Words only. Includes 226 accounts found through shared follows; none qualified yet.']];
+const bands=[['w','Writer','3','50%+ of posts, at least 5 Pistons posts. Every post auto-in, always.'],['','Gameday','8','25-50%, at least 10 Pistons posts. Auto-in 8am to midnight on game days.'],['','Gametime','5','10-25%, at least 10 Pistons posts. Auto-in from an hour before tipoff.'],['e','No tier','258','Words only. Includes 226 accounts found through shared follows; none qualified yet.']];
 $('bands').innerHTML=bands.map(([c,h,n,p])=>`<div class="${c}"><b>${n}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
 
 // ---- repo tree ----
@@ -565,7 +565,7 @@ const repo=[
    ['teams/<CODE>.toml','The other 29 teams: names, cities, hashtags, coach, arena. Generated.'],
    ['players.toml','Player words set by hand (the Pistons). They follow a traded player.'],
    ['players.generated.toml','Everyone else\'s surnames, first names and nicknames. Generated.'],
-   ['rosters.toml','Which players are on which team, from ESPN. Generated; refreshed daily from part 2.'],
+   ['rosters.toml','Which players are on which team, from ESPN. Generated; the fallback until the games job saves today\'s rosters.'],
    ['nicknames.csv','Every nickname from the registry and the call made on it: 3, 1 or dropped, and why.'],
    ['name_calls.csv','Every generated name call and why, for review.']]],
   ['feed/','The feed\'s code.',0,[
@@ -573,11 +573,12 @@ const repo=[
    ['listener.py','Reads Jetstream, handles deletes, checks the author\'s tiers, scores for every team and saves. Reconnects and keeps its cursor.'],
    ['tiers.py','The weekly job: up to 3,000 accounts, read once each, sorted into tiers per team, logs a report.'],
    ['bsky.py','A small reader for Bluesky\'s public API: profiles, recent posts, follows, starter packs.'],
-   ['schema.sql','The seven tables, in plain SQL.'],
-   ['db.py','Every database read and write. Refuses a database from before step 4b.'],
-   ['games.py','Step 4b part 2: ESPN schedules and rosters, the two windows, opponents.',1],
+   ['schema.sql','The ten tables, in plain SQL.'],
+   ['db.py','Every database read and write, and team_feed(): what a team\'s feed shows. Refuses a database from before step 4b.'],
+   ['games.py','Twice a day: ESPN games and each team\'s two windows, and today\'s rosters. Keeps the last good data.'],
    ['server.py','Step 5: the feed server.',1]]],
-  ['tests/','pytest, 64 tests, no network.',0,[
+  ['tests/','pytest, 81 tests, no network.',0,[
+   ['test_games.py','Windows on each team\'s clock, late tipoffs, postponements, ESPN failures, rosters, and a made-up game day through the feed query.'],
    ['test_scoring.py','The 7 hand-scored posts and every Pistons rule, plus other teams, game words, cities, accents, link cards.'],
    ['test_db_listener.py','Saving with teams, replays, deletes, ignored edits, the cursor, writer and team posts, the old-database refusal.'],
    ['test_tiers.py','The cutoffs, up and down, quiet accounts, pins and blocks, shared follows, a tier per team, team accounts, per-team cutoffs.']]],
@@ -590,12 +591,15 @@ $('repo-tree').innerHTML=tree(repo);
 // ---- tables ----
 const tables=[
  ['posts','One row per saved post.',[['uri','the post\'s permanent address; the key, so replays save once'],['author_did, created_at, seen_at','who and when'],['text','NULL once the author deletes it'],['extra_text','link card title and description, image alt text; scored with the text',1],['is_reply, reply_root','threads'],['langs','what it was tagged'],['deleted_at','when the author deleted it']]],
- ['post_teams','Which teams each post is about.',[['uri, team, score','every team it scored 1+ for; a team\'s feed takes score 3+'],['via_tier','writer or team if that team\'s tier let it in']],1],
+ ['post_teams','Which teams each post is about.',[['uri, team, score','every team it scored 1+ for; a team\'s feed takes score 3+'],['via_tier','the tier that let it in for this team'],['game_id','the team\'s game, if it came during its windows',1]]],
  ['post_matches','One row per matched phrase per team.',[['uri, team, phrase, points','for tuning and for howardDB',1]]],
  ['state','Small values kept between runs.',[['key, value','the Jetstream cursor lives here']]],
  ['accounts','Every account the weekly job has checked.',[['did, handle','stored by DID; handle is the latest known'],['posts_30d, last_post_at','last 30 days; for the 90-day rule'],['found_via, checked_at','seed, team, pin, tier, saved_posts or follows']]],
  ['account_tiers','An account\'s tier for each team it posts about.',[['did, team, tier','team, writer, gameday, gametime or none'],['team_posts_30d, share','that team\'s posts and share'],['runs_below','for the two-week rule']],1],
- ['tier_changes','Every move up or down, for the weekly report and howardDB.',[['did, handle, team, old_tier, new_tier','the move',1],['share, team_posts_30d, reason, changed_at','why and when']]]];
+ ['tier_changes','Every move up or down, for the weekly report and howardDB.',[['did, handle, team, old_tier, new_tier','the move'],['share, team_posts_30d, reason, changed_at','why and when']]],
+ ['games','NBA games from ESPN, yesterday to a week ahead.',[['game_id, tipoff, time_known','ESPN\'s id; UTC'],['home, away, season_type, status','regular, play-in or playoffs; postponed games have no windows'],['fetched_at','when ESPN was last read']],1],
+ ['game_windows','Each team\'s two windows per game, in UTC.',[['game_id, team, opponent',''],['gameday_start, gameday_end','8am to midnight in the team\'s own time'],['gametime_start, gametime_end','1 hour before tipoff, for 6 hours']],1],
+ ['rosters','Today\'s rosters from ESPN; not copied to howardDB.',[['team, player, fetched_at','replace the committed snapshot once saved']],1]];
 $('tables').innerHTML='<tr><th>Table</th><th>Columns</th><th>What for</th></tr>'+tables.map(([t,d,cols,nw])=>cols.map(([c,w,cn],i)=>`<tr>${i?'<td></td>':`<td class="k${nw?' new':''}" rowspan="1">${esc(t)}<br><span style="font-family:Geist,system-ui;font-weight:400;color:var(--mute);font-size:13px;white-space:normal">${esc(d)}</span></td>`}<td class="k${cn?' new':''}">${esc(c)}</td><td>${esc(w)}</td></tr>`).join('')).join('');
 
 // ---- tabs ----

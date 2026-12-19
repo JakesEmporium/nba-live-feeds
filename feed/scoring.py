@@ -8,7 +8,8 @@ decides whether a post is scored at all.
 Where the points come from (all lowercase, accents removed):
   rules/shared.toml          threshold and game words
   rules/teams/<CODE>.toml    each team's own words (DET by hand, the rest generated)
-  rules/rosters.toml         which players are on which team
+  rules/rosters.toml         which players are on which team (the database's daily
+                             rosters replace it once feed/games.py has run)
   rules/players.toml         player words set by hand (the Pistons)
   rules/players.generated.toml   everyone else's player words
 """
@@ -57,7 +58,9 @@ def _words(table: dict) -> dict[str, int]:
     return out
 
 
-def load_rules(rules_dir: Path = RULES_DIR) -> Rules:
+def load_rules(rules_dir: Path = RULES_DIR, rosters: dict | None = None) -> Rules:
+    """Read the rules. `rosters` ({team: {"players": [...]}}, from db.load_rosters) replaces
+    the committed snapshot in rosters.toml when given."""
     shared = tomllib.loads((rules_dir / "shared.toml").read_text())
     phrases: dict[str, dict[str, int]] = {}
 
@@ -76,7 +79,8 @@ def load_rules(rules_dir: Path = RULES_DIR) -> Rules:
     # Player words follow the player to whichever team has him on its roster.
     players = tomllib.loads((rules_dir / "players.generated.toml").read_text())
     players.update(tomllib.loads((rules_dir / "players.toml").read_text()))  # hand wins
-    rosters = tomllib.loads((rules_dir / "rosters.toml").read_text())
+    if rosters is None:
+        rosters = tomllib.loads((rules_dir / "rosters.toml").read_text())
     for team, roster in rosters.items():
         if not isinstance(roster, dict):
             continue  # as_of

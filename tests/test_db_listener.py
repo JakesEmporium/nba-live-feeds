@@ -8,7 +8,7 @@ import json
 import pytest
 
 from feed import db
-from feed.listener import handle_message
+from feed.listener import Live, handle_message
 
 
 @pytest.fixture
@@ -116,7 +116,7 @@ def test_state_round_trip(conn):
 # --- Account tiers in the listener ------------------------------------------------------
 
 def test_writer_posts_are_saved_whatever_they_score(conn):
-    tiers = {"did:plc:example": {"DET": "writer"}}
+    tiers = Live(tiers={"did:plc:example": {"DET": "writer"}})
     handle_message(conn, message("New article up, link below", rkey="a"), tiers)
     handle_message(conn, message("Notas del partido", rkey="b", langs=("es",)), tiers)
     assert sorted(rows(conn, "SELECT team, score, via_tier FROM post_teams")) == [
@@ -124,25 +124,36 @@ def test_writer_posts_are_saved_whatever_they_score(conn):
 
 
 def test_team_accounts_are_auto_in(conn):
-    handle_message(conn, message("", rkey="a"), {"did:plc:example": {"BOS": "team"}})
+    handle_message(conn, message("", rkey="a"), Live(tiers={"did:plc:example": {"BOS": "team"}}))
     assert rows(conn, "SELECT team, via_tier FROM post_teams") == [("BOS", "team")]
 
 
 def test_tier_post_also_records_teams_it_scored_for(conn):
-    handle_message(conn, message("Knicks at Pistons tonight"), {"did:plc:example": {"DET": "writer"}})
+    handle_message(conn, message("Knicks at Pistons tonight"), Live(tiers={"did:plc:example": {"DET": "writer"}}))
     assert sorted(rows(conn, "SELECT team, score, via_tier FROM post_teams")) == [
         ("DET", 3, "writer"), ("NYK", 3, None)]
 
 
-def test_gameday_and_gametime_tiers_are_not_active_yet(conn):
+def test_gameday_and_gametime_tiers_are_off_without_a_game(conn):
     for tier in ("gameday", "gametime"):
-        handle_message(conn, message("New article up", rkey=tier), {"did:plc:example": {"DET": tier}})
+        handle_message(conn, message("New article up", rkey=tier), Live(tiers={"did:plc:example": {"DET": tier}}))
     assert rows(conn, "SELECT COUNT(*) FROM posts") == [(0,)]
 
 
 def test_posts_saved_on_words_have_no_tier(conn):
-    handle_message(conn, message("Pistons win"), {"did:plc:someone-else": {"DET": "writer"}})
+    handle_message(conn, message("Pistons win"), Live(tiers={"did:plc:someone-else": {"DET": "writer"}}))
     assert rows(conn, "SELECT via_tier FROM post_teams") == [(None,)]
+
+
+def test_part_1_database_gets_the_game_column(tmp_path):
+    path = tmp_path / "part1.sqlite"
+    old = db.sqlite3.connect(path)
+    old.execute("CREATE TABLE post_teams (uri TEXT, team TEXT, score INTEGER, via_tier TEXT,"
+                " PRIMARY KEY (uri, team))")
+    old.close()
+    c = db.connect(path)
+    assert "game_id" in {row[1] for row in c.execute("PRAGMA table_info(post_teams)")}
+    c.close()
 
 
 def test_old_database_is_refused(tmp_path):

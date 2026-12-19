@@ -6,7 +6,7 @@ published at launch, and the other teams' feeds and a general NBA feed follow (s
 
 Status: **building**. Listener steps 1 (connect), 2 (scoring), 3 (database) and 4a (account
 tiers) are done, and so is step 4b part 1 (all 30 teams: scoring, the new schema, per-team
-tiers). Next: step 4b part 2, the game windows. This file records
+tiers). Step 4b part 2 (games, game windows, opponents) is built and in review. This file records
 the decisions made so far, so they don't depend on any one chat session.
 
 ## How it fits together
@@ -42,6 +42,7 @@ feed/                 the feed's code
   schema.sql          the database tables, in plain SQL
   db.py               every database read and write
   tiers.py            weekly job: sorts accounts into tiers for each team
+  games.py            twice-daily job: ESPN games, each team's windows, today's rosters
   bsky.py             reads Bluesky's public API (profiles, recent posts, follows)
   (later)             server.py
 rules/                the word lists and points: edit words here, not in code
@@ -77,7 +78,12 @@ requirements-dev.txt  extra tools for development only (pytest, wordfreq)
 | One pattern | All teams' phrases go into one regular expression built as a tree of shared beginnings | About 0.03 ms a post for all 30 teams, so the Pi keeps up easily |
 | Text scored | The post's text plus its link card title and description and image alt text | "New column 👇" with a card about the Pistons gets in |
 | Languages | Score posts tagged English or untagged; skip others | Cuts most of the stream cheaply |
-| Rosters (snapshot) | `rules/rosters.toml`, all 30 teams from ESPN on 2026-12-19 | Step 4b part 2 refreshes it daily. ESPN's formal names need aliases ("Ronald Holland II" = "Ron Holland"); suffixes like II and Jr. are dropped automatically |
+| Rosters | Today's rosters from ESPN, saved in the database by `feed/games.py`; the committed `rules/rosters.toml` snapshot is the fallback until the first run | The Pi runs from a git checkout, so it never edits committed files. A traded player's words move the same day; a new signing scores on his full name until the generator is re-run. ESPN's formal names need aliases ("Ronald Holland II" = "Ron Holland"); suffixes like II and Jr. are dropped automatically |
+| Games | `feed/games.py`, about 6am and noon Eastern: ESPN's scoreboard from yesterday to a week ahead (9 requests) and the 30 rosters | Before any window opens, and again for changed tipoffs or postponements |
+| Which games | Regular season (NBA Cup included), play-in, playoffs. Not preseason or the All-Star Game. Postponed and cancelled games have no windows | |
+| Windows | Worked out per team in its own time zone and saved as UTC; a gameday or gametime account counts during either team's windows for the game, and each feed then uses its own team's clock | The Lakers' feed uses Pacific time; the Pistons' feed still Eastern |
+| Game tag | `post_teams.game_id`: the team's game, when a post came during its windows | The feed query finds opponent posts by game |
+| Feed query | `db.team_feed`, written and tested now; step 5 serves it | Step 4b's "done when" (a test game day) is checked against the real query |
 | Tests | pytest, dev-only | Tests read as plain "this post should score 3"; the Pi doesn't need it |
 | Teams per post | `post_teams`: one row per team a saved post scored 1+ for (or whose tier let it in), with its score | A team's feed is one simple query; low scores kept for analysis |
 | Matched phrases | Their own table, `post_matches` (one row per team and phrase) | Easy SQL for tuning ("which phrase lets in the most posts?") and clean for howardDB |
@@ -91,7 +97,7 @@ requirements-dev.txt  extra tools for development only (pytest, wordfreq)
 | Database file | `data/feed.sqlite` by default; set `FEED_DB` to move it | `data/` is ignored by git; the Pi's location is picked in hosting |
 | Keeping posts | Forever, for now | Small, and howardDB wants the history |
 | Account tiers | Weekly job `feed/tiers.py`, separate from the listener; default cutoffs in `rules/shared.toml`, a team's own in its file | The listener stays simple; a slow or failed weekly run never stops live posts |
-| Tier reload | The listener re-reads tiers from the database every 10 minutes | A weekly change takes effect without a restart |
+| Reloads | The listener re-reads tiers, game windows and rosters from the database every 10 minutes (rebuilding the rules only when rosters change) | Changes take effect without a restart |
 | Tier posts | Saved whatever they score or whatever language, marked `via_tier` on that team's `post_teams` row; their real score is kept | Shows later how many would have got in on words alone |
 | Accounts checked | At most 3,000 a run, each read once and scored for every team: pins, seeds and team accounts, accounts already in a tier, frequent authors in the database, then accounts followed by (or in starter packs of) 2+ team/writer/gameday accounts | One read per account however many teams it covers; stays well inside Bluesky's limits |
 | Seeds, pins, team accounts, blocks | Gitignored `accounts.local.toml`, per team; `accounts.local.example.toml` shows the shape | No account names in the repo |
@@ -125,6 +131,12 @@ first run, list a few starting accounts in `accounts.local.toml`:
 ```sh
 cp accounts.local.example.toml accounts.local.toml   # then put real handles in it
 .venv/bin/python -m feed.tiers
+```
+
+The games job (on the Pi a systemd timer will run it about 6am and noon Eastern):
+
+```sh
+.venv/bin/python -m feed.games
 ```
 
 After pulling changes that touch `requirements.txt`, run the `pip install` line again.
@@ -167,6 +179,17 @@ To run the tests (development machines only):
 - Real run (scratch database, not committed): 274 accounts checked in a few minutes, no
   errors. Result: 3 writers, 8 gameday, 5 gametime; the shares match the December
   analysis. 226 accounts found through shared follows; none qualified yet.
+
+### Checks of the game windows (2026-12-19, step 4b part 2)
+
+- 81 tests pass, with ESPN faked: each team's windows on its own clock, late tipoffs past
+  midnight, postponements, preseason and All-Star skipped, last good data kept when ESPN
+  fails or sends an odd roster, traded players' words moving with the roster, and a made-up
+  Pistons-Lakers game day where both fan bases get in at the right times (and the Lakers'
+  feed uses Pacific time).
+- Real run against ESPN (scratch database): 62 games and all 30 rosters in about 10
+  seconds; the Pistons' windows matched their schedule (Cavaliers tonight, at Boston
+  Sunday). The listener then ran with them, saving posts for several teams.
 
 ### Checks of all-team matching (2026-12-19, step 4b part 1)
 
@@ -409,42 +432,28 @@ a gametime account for another team. The cutoffs above are every team's starting
   the scan of 331 nearby accounts, listed in `accounts.local.toml`.
 - **No account names in the repo.** Who is in which tier lives in the database and in
   analysis done outside the repo; the repo holds only the decisions and percentages.
-- Until the game windows arrive (step 4b part 2), only the team and writer tiers are
-  active; gameday and gametime accounts are sorted and stored but not yet auto-in.
+- Team and writer accounts are always auto-in; gameday and gametime accounts during their
+  team's game windows (see Game windows).
 
-### Game windows (settled)
+### Game windows (settled; built in step 4b part 2)
 
-Two windows, in Detroit time (Eastern):
+Two windows, in each team's own local time (the Pistons': Eastern):
 
 | Window | When | What turns on |
 |---|---|---|
-| **Gameday** | 8am to midnight on a game day | Gameday-tier accounts auto-in; opponent signals count |
-| **Gametime** | 1 hour before tipoff, for 6 hours | Everything from gameday, plus gametime-tier accounts auto-in |
+| **Gameday** | 8am to midnight on a game day | The team's gameday accounts; the opponent's 3+ posts, team accounts, writers and gameday accounts |
+| **Gametime** | 1 hour before tipoff, for 6 hours | Everything from gameday, plus both teams' gametime accounts |
 
 A late tipoff's gametime keeps going past midnight until its 6 hours are up; a post counts
-as in a window if it's in either. During the gameday window, opponent signals count:
+as in the gameday window if it's in either. Opposing fans' posts are allowed in: on game
+days a team's feed takes posts scoring 3+ **for the opponent, using the opponent's own
+words** (All-team matching, decision 2). Writers' and team accounts' posts are in every day.
 
-| Opponent signal | Points |
-|---|---|
-| City + team name ("Miami Heat") | 3 |
-| Player full name | 3 |
-| Team name alone ("Heat") | 1 |
-| Player first or last name only | 1 |
-
-Opposing fans' posts are allowed in.
-
-Opponent team terms (city, team name, generated hashtags) come from ESPN's team data, not
-hand lists. Fan hashtags like `#HeatCulture` could be an optional hand list later.
-
-**Data source (settled): ESPN's public JSON** for the schedule, tipoff times and both
-rosters. No key needed, but it's unofficial and can change without notice, so: **if a fetch
-fails, keep the last good data** and log a warning. Confirmed working 2026-12-17: the Pistons
-roster (18 players, with injury entries) and the full schedule (82 games, tipoff times in UTC,
-home/away) both answered.
-
-**Before every game**, refresh both rosters (Pistons and opponent) in the same step that
-fetches the opponent and tipoff time, early enough to cover the gameday window (8am).
-Traded players' names and roster nicknames turn off; new ones turn on.
+**Data source (settled): ESPN's public JSON** for the schedule, tipoff times and rosters.
+No key needed, but it's unofficial and can change without notice, so: **if a fetch fails,
+keep the last good data** and log a warning. `feed/games.py` reads the scoreboard from
+yesterday to a week ahead and all 30 rosters about 6am and noon Eastern, before any
+gameday window opens. Traded players' words move to their new team the same day.
 
 ## Open items
 
@@ -459,13 +468,11 @@ Traded players' names and roster nicknames turn off; new ones turn on.
   the plan picks how reports reach the owner.
 
 - The per-team calibration report (decision 8): not built yet; it's only useful after the
-  1-2 week warm-up, so it comes with or after step 4b part 2.
+  1-2 week warm-up of real data, so it comes once the listener runs on the Pi.
 - Team accounts: find each team's official account and copies (Bluesky search plus the
   team's own domain) and list them in `accounts.local.toml`.
 
-Next: step 4b part 2 (see All-team matching): ESPN schedules for all 30 teams, a daily
-roster refresh (so trades take effect without re-running the generator), the two game
-windows, and opponent posts and tiers on game days.
+Next: step 5, the feed server (serving `db.team_feed`), after step 4b part 2 is reviewed.
 
 ## At launch
 

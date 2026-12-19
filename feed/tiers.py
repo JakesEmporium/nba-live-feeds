@@ -41,7 +41,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from feed import bsky, db
-from feed.scoring import RULES, THRESHOLD, post_text, score
+from feed import scoring
+from feed.scoring import RULES, post_text, score
 
 log = logging.getLogger("tiers")
 
@@ -196,19 +197,19 @@ class Check:
     newest: str | None = None
 
 
-def check_account(api, did: str, since: str) -> Check:
+def check_account(api, did: str, since: str, rules=RULES) -> Check:
     """Read an account's recent posts once and score each for every team."""
     records = api.recent_posts(did, since)
     check = Check(posts=len(records))
     for record in records:
         text, extra = post_text(record)
         full = (text + "\n" + extra).strip()
-        scores = score(full)
+        scores = score(full, rules)
         if full:
             check.with_text += 1
         for team, team_score in scores.items():
             check.mentions[team] += 1
-            if team_score.points >= THRESHOLD:
+            if team_score.points >= rules.threshold:
                 check.team_posts[team] += 1
     check.newest = max((r.get("createdAt", "") for r in records), default=None)
     return check
@@ -259,13 +260,17 @@ def run(conn: sqlite3.Connection, api=bsky, local: dict | None = None,
         for did in dids(entry["seed"]):
             local_dids.setdefault(did, "seed")
 
+    # Score with today's rosters from ESPN when feed/games.py has saved them.
+    rosters = db.load_rosters(conn)
+    rules = scoring.load_rules(rosters=rosters) if rosters else RULES
+
     candidates = gather_candidates(conn, api, local_dids, since, settings.max_accounts_per_run)
     handles = {p["did"]: p["handle"] for p in api.profiles(list(candidates))}
 
     changes = []
     for did, via in candidates.items():
         try:
-            check = check_account(api, did, since)
+            check = check_account(api, did, since, rules)
         except Exception as exc:
             log.warning("couldn't read posts for %s: %s", handles.get(did, did), exc)
             continue

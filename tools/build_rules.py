@@ -42,12 +42,11 @@ except ImportError:
 
 ROOT = Path(__file__).resolve().parent.parent
 RULES = ROOT / "rules"
+sys.path.insert(0, str(ROOT))
+from feed.games import ESPN_CODES  # noqa: E402  (ESPN's abbreviations -> our codes)
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams"
 
 HAND_TEAM = "DET"  # the Pistons' team file is set by hand
-
-# ESPN's abbreviations, where they differ from the usual three-letter codes.
-ESPN_CODES = {"GS": "GSW", "NO": "NOP", "NY": "NYK", "SA": "SAS", "UTAH": "UTA", "WSH": "WAS"}
 
 # Zipf scale: about 1 = once per billion words, 3 = once per million, 5 = once per 10,000.
 UNIQUE_BELOW = 3.0        # a last name rarer than this means the player (3 points)

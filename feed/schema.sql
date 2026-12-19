@@ -27,8 +27,10 @@ CREATE TABLE IF NOT EXISTS post_teams (
     uri       TEXT NOT NULL REFERENCES posts(uri),
     team      TEXT NOT NULL,         -- DET, BOS, ...
     score     INTEGER NOT NULL,
-    via_tier  TEXT,                  -- 'writer' or 'team' if the author's tier for this
-                                     -- team let it in; NULL if it's here on its score
+    via_tier  TEXT,                  -- the tier ('team', 'writer', 'gameday', 'gametime') that
+                                     -- let it in for this team; NULL if it's here on its score
+    game_id   TEXT,                  -- this team's game, if the post came during its windows
+                                     -- (either team's, so the feed query can pick)
     PRIMARY KEY (uri, team)
 );
 
@@ -81,4 +83,40 @@ CREATE TABLE IF NOT EXISTS tier_changes (
     team_posts_30d  INTEGER,
     reason          TEXT,
     changed_at      TEXT NOT NULL
+);
+
+-- NBA games from ESPN (feed/games.py), from yesterday to a week ahead, kept afterwards.
+CREATE TABLE IF NOT EXISTS games (
+    game_id      TEXT PRIMARY KEY,   -- ESPN's game id
+    tipoff       TEXT NOT NULL,      -- UTC ISO 8601
+    time_known   INTEGER NOT NULL,   -- 0 while ESPN has only the date
+    home         TEXT NOT NULL,
+    away         TEXT NOT NULL,
+    season_type  TEXT NOT NULL,      -- regular, play-in or playoffs
+    status       TEXT NOT NULL,      -- ESPN's, e.g. STATUS_SCHEDULED, STATUS_POSTPONED
+    fetched_at   TEXT NOT NULL
+);
+
+-- Each team's two windows for each game, in UTC (worked out in the team's own time zone).
+-- None for postponed or cancelled games.
+CREATE TABLE IF NOT EXISTS game_windows (
+    game_id         TEXT NOT NULL REFERENCES games(game_id),
+    team            TEXT NOT NULL,
+    opponent        TEXT NOT NULL,
+    gameday_start   TEXT NOT NULL,   -- 8am local on game day
+    gameday_end     TEXT NOT NULL,   -- midnight local
+    gametime_start  TEXT,            -- 1 hour before tipoff; NULL until the time is known
+    gametime_end    TEXT,            -- 6 hours after that
+    PRIMARY KEY (game_id, team)
+);
+
+CREATE INDEX IF NOT EXISTS game_windows_by_end ON game_windows (gameday_end);
+
+-- Today's rosters from ESPN (feed/games.py). When present, these replace the committed
+-- snapshot in rules/rosters.toml, so a traded player's words move with him that day.
+CREATE TABLE IF NOT EXISTS rosters (
+    team        TEXT NOT NULL,
+    player      TEXT NOT NULL,       -- as ESPN writes it
+    fetched_at  TEXT NOT NULL,
+    PRIMARY KEY (team, player)
 );

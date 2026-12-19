@@ -27,8 +27,18 @@ def connect(path: Path = DEFAULT_DB) -> sqlite3.Connection:
     # If the other program is mid-write, wait up to 5 seconds instead of failing.
     conn.execute("PRAGMA busy_timeout = 5000")
     conn.execute("PRAGMA foreign_keys = ON")
+    _add_missing_columns(conn)
     conn.executescript(SCHEMA_PATH.read_text())
     return conn
+
+
+def _add_missing_columns(conn: sqlite3.Connection) -> None:
+    """Bring a step 4b part 1 database up to date (CREATE TABLE IF NOT EXISTS doesn't add
+    columns to a table that already exists)."""
+    existing = {row[1] for row in conn.execute("PRAGMA table_info(post_teams)")}
+    if existing and "game_id" not in existing:
+        with conn:
+            conn.execute("ALTER TABLE post_teams ADD COLUMN game_id TEXT")
 
 
 def _refuse_old_layout(conn: sqlite3.Connection, path: Path) -> None:
@@ -46,13 +56,16 @@ def _refuse_old_layout(conn: sqlite3.Connection, path: Path) -> None:
         )
 
 
-def save_post(conn: sqlite3.Connection, post: dict, scores: dict, via: dict[str, str]) -> bool:
+def save_post(conn: sqlite3.Connection, post: dict, scores: dict, via: dict[str, str],
+              games: dict[str, str] | None = None) -> bool:
     """Save a post, the teams it's about and its matched phrases.
 
     `post` has the keys of the posts table (except deleted_at). `scores` is
     {team: TeamScore} from scoring.score; `via` is {team: tier} for the teams whose
-    tier let it in. Returns False if the post was already saved.
+    tier let it in; `games` is {team: game_id} for teams whose game windows it came in.
+    Returns False if the post was already saved.
     """
+    games = games or {}
     with conn:  # one transaction: the post, its teams and its matches are saved together
         cur = conn.execute(
             """
@@ -70,8 +83,9 @@ def save_post(conn: sqlite3.Connection, post: dict, scores: dict, via: dict[str,
         uri = post["uri"]
         teams = sorted(set(scores) | set(via))
         conn.executemany(
-            "INSERT INTO post_teams (uri, team, score, via_tier) VALUES (?, ?, ?, ?)",
-            [(uri, t, scores[t].points if t in scores else 0, via.get(t)) for t in teams],
+            "INSERT INTO post_teams (uri, team, score, via_tier, game_id) VALUES (?, ?, ?, ?, ?)",
+            [(uri, t, scores[t].points if t in scores else 0, via.get(t), games.get(t))
+             for t in teams],
         )
         conn.executemany(
             "INSERT INTO post_matches (uri, team, phrase, points) VALUES (?, ?, ?, ?)",
@@ -216,3 +230,110 @@ def frequent_authors(conn: sqlite3.Connection, since: str, limit: int) -> list[s
         (since, limit),
     )
     return [row[0] for row in rows]
+
+
+# --- Games, windows and rosters (feed/games.py) -----------------------------------------
+
+def save_game(conn: sqlite3.Connection, game: dict, windows: list[dict], fetched_at: str) -> None:
+    """Insert or update one game and replace its windows (none if it's postponed)."""
+    with conn:
+        conn.execute(
+            """
+            INSERT INTO games
+                (game_id, tipoff, time_known, home, away, season_type, status, fetched_at)
+            VALUES
+                (:game_id, :tipoff, :time_known, :home, :away, :season_type, :status, :fetched_at)
+            ON CONFLICT (game_id) DO UPDATE SET
+                tipoff = excluded.tipoff, time_known = excluded.time_known,
+                home = excluded.home, away = excluded.away,
+                season_type = excluded.season_type, status = excluded.status,
+                fetched_at = excluded.fetched_at
+            """,
+            {**game, "fetched_at": fetched_at},
+        )
+        conn.execute("DELETE FROM game_windows WHERE game_id = ?", (game["game_id"],))
+        conn.executemany(
+            """
+            INSERT INTO game_windows
+                (game_id, team, opponent, gameday_start, gameday_end, gametime_start, gametime_end)
+            VALUES
+                (:game_id, :team, :opponent, :gameday_start, :gameday_end, :gametime_start,
+                 :gametime_end)
+            """,
+            windows,
+        )
+
+
+def load_windows(conn: sqlite3.Connection, since: str, until: str) -> list[dict]:
+    """Game windows that overlap the time from `since` to `until` (UTC ISO 8601)."""
+    return _rows(
+        conn,
+        """
+        SELECT * FROM game_windows
+        WHERE MAX(gameday_end, COALESCE(gametime_end, '')) > ? AND gameday_start < ?
+        """,
+        (since, until),
+    )
+
+
+def save_roster(conn: sqlite3.Connection, team: str, players: list[str], fetched_at: str) -> None:
+    """Replace one team's roster."""
+    with conn:
+        conn.execute("DELETE FROM rosters WHERE team = ?", (team,))
+        conn.executemany(
+            "INSERT INTO rosters (team, player, fetched_at) VALUES (?, ?, ?)",
+            [(team, player, fetched_at) for player in players],
+        )
+
+
+def load_rosters(conn: sqlite3.Connection) -> dict[str, dict] | None:
+    """{team: {"players": [...]}} from ESPN's daily rosters, or None until there are any.
+
+    The shape matches rules/rosters.toml, so scoring.load_rules can use either.
+    """
+    rosters: dict[str, dict] = {}
+    for team, player in conn.execute("SELECT team, player FROM rosters ORDER BY team, player"):
+        rosters.setdefault(team, {"players": []})["players"].append(player)
+    return rosters or None
+
+
+# --- What a team's feed shows ------------------------------------------------------------
+
+def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: int = 50,
+              before: str | None = None) -> list[tuple[str, str]]:
+    """A team's feed, newest first: [(uri, seen_at)]. Deleted posts are skipped.
+
+    In, always: posts scoring `threshold`+ for the team, and posts from its team
+    accounts and writers. During the team's own windows for a game (in its own time):
+    its gameday accounts (gameday window) and gametime accounts (gametime window); and the
+    opponent's posts scoring `threshold`+, its team accounts, writers and gameday accounts
+    (gameday window), and its gametime accounts (gametime window). The gameday window
+    includes the gametime window, so a late game runs past midnight.
+
+    `before` is a seen_at to page back from (the step 5 feed server's cursor).
+    """
+    in_gametime = "(p.seen_at >= w.gametime_start AND p.seen_at < w.gametime_end)"
+    in_gameday = f"((p.seen_at >= w.gameday_start AND p.seen_at < w.gameday_end) OR {in_gametime})"
+    rows = conn.execute(
+        f"""
+        SELECT DISTINCT p.uri, p.seen_at
+        FROM posts AS p
+        JOIN post_teams AS t ON t.uri = p.uri
+        LEFT JOIN game_windows AS w ON w.game_id = t.game_id AND w.team = :team
+        WHERE p.deleted_at IS NULL
+          AND (:before IS NULL OR p.seen_at < :before)
+          AND (
+                (t.team = :team AND (t.score >= :threshold OR t.via_tier IN ('team', 'writer')))
+             OR (t.team = :team AND t.via_tier = 'gameday' AND {in_gameday})
+             OR (t.team = :team AND t.via_tier = 'gametime' AND {in_gametime})
+             OR (t.team = w.opponent
+                 AND (t.score >= :threshold OR t.via_tier IN ('team', 'writer', 'gameday'))
+                 AND {in_gameday})
+             OR (t.team = w.opponent AND t.via_tier = 'gametime' AND {in_gametime})
+          )
+        ORDER BY p.seen_at DESC, p.uri DESC
+        LIMIT :limit
+        """,
+        {"team": team, "threshold": threshold, "limit": limit, "before": before},
+    )
+    return rows.fetchall()
