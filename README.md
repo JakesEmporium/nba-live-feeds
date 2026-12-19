@@ -195,6 +195,19 @@ The words and points below are kept in `feed/rules.toml`, which is what the code
 Settled: **bball paul = 3, permanent** (stays even if Paul Reed leaves). **Woo = 1** and
 **Red Velvet = 1**, roster nicknames (both words have common other meanings).
 
+**Nickname registry (settled 2026-12-19): once a season, at the start of the playoffs.**
+A one-time read of Basketball Reference's nicknames list, never a fetch the Pi repeats:
+it isn't an official data feed, it limits automated requests, and nicknames change
+slowly. Each time:
+
+1. Keep only nicknames of players on current rosters.
+2. Suggest points: 3 for nicknames unique to the player, 1 for everyday words ("Joker"),
+   dropped for old or media-only ones fans don't post.
+3. The owner approves the list; approved nicknames go into the rules as roster nicknames,
+   so they switch off when a player leaves the team.
+
+New nicknames between registries can come from the trend analysis (see Later).
+
 ### Word analysis (Dec 2026)
 
 Compared 2,758 Pistons-group posts (8 creators' posts this season + 350 fan replies) with
