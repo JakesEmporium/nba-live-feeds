@@ -21,7 +21,8 @@ Funnel. Steps 1-7 are done:
 
 **Now (first week):** watch the feeds and collect "Show less" taps; see
 how the 5-point scale holds up ("Scoring since 2026-12-19"); run the 9-day model trial
-(2026-12-20 to 28, review 12-29; see "The 9-day trial"). **Then:** the moderation plan (about 2026-12-26), the general NBA feed and
+(2026-12-20 to 28, review 12-29; see "The 9-day trial"), and collect near misses to read at
+the review ("Near misses"). **Then:** the moderation plan (about 2026-12-26), the general NBA feed and
 each team's review (step 8), and the one-month review (about 2027-01-19).
 
 This file records the decisions made so far, so they don't depend on any one chat session.
@@ -85,7 +86,8 @@ tools/
   label_report.py     what the model check takes out of each feed and lets in
   near_misses.py      posts that came one point short of being saved, per team
   pii_scan.sh         the personal-info check
-tests/                pytest tests (scoring; database and listener; tiers; games; server; publishing)
+tests/                pytest tests (scoring; database and listener; tiers; games; server; publishing;
+                      the model check and labels; rescoring)
 accounts.local.example.toml  shape of the private seed/pin/team/block file (fake handles)
 feed.env.example      shape of the private feed server settings (fake hostname and DID)
 requirements.txt      exact library versions the feed needs
@@ -299,6 +301,10 @@ Jetstream → listener → feed's SQLite ──(howardDB ingest, read-only)─�
   | post-and-team links (step 4b) | `…/dataset=post_teams` | `brz_nba_feed__post_teams` |
   | accounts (tiers per team), **weekly snapshot** so tier history is kept | `…/dataset=accounts/fetched_at=…` | `brz_nba_feed__accounts` |
   | tier_changes (already a history) | `…/dataset=tier_changes` | `brz_nba_feed__tier_changes` |
+
+  Added since launch, **not decided** whether howardDB copies them: `post_labels` (the
+  model check's labels, by model), `score_changes` (re-scored posts) and `near_misses`
+  (see Open items).
 
   Not copied: `state` (the listener's cursor) and the ESPN games and rosters, which
   howardDB fetches from ESPN itself into its `nba` domain. The `accounts` table holds

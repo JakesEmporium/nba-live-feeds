@@ -254,14 +254,14 @@ td.new{border-left:3px solid var(--hot)}
       <path class="ar hot" d="M475 40V18H1095V36" marker-end="url(#shh)"/><text class="lab" x="560" y="14">writer or team account: saved whatever it scores or its language, marked via_tier</text>
 
       <text class="lab" x="226" y="152">edits are ignored:</text><text class="lab" x="226" y="168">a post keeps its first text</text>
-      <text class="lab" x="796" y="152">under 3: dropped</text><text class="lab" x="1026" y="152">the feed then needs 5, or 3</text><text class="lab" x="1026" y="168">with a tier; the model check</text><text class="lab" x="1026" y="184">labels what it shows</text>
+      <text class="lab" x="796" y="152">2 with a team word:</text><text class="lab" x="796" y="168">near_misses,</text><text class="lab" x="796" y="184">else dropped</text><text class="lab" x="1026" y="152">the feed then needs 5, or 3</text><text class="lab" x="1026" y="168">with a tier; the model check</text><text class="lab" x="1026" y="184">labels what it shows</text>
 
       <rect class="box" x="590" y="200" width="340" height="110" rx="8"/>
       <text class="t" x="606" y="226">Opponents on game days</text>
       <text class="s" x="606" y="250">At gametime, the opponent's own posts and its</text>
       <text class="s" x="606" y="268">tiered accounts join the Pistons feed. Pistons</text>
       <text class="s" x="606" y="286">gameday accounts are in from 8am.</text>
-      <path class="ar" d="M855 200V134" marker-end="url(#sh)"/>
+      <path class="ar" d="M915 200V134" marker-end="url(#sh)"/>
       <rect class="box" x="400" y="200" width="150" height="110" rx="8"/>
       <text class="t" x="416" y="226">Game windows</text>
       <text class="s" x="416" y="250">gameday 8am-midnight;</text>
@@ -425,7 +425,7 @@ td.new{border-left:3px solid var(--hot)}
 
 <section id="v-data" hidden>
   <div class="intro">
-    <div><h2>The database: twelve tables in one SQLite file</h2><p>Defined in plain SQL in <code>feed/schema.sql</code>; every read and write is in <code>feed/db.py</code>. Posts are kept forever for now: they're small, and howardDB wants the history.</p></div>
+    <div><h2>The database: thirteen tables in one SQLite file</h2><p>Defined in plain SQL in <code>feed/schema.sql</code>; every read and write is in <code>feed/db.py</code>. Posts are kept forever for now: they're small, and howardDB wants the history.</p></div>
     <div><p>howardDB will copy each table into <code>raw/domain=bluesky/source=nba_feed/dataset=&lt;table&gt;</code> and then <code>bronze_bluesky.brz_nba_feed__&lt;table&gt;</code> (accounts as a weekly snapshot), where they can meet NBA data in gold. The layout was replaced, not migrated, in step 4b.</p></div>
   </div>
   <div class="card"><div class="scroll"><table id="tables"></table></div></div>
@@ -437,7 +437,7 @@ td.new{border-left:3px solid var(--hot)}
 </section>
 
 </div></main>
-<footer><div class="wrap">Sources: <code>README.md</code>, <code>TODO.md</code>, <code>rules/</code>, <code>feed/</code> and <code>tests/</code> in JakesEmporium/nba-live-feeds on 20 Dec 2026, after the model check and the start of the 9-day trial. Account names, the Pi's name and the tailnet are left out on purpose. Lives in the repo at <code>guides/nba-live-feeds-map.html</code>; update it when a step is built.</div></footer>
+<footer><div class="wrap">Sources: <code>README.md</code>, <code>TODO.md</code>, <code>rules/</code>, <code>feed/</code> and <code>tests/</code> in JakesEmporium/nba-live-feeds on 20 Dec 2026, after the model check, near misses and the start of the 9-day trial. Account names, the Pi's name and the tailnet are left out on purpose. Lives in the repo at <code>guides/nba-live-feeds-map.html</code>; update it when a step is built.</div></footer>
 
 <script>
 {
@@ -486,8 +486,8 @@ const steps=[
   ['Tailscale Funnel gives the Pi public HTTPS as <code>nba-feeds.&lt;tailnet&gt;.ts.net</code>; only the feed server is exposed.','<code>tools/publish_feeds.py</code>: dry run first, then one <code>app.bsky.feed.generator</code> record per team (titled "Detroit Pistons", "not affiliated with the NBA"), Pistons first. Re-running updates them in place, so the server can move later.','"Show more / Show less like this" on: each tap is kept (not who tapped) in <code>feedback.sqlite</code>, with a report for the moderation review.','Set a reminder for one month after launch to review and tune.'],
   'Live 2026-12-19: all 30 feeds show up in the Bluesky app.'],
  ['Tune','After launch','next','Tighten what the first day let in, then let a small model judge what words can\'t.',
-  ['<b>5-point scale</b> (19 Dec): a stranger\'s post needs 5 points, an account with a tier for the team 3. Holds keep ads, weak matches (only common names) and crowded posts (everyone\'s scores) below 3. Words in links don\'t count. A new <b>regular</b> tier: steady fans whose posts need 3, not 5.','<b>Replies</b> count only if the thread\'s first post is in the same feed.','<b>The model check</b> (19 Dec, on trial): Qwen 3.5 4B in Ollama on the mini PC labels each post scoring 3+ (<code>main</code>, <code>shared</code>, <code>passing</code>, <code>roundup</code>, <code>ad</code>, <code>other</code>); labels are saved in <code>post_labels</code>, and <code>FEED_USE_LABELS</code> decides whether the feeds use them. Only posts from the last hour are checked.','<b>9-day trial:</b> Qwen 20-22 Dec, Gemma 4 e4b 23-25, Ministral 3 3B 26-28, review 29 Dec. Nothing else changes until then.'],
-  'The review on 29 Dec picks a model (or none), then words, points and the prompt are tuned one change at a time.'],
+  ['<b>5-point scale</b> (19 Dec): a stranger\'s post needs 5 points, an account with a tier for the team 3. Holds keep ads, weak matches (only common names) and crowded posts (everyone\'s scores) below 3. Words in links don\'t count. A new <b>regular</b> tier: steady fans whose posts need 3, not 5.','<b>Replies</b> count only if the thread\'s first post is in the same feed.','<b>The model check</b> (19 Dec, on trial): Qwen 3.5 4B in Ollama on the mini PC labels each post scoring 3+ (<code>main</code>, <code>shared</code>, <code>passing</code>, <code>roundup</code>, <code>ad</code>, <code>other</code>); labels are saved in <code>post_labels</code>, and <code>FEED_USE_LABELS</code> decides whether the feeds use them. Only posts from the last hour are checked.','<b>Near misses</b> (20 Dec): posts one point short with one of the team\'s own words ("Blazers win!") are kept in their own table, which the feeds and the model never read, to find good posts the words miss.','<b>9-day trial:</b> Qwen 20-22 Dec, Gemma 4 e4b 23-25, Ministral 3 3B 26-28, review 29 Dec. Nothing else changes until then.'],
+  'The review on 29 Dec picks a model (or none), reads the near misses (Portland and Minnesota first), then words, points and the prompt are tuned one change at a time.'],
  ['8','The whole NBA','planned','First thing after launch: a general NBA feed, and a review of every team\'s feed (all 30 go live at launch).',
   ['Each team\'s words and tier cutoffs reviewed from its calibration report, and its team accounts listed.','A general NBA feed with national reporting: a league-wide tier, since national writers score low for any one team.','Most of the engine already exists from step 4b.'],
   'Every feed passes a random-post check like the Pistons rules did.'],
@@ -609,14 +609,14 @@ const repo=[
    ['listener.py','Reads Jetstream, handles deletes, checks the author\'s tiers, scores for every team and saves. Reconnects and keeps its cursor.'],
    ['tiers.py','The weekly job: up to 3,000 accounts, read once each, sorted into tiers per team, logs a report.'],
    ['bsky.py','A small reader for Bluesky\'s public API: profiles, recent posts, follows, starter packs.'],
-   ['schema.sql','The twelve tables, in plain SQL.'],
+   ['schema.sql','The thirteen tables, in plain SQL.'],
    ['db.py','Every database read and write, and team_feed(): what a team\'s feed shows. Refuses a database from before step 4b.'],
    ['games.py','Twice a day: ESPN games and each team\'s two windows, and today\'s rosters. Keeps the last good data.'],
    ['feedback.py','Readers\' show more / show less taps: what\'s kept, and the report that lists flagged posts with why each got in.'],
    ['checker.py','The model check: labels new posts (last hour) with the model on the mini PC and saves them in post_labels.'],
    ['labels.py','The model\'s prompt and question, and reading its answers.'],
    ['server.py','The feed server: the three answers Bluesky asks for, each team\'s feed name, settings from feed.env. Listens on the Pi only and reads the database read-only.']]],
-  ['tests/','pytest, 147 tests, no network.',0,[
+  ['tests/','pytest, 150 tests, no network.',0,[
    ['test_labels.py','The question, the checker, labels in the feed, the FEED_USE_LABELS switch and the label report.'],
    ['test_rescore.py','What a scoring change would do to saved posts.'],
    ['test_publish.py','Titles and descriptions within Bluesky\'s limits, the record\'s shape, re-publishing in place, and a dry run that never touches the network.'],
@@ -625,7 +625,7 @@ const repo=[
    ['test_scoring.py','The 7 hand-scored posts and every Pistons rule, plus other teams, game words, cities, accents, link cards.'],
    ['test_db_listener.py','Saving with teams, replays, deletes, ignored edits, the cursor, writer and team posts, the old-database refusal.'],
    ['test_tiers.py','The cutoffs, up and down, quiet accounts, pins and blocks, shared follows, a tier per team, team accounts, per-team cutoffs.']]],
-  ['tools/','',0,[['build_rules.py','Makes the generated rules files from ESPN data. Development machines only.'],['rescore.py','Re-scores saved posts with a branch\'s rules: who would leave, join or stay. Read-only.'],['label_report.py','What the model\'s labels take out of each feed and let in.'],['publish_feeds.py','Writes the 30 feed records to the owner\'s account. Dry run unless --apply; --only and --remove per team.'],['pii_scan.sh','Runs the scan by hand: --staged before a commit, --all over everything.']]],
+  ['tools/','',0,[['build_rules.py','Makes the generated rules files from ESPN data. Development machines only.'],['rescore.py','Re-scores saved posts with a branch\'s rules: who would leave, join or stay. Read-only.'],['label_report.py','What the model\'s labels take out of each feed and let in.'],['near_misses.py','Posts one point short, counted per team, and a sample to read.'],['publish_feeds.py','Writes the 30 feed records to the owner\'s account. Dry run unless --apply; --only and --remove per team.'],['pii_scan.sh','Runs the scan by hand: --staged before a commit, --all over everything.']]],
   ['guides/','',0,[['nba-live-feeds-map.html','This page.']]],
   ['deploy/','systemd units for the Pi: the listener, feed server and checker services, the games and tier timers. mini-pc/: the model server\'s unit and setup script.']]]];
 const tree=items=>items.map(([n,d='',p=0,c])=>`<li${p?' class="p"':''}><span class="n${n.endsWith('/')?' dir':''}">${esc(n)}</span>${p?'<span class="plan-tag">planned</span>':''}${d?`<span class="d">${esc(d)}</span>`:''}${c?`<ul>${tree(c)}</ul>`:''}</li>`).join('');
@@ -638,6 +638,7 @@ const tables=[
  ['post_matches','One row per matched phrase per team.',[['uri, team, phrase, points','for tuning and for howardDB']]],
  ['score_changes','Posts re-scored after a rules change: before and after.',[['uri, team, old_score, new_score','what changed'],['old_matches, changed_at','what matched before, and when']],1],
  ['post_labels','The model check\'s label for a post and team. No row: not checked, points decide.',[['uri, team, label','main, shared, passing, roundup, ad or other'],['who','person, news or automated'],['model, prompt, checked_at','which model and prompt version, and when; the trial is compared by model']],1],
+ ['near_misses','Posts one point short for a team, with a team word. Never read by the feeds or the model.',[['uri, team, score, matched, held','e.g. "blazers 1, win 1"; held: weak or crowded'],['game_id','the team\'s game, if during its windows'],['author_did … deleted_at','the same post details as posts']],1],
  ['state','Small values kept between runs.',[['key, value','the Jetstream cursor lives here']]],
  ['accounts','Every account the weekly job has checked.',[['did, handle','stored by DID; handle is the latest known'],['posts_30d, last_post_at','last 30 days; for the 90-day rule'],['found_via, checked_at','seed, team, pin, tier, saved_posts or follows']]],
  ['account_tiers','An account\'s tier for each team it posts about.',[['did, team, tier','team, writer, gameday, gametime, regular or none'],['team_posts_30d, share','that team\'s posts and share'],['runs_below','for the two-week rule']]],
