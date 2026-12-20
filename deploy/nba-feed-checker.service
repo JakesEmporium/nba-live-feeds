@@ -1,0 +1,26 @@
+[Unit]
+Description=NBA live feeds: model check (labels saved posts)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=nbafeed
+Group=nbafeed
+WorkingDirectory=/opt/nba-live-feeds
+# Database in /var/lib/nba-live-feeds (systemd creates it, owned by nbafeed).
+StateDirectory=nba-live-feeds
+Environment=FEED_DB=/var/lib/nba-live-feeds/feed.sqlite
+# Reads FEED_MODEL_URL from here and won't start without it.
+Environment=FEED_SETTINGS=/etc/nba-live-feeds/feed.env
+# Hardening: read-only system and home folders, no privilege changes.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ExecStart=/opt/nba-live-feeds/.venv/bin/python -m feed.checker
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
