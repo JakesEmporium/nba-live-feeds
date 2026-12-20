@@ -23,4 +23,4 @@ Owner's to-do list. Not part of the feed's design (that's README.md).
       keep tapping "Show less" on what still slips through the 5-point scale.
 - [ ] Update `guides/nba-live-feeds-map.html`, which still describes the 3-point rule.
 - [ ] After publishing all 30: revoke the app password in Bluesky.
-- [ ] Delete the merged `step-7-publish` branch on GitHub.
+- [x] Delete the merged `step-7-publish` branch on GitHub (done 2026-12-20).

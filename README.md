@@ -588,6 +588,14 @@ gameday window opens. Traded players' words move to their new team the same day.
   team should stay in, so not decided yet).
 - Team accounts: find each team's official account and copies (Bluesky search plus the
   team's own domain) and list them in `accounts.local.toml`.
+- **Near-miss posts for sentiment analysis (noted 2026-12-19, not decided, no build):**
+  the listener saves only posts scoring 3+ or let in by a tier, so most fan replies are
+  never stored (46 of 350 pass on words alone, see "Checks of the scoring"). That's right
+  for the feeds, but it leaves a lot of fan mood out of howardDB's planned sentiment
+  analysis. Idea: also save posts scoring 1-2 for a team in a separate table (e.g.
+  `near_misses`), which the feed server never reads, so the feeds don't change, and copy
+  it into howardDB's bronze beside `posts`. Deletes handled the same way as `posts`. To
+  weigh: how many rows a day, and the SD card's writes until the SSD.
 
 ## After launch
 
@@ -657,6 +665,19 @@ dog breed) and their team accounts.
 
 - Feed interactions: the "Show more / Show less" taps are collected from launch;
   later, use them to tune the rules automatically or per reader, if that ever seems worth it.
+
+- **NFL feeds** (owner's idea, 2026-12-19; after the NBA tuning settles): one feed per
+  NFL team on the same engine. Preferred shape: make this repo multi-league
+  (`rules/nba/`, `rules/nfl/`, a league setting in the games job) rather than a copy, so
+  one listener scores both leagues and one feed server serves every feed (names like
+  `detroit-lions` don't clash with the NBA's). NFL-specific: 32 teams and time zones,
+  ESPN's `football/nfl` endpoints, weekly schedules, a shorter gametime window (games run
+  about 3.5 hours), football game words (touchdown, interception, field goal, sack...),
+  and word lists that are harder than the NBA's: 53-man rosters plus practice squads,
+  and team names that are everyday words or shared with other sports (Lions, Eagles,
+  Giants, Jets, Cardinals, Panthers). The NBA lessons (like "pistons" and "holland")
+  carry straight over. Realistic start: the offseason, to launch in September. Not
+  college football (owner's call).
 
 - Data dictionary: a description for every table and column the feed keeps, written once
   and reused by howardDB's bronze models (howardDB's rule: every column gets a
