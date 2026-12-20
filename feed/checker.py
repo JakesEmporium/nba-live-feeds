@@ -25,7 +25,9 @@ from feed.server import SETTINGS_FILE, read_settings_file
 
 DEFAULT_MODEL = "qwen3.5:4b"
 AT_ONCE = 2               # posts asked about at the same time
-LOOK_BACK = timedelta(hours=24)
+# Only new posts (owner's call, 2026-12-20). An hour lets it catch up after a busy stretch or a
+# restart; anything older without a label stays on its points.
+LOOK_BACK = timedelta(hours=1)
 IDLE_SECONDS = 2
 RETRY_SECONDS = 30        # after the model couldn't be reached
 MAX_TRIES = 3             # bad answers before a post is left to its points

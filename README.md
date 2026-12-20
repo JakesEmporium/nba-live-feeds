@@ -454,6 +454,8 @@ small language model reads each post the word rules pick (3+ points) and labels 
   stays in, and a team's own accounts and writers aren't checked at all.
 - **No label yet, or the model is down: points decide**, as before. A new post can show for
   a few seconds before its label takes it out.
+- **Only new posts are checked**, up to an hour old (owner's call, 2026-12-20). Older posts
+  without a label stay on their points.
 - **The switch** is `FEED_USE_LABELS` in `feed.env`. Off, labels are still saved (table
   `post_labels`), so `tools/label_report.py` can show what they would change.
 - Player personal news counts as about the team (owner's call, 2026-12-19).
@@ -483,6 +485,37 @@ with a clear answer:
 - The exact label is often off (`main` and `shared` get mixed up); in or out is what's reliable.
 - What it still gets wrong: some score roundups and prop bets get in, and some posts about
   players' personal lives are left out.
+
+### The 9-day trial (2026-12-20 to 28)
+
+Three days per model on the live feeds, then one review of all nine days (owner's plan):
+
+| Days | Model |
+|---|---|
+| Dec 20-22 | `qwen3.5:4b` |
+| Dec 23-25 | `gemma4:e4b` |
+| Dec 26-28 | `ministral-3:3b` |
+| Dec 29 | review |
+
+The prompt, words and points stay as they are until the review, so the model is the only
+thing that changes. To swap, on the Pi:
+
+```sh
+sudo sed -i 's/^FEED_MODEL=.*/FEED_MODEL=gemma4:e4b/' /etc/nba-live-feeds/feed.env
+sudo systemctl restart nba-feed-checker
+```
+
+`post_labels` records which model made each label. At the review:
+
+- **Good posts left out** come first: read what each model labelled `passing`, `roundup`, `ad`
+  or `other`. Posts under 3 points aren't saved, so ones the words missed can't be reviewed.
+- **Wrong posts let in:** the "Show less" taps and a read-through.
+- **The same posts for all three:** the days differ (Gemma gets the Christmas games), so also
+  run one sample from the nine days through every model.
+- **Then tune.** A post that never reached the model needs a word or points change; one the
+  model got wrong needs a prompt change. One change at a time, checked on the labelled posts
+  first. A first candidate: opinions that compare the team with another were labelled `passing`
+  ("These Lakers remind me of the 2024 Mavs").
 
 ### Setting it up
 

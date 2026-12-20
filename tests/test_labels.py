@@ -129,6 +129,15 @@ def test_checker_asks_and_saves(conn):
         (uri, "DET", "main", "person", "some-model", labels.PROMPT_VERSION)]
 
 
+def test_checker_leaves_older_posts_alone(conn):
+    add(conn, "new", 5, minutes_ago=50)
+    add(conn, "old", 5, minutes_ago=70)
+    check = checker.Checker(conn, "u", "m", ask=lambda *a: {"label": "main", "who": "person"})
+    while check.step(NOW):
+        pass
+    assert short(u for u, in conn.execute("SELECT uri FROM post_labels")) == ["new"]
+
+
 def test_checker_keeps_the_good_answer_when_the_model_drops_out(conn):
     add(conn, "a", 5, text="first", minutes_ago=1)
     add(conn, "b", 5, text="second", minutes_ago=2)
