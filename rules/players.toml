@@ -3,8 +3,8 @@
 # players.generated.toml. Words follow the player: they count for whichever team has
 # him on its roster (rules/rosters.toml), and stop counting if he's on none.
 #
-# Every rostered player's full name is worth 3 automatically (without "II", "Jr."...);
-# `aliases` are other full names fans use, also 3.
+# Every rostered player's full name is worth 5 automatically (without "II", "Jr."...);
+# `aliases` are other full names fans use, also 5.
 
 ["John Collins"]
 1 = ["collins", "jc", "the baptist"]
@@ -16,7 +16,7 @@
 1 = ["motorcade", "smooth operator"]
 
 ["Jalen Duren"]
-3 = ["duren"]
+2 = ["duren"]   # 2, not 3: a verb in Dutch and Catalan, a German town
 1 = ["jalen", "jd"]
 
 ["Javonte Green"]
@@ -27,7 +27,7 @@
 
 ["Ronald Holland II"]
 aliases = ["Ron Holland"]
-1 = ["holland", "ron"]
+# "holland" and "ron" removed 2026-12-19 (Dutch trains); the full names still score 3.
 
 ["Kevin Huerter"]
 3 = ["huerter", "headband huerter", "k'von"]

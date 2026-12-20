@@ -106,9 +106,9 @@ def det_tiers(conn):
 
 def test_seed_accounts_are_sorted_into_tiers(conn):
     api = FakeBluesky({
-        "writer.example.com": ["Pistons notes"] * 6 + ["lunch"] * 4,
-        "fan.example.com": ["Pistons!"] * 10 + ["other stuff"] * 30,
-        "casual.example.com": ["Pistons"] * 2 + ["other stuff"] * 30,
+        "writer.example.com": ["#Pistons notes"] * 6 + ["lunch"] * 4,
+        "fan.example.com": ["#Pistons!"] * 10 + ["other stuff"] * 30,
+        "casual.example.com": ["#Pistons"] * 2 + ["other stuff"] * 30,
     })
     changes = run(conn, api, seed=api.accounts)
     assert db.load_tiers(conn) == {"did:plc:writer": {"DET": "writer"},
@@ -121,16 +121,16 @@ def test_seed_accounts_are_sorted_into_tiers(conn):
 def test_pins_and_blocks_override_the_numbers(conn):
     api = FakeBluesky({
         "quiet.example.com": ["lunch"] * 10,
-        "loud.example.com": ["Pistons"] * 10,
+        "loud.example.com": ["#Pistons"] * 10,
     })
     run(conn, api, pin={"quiet.example.com": "writer"}, block=["loud.example.com"])
     assert db.load_tiers(conn) == {"did:plc:quiet": {"DET": "writer"}}
 
 
 def test_accounts_in_a_tier_are_rechecked_and_demoted_after_two_runs(conn):
-    api = FakeBluesky({"writer.example.com": ["Pistons"] * 10})
+    api = FakeBluesky({"writer.example.com": ["#Pistons"] * 10})
     run(conn, api, seed=["writer.example.com"])
-    api.accounts["writer.example.com"] = ["Pistons"] * 3 + ["lunch"] * 7  # 30%, only 3
+    api.accounts["writer.example.com"] = ["#Pistons"] * 3 + ["lunch"] * 7  # 30%, only 3
     run(conn, api)  # no seed this time: found because it's already in a tier
     assert det_tiers(conn) == {"did:plc:writer": "writer"}
     run(conn, api)
@@ -141,8 +141,8 @@ def test_accounts_in_a_tier_are_rechecked_and_demoted_after_two_runs(conn):
 
 def test_new_accounts_are_found_through_shared_follows(conn):
     api = FakeBluesky(
-        {"one.example.com": ["Pistons"] * 10, "two.example.com": ["Pistons"] * 10,
-         "found.example.com": ["Pistons"] * 10, "solo.example.com": ["Pistons"] * 10},
+        {"one.example.com": ["#Pistons"] * 10, "two.example.com": ["#Pistons"] * 10,
+         "found.example.com": ["#Pistons"] * 10, "solo.example.com": ["#Pistons"] * 10},
         follows={"did:plc:one": ["found.example.com", "solo.example.com"],
                  "did:plc:two": ["found.example.com"]},
     )
@@ -153,7 +153,7 @@ def test_new_accounts_are_found_through_shared_follows(conn):
 
 
 def test_one_account_gets_a_tier_per_team(conn):
-    api = FakeBluesky({"both.example.com": ["Pistons"] * 5 + ["Celtics"] * 5})
+    api = FakeBluesky({"both.example.com": ["#Pistons"] * 5 + ["Celtics"] * 5})
     run(conn, api, seed=["both.example.com"])
     assert db.load_tiers(conn) == {"did:plc:both": {"DET": "writer", "BOS": "writer"}}
 
@@ -178,5 +178,18 @@ def test_per_team_cutoffs(conn):
 
 def test_settings_load_from_shared_rules():
     settings = tiers.load_settings()
-    assert [lvl.name for lvl in settings.levels] == ["writer", "gameday", "gametime"]
+    assert [lvl.name for lvl in settings.levels] == ["writer", "gameday", "gametime", "regular"]
     assert settings.max_accounts_per_run == 3000
+
+
+def test_regulars_are_focused_on_the_team(conn):
+    lunch = ["lunch"] * 90
+    api = FakeBluesky({
+        "local.example.com": ["#Pistons tonight"] * 5 + lunch,
+        "league.example.com": [f"#{t} final" for t in
+                               ("Pistons", "Celtics", "Knicks", "Lakers", "Raptors")] * 5 + lunch,
+        "thin.example.com": ["Bickerstaff"] * 5 + lunch,          # 3 points: not solid posts
+        "rare.example.com": ["#Pistons tonight"] * 4 + lunch,
+    })
+    run(conn, api, seed=api.accounts, settings=tiers.load_settings())
+    assert db.load_tiers(conn) == {"did:plc:local": {"DET": "regular"}}

@@ -104,6 +104,7 @@ def tier_active(tier: str | None, game: dict | None = None) -> bool:
 
     Writers and team accounts always are; gameday accounts during the gameday window
     (which includes gametime); gametime accounts during the gametime window.
+    Regulars never are: their tier only lowers the points their posts need (db.team_feed).
     """
     if tier in ("writer", "team"):
         return True

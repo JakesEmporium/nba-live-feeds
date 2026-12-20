@@ -8,6 +8,11 @@ rules/shared.toml under [tiers]; a team's file can set its own:
     writer    share 50%+ and 5+ team posts    -> every post auto-in
     gameday   share 25%+ and 10+ team posts   -> auto-in 8am-midnight on game days
     gametime  share 10%+ and 10+ team posts   -> auto-in around the game itself
+    regular   share 3%+ and 5+ team posts     -> never auto-in, but its posts need 3 points
+                                                 where a stranger's need 5
+
+For regulars only solid posts count (scoring open_threshold+), and the team must be 30%+ of
+the account's solid posts about any team, so league-wide accounts aren't every team's regular.
 
 Moving up happens on the run that earns it. Moving down waits until an account has been
 below its tier for `demote_after_runs` runs in a row. An account with no posts at all
@@ -47,7 +52,7 @@ from feed.scoring import RULES, post_text, score
 log = logging.getLogger("tiers")
 
 LOCAL_ACCOUNTS = Path(os.environ.get("FEED_ACCOUNTS", "accounts.local.toml"))
-TIER_ORDER = ["team", "writer", "gameday", "gametime"]  # best first
+TIER_ORDER = ["team", "writer", "gameday", "gametime", "regular"]  # best first
 TOP_TIERS = ("team", "writer", "gameday")  # whose follows and starter packs are read
 
 
@@ -56,6 +61,7 @@ class Level:
     name: str
     min_share: float
     min_posts: int
+    min_focus: float = 0.0   # above 0: count solid posts, this fraction about this team
 
 
 @dataclass
@@ -108,14 +114,19 @@ def rank(tier: str | None) -> int:
     return TIER_ORDER.index(tier) if tier in TIER_ORDER else len(TIER_ORDER)
 
 
-def classify(posts: int, team_posts: int, levels: list[Level]) -> str | None:
-    """The best tier these 30-day numbers earn for one team, or None."""
+def classify(posts: int, team_posts: int, levels: list[Level],
+             solid: int = 0, solid_all: int = 0) -> str | None:
+    """The best tier these 30-day numbers earn for one team, or None. `solid` is its posts
+    scoring open_threshold+ for the team, `solid_all` the same summed over every team."""
     if posts == 0:
         return None
-    share = team_posts / posts
     for level in levels:
-        if share >= level.min_share and team_posts >= level.min_posts:
-            return level.name
+        count = solid if level.min_focus else team_posts
+        if count / posts < level.min_share or count < level.min_posts:
+            continue
+        if level.min_focus and solid / solid_all < level.min_focus:
+            continue
+        return level.name
     return None
 
 
@@ -192,6 +203,7 @@ class Check:
     """One account's last 30 days, scored for every team."""
     posts: int = 0                                         # all posts
     team_posts: Counter = field(default_factory=Counter)   # team -> posts scoring 3+
+    solid: Counter = field(default_factory=Counter)        # team -> posts scoring 5+ (open_threshold)
     with_text: int = 0                                     # posts with any text to score
     mentions: Counter = field(default_factory=Counter)     # team -> posts with text scoring 1+
     newest: str | None = None
@@ -211,6 +223,8 @@ def check_account(api, did: str, since: str, rules=RULES) -> Check:
             check.mentions[team] += 1
             if team_score.points >= rules.threshold:
                 check.team_posts[team] += 1
+            if team_score.points >= rules.open_threshold:
+                check.solid[team] += 1
     check.newest = max((r.get("createdAt", "") for r in records), default=None)
     return check
 
@@ -292,7 +306,8 @@ def run(conn: sqlite3.Connection, api=bsky, local: dict | None = None,
             if old_tier == "team" and team not in team_accounts.get(did, set()):
                 old_tier = None  # taken off the team-account list
             team_posts = check.team_posts[team]
-            earned = classify(check.posts, team_posts, settings.levels_for(team))
+            earned = classify(check.posts, team_posts, settings.levels_for(team),
+                              check.solid[team], check.solid.total())
 
             if did in blocked_everywhere or team in blocks.get(did, set()):
                 tier, runs_below, reason = None, 0, "blocked"

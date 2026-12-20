@@ -108,6 +108,45 @@ def save_post(conn: sqlite3.Connection, post: dict, scores: dict, via: dict[str,
     return True
 
 
+def replace_scores(conn: sqlite3.Connection, new_scores: dict[str, dict], changed_at: str) -> None:
+    """Replace saved posts' scores and matched phrases: {uri: {team: TeamScore}}.
+
+    For tools/rescore.py --apply after a rules change. No post is deleted: a team
+    that no longer scores drops to 0, so the post leaves its feed, and its via_tier and
+    game_id stay. Each changed score is logged in score_changes with what matched before.
+    Posts not in `new_scores` aren't touched.
+    """
+    with conn:  # one transaction: the feeds see all the old scores or all the new ones
+        uris = [(uri,) for uri in new_scores]
+        changes = []
+        for uri, scores in new_scores.items():
+            for team, old in conn.execute(
+                    "SELECT team, score FROM post_teams WHERE uri = ?", (uri,)).fetchall():
+                new = scores[team].points if team in scores else 0
+                if new != old:
+                    matches = conn.execute(
+                        "SELECT phrase, points FROM post_matches WHERE uri = ? AND team = ? "
+                        "ORDER BY points DESC, phrase", (uri, team)).fetchall()
+                    changes.append((uri, team, old, new,
+                                    ", ".join(f"{p} {n}" for p, n in matches), changed_at))
+        conn.executemany("INSERT INTO score_changes VALUES (?, ?, ?, ?, ?, ?)", changes)
+        conn.executemany("UPDATE post_teams SET score = 0 WHERE uri = ?", uris)
+        conn.executemany("DELETE FROM post_matches WHERE uri = ?", uris)
+        conn.executemany(
+            """
+            INSERT INTO post_teams (uri, team, score) VALUES (?, ?, ?)
+            ON CONFLICT (uri, team) DO UPDATE SET score = excluded.score
+            """,
+            [(uri, team, s.points) for uri, scores in new_scores.items()
+             for team, s in scores.items()],
+        )
+        conn.executemany(
+            "INSERT INTO post_matches (uri, team, phrase, points) VALUES (?, ?, ?, ?)",
+            [(uri, team, phrase, points) for uri, scores in new_scores.items()
+             for team, s in scores.items() for phrase, points in s.matched.items()],
+        )
+
+
 def mark_deleted(conn: sqlite3.Connection, uri: str, deleted_at: str) -> bool:
     """Handle an author deleting a post: hide it and drop its text. Returns True if we had it.
 
@@ -312,20 +351,30 @@ def load_rosters(conn: sqlite3.Connection) -> dict[str, dict] | None:
 # --- What a team's feed shows ------------------------------------------------------------
 
 def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: int = 50,
-              before: tuple[str, str] | None = None) -> list[tuple[str, str]]:
+              before: tuple[str, str] | None = None, open_threshold: int = 5) -> list[tuple[str, str]]:
     """A team's feed, newest first: [(uri, seen_at)]. Deleted posts are skipped.
 
-    In, always: posts scoring `threshold`+ for the team, and posts from its team
-    accounts and writers. During the team's own windows for a game (in its own time):
+    In, always: posts from the team's accounts and writers, posts scoring `threshold`+
+    from any account with a tier for the team (gameday and gametime ones too, outside
+    their windows), and posts scoring `open_threshold`+ from everyone else. During the team's own windows for a game (in its own time):
     its gameday accounts (gameday window, which includes gametime, so a late game runs
     past midnight) and gametime accounts (gametime window). The opponent only during the
-    gametime window: its posts scoring `threshold`+ and its team, writer, gameday and
+    gametime window: its posts, by the same two thresholds, and its team, writer, gameday and
     gametime accounts' posts (owner's call, 2026-12-19: opponents at gametime, not all day).
+
+    A reply is in only if its thread's first post is saved for the same team, scoring
+    `threshold`+ or from a tiered account (owner's call, 2026-12-19): the app shows a
+    reply's parent above it, so a Pistons reply under a Celtics thread would show a
+    Celtics post in the Pistons feed.
 
     `before` is the last row (uri, seen_at) of the previous page, to page back from: the
     feed server's cursor. Both parts are needed because two posts can share a seen_at.
     """
     before_uri, before_at = before or (None, None)
+    # The author's tier now, not when the post was saved: a new regular's posts count at once.
+    scores_enough = """(t.score >= :open_threshold OR (t.score >= :threshold AND EXISTS (
+                SELECT 1 FROM account_tiers AS a
+                WHERE a.did = p.author_did AND a.team = t.team AND a.tier IS NOT NULL)))"""
     in_gametime = "(p.seen_at >= w.gametime_start AND p.seen_at < w.gametime_end)"
     in_gameday = f"((p.seen_at >= w.gameday_start AND p.seen_at < w.gameday_end) OR {in_gametime})"
     rows = conn.execute(
@@ -335,19 +384,23 @@ def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: in
         JOIN post_teams AS t ON t.uri = p.uri
         LEFT JOIN game_windows AS w ON w.game_id = t.game_id AND w.team = :team
         WHERE p.deleted_at IS NULL
+          AND (p.is_reply = 0 OR EXISTS (
+                SELECT 1 FROM post_teams AS r
+                WHERE r.uri = p.reply_root AND r.team = t.team
+                  AND (r.score >= :threshold OR r.via_tier IS NOT NULL)))
           AND (:before_at IS NULL OR p.seen_at < :before_at
                OR (p.seen_at = :before_at AND p.uri < :before_uri))
           AND (
-                (t.team = :team AND (t.score >= :threshold OR t.via_tier IN ('team', 'writer')))
+                (t.team = :team AND ({scores_enough} OR t.via_tier IN ('team', 'writer')))
              OR (t.team = :team AND t.via_tier = 'gameday' AND {in_gameday})
              OR (t.team = :team AND t.via_tier = 'gametime' AND {in_gametime})
-             OR (t.team = w.opponent AND (t.score >= :threshold OR t.via_tier IS NOT NULL)
+             OR (t.team = w.opponent AND ({scores_enough} OR t.via_tier IS NOT NULL)
                  AND {in_gametime})
           )
         ORDER BY p.seen_at DESC, p.uri DESC
         LIMIT :limit
         """,
-        {"team": team, "threshold": threshold, "limit": limit,
+        {"team": team, "threshold": threshold, "open_threshold": open_threshold, "limit": limit,
          "before_at": before_at, "before_uri": before_uri},
     )
     return rows.fetchall()

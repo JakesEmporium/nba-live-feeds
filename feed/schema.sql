@@ -45,6 +45,17 @@ CREATE TABLE IF NOT EXISTS post_matches (
     PRIMARY KEY (uri, team, phrase)
 );
 
+-- What each re-score (tools/rescore.py --apply) changed, so the posts that got into a feed
+-- under old rules and don't fit the new ones can still be found (owner's call, 2026-12-19).
+CREATE TABLE IF NOT EXISTS score_changes (
+    uri          TEXT NOT NULL REFERENCES posts(uri),
+    team         TEXT NOT NULL,
+    old_score    INTEGER NOT NULL,
+    new_score    INTEGER NOT NULL,
+    old_matches  TEXT,               -- what matched before, e.g. "cade 2, detroit 1"
+    changed_at   TEXT NOT NULL       -- UTC ISO 8601, the same for a whole run
+);
+
 -- Small values the listener keeps between runs. The Jetstream cursor lives here.
 CREATE TABLE IF NOT EXISTS state (
     key    TEXT PRIMARY KEY,
@@ -65,7 +76,7 @@ CREATE TABLE IF NOT EXISTS accounts (
 CREATE TABLE IF NOT EXISTS account_tiers (
     did             TEXT NOT NULL REFERENCES accounts(did),
     team            TEXT NOT NULL,
-    tier            TEXT,             -- 'team', 'writer', 'gameday', 'gametime' or NULL
+    tier            TEXT,             -- 'team', 'writer', 'gameday', 'gametime', 'regular' or NULL
     team_posts_30d  INTEGER,          -- posts in the 30 days scoring 3+ for this team
     share           REAL,             -- team_posts_30d / accounts.posts_30d
     runs_below      INTEGER NOT NULL DEFAULT 0,  -- weekly runs in a row below its tier

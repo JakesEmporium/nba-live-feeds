@@ -264,7 +264,7 @@ def test_taps_are_kept_for_review(running, db_path):
     assert [(r["team"], r["uri"].rsplit("/", 1)[1], r["less"], r["more"]) for r in rows] == [
         ("DET", "a", 2, 0), ("DET", "b", 0, 1)]
     assert rows[0]["text"] == "Pistons win"
-    assert rows[0]["score"] == 3 and rows[0]["phrases"] == "pistons 3"
+    assert rows[0]["score"] == 5 and sorted(rows[0]["phrases"].split(", ")) == ["pistons 4", "win 1"]
     # Who tapped isn't kept anywhere.
     conn = sqlite3.connect(path)
     assert [c[1] for c in conn.execute("PRAGMA table_info(feedback)")] == [

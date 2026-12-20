@@ -6,5 +6,7 @@ name = "Denver Nuggets"
 espn_id = 7
 
 [words]
-3 = ["#denvernuggets", "#milehighbasketball", "#nugs", "adelman", "david adelman", "denver nuggets", "nugs"]
+5 = ["#denvernuggets", "#milehighbasketball", "david adelman", "denver nuggets"]
+3 = ["adelman"]
+2 = ["#nugs", "nugs"]
 1 = ["#nuggets", "ball arena", "denver", "nuggets"]

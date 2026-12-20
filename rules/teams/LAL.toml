@@ -6,4 +6,7 @@ name = "Los Angeles Lakers"
 espn_id = 13
 
 [words]
-3 = ["#laker", "#lakers", "#lakerswin", "#lakeshow", "#losangeleslakers", "crypto.com arena", "jj redick", "laker", "lakers", "redick"]
+5 = ["#laker", "#lakers", "#lakerswin", "#lakeshow", "#losangeleslakers", "jj redick"]
+4 = ["laker", "lakers"]
+3 = ["redick"]
+1 = ["crypto.com arena"]

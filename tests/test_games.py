@@ -145,7 +145,7 @@ def test_traded_players_words_move_with_the_daily_roster():
 def test_listener_rebuilds_rules_from_saved_rosters(conn):
     db.save_roster(conn, "BOS", ["Cade Cunningham"], "now")
     live = load_live(conn, NOW)
-    assert scoring.score("Cade Cunningham", live.rules)["BOS"].points == 3
+    assert scoring.score("Cade Cunningham", live.rules)["BOS"].points == 5
     assert load_live(conn, NOW, live).rules is live.rules  # unchanged rosters: not rebuilt
 
 
@@ -179,9 +179,9 @@ def game_day(conn):
         ("Parking tips", "did:plc:det-gametime", "2026-12-19T23:30:00", "det-gt"),
         ("Road trip notes", "did:plc:lal-gameday", "2026-12-19T14:30:00", "lal-gd"),  # 6:30am PT
         ("Courtside", "did:plc:lal-gametime", "2026-12-20T01:00:00", "lal-gt"),
-        ("Lakers by 20", "did:plc:fan", "2026-12-20T02:00:00", "lal-fan"),
-        ("Lakers by 20 again", "did:plc:fan", "2026-12-21T02:00:00", "lal-fan-next-day"),
-        ("Celtics rolling", "did:plc:fan", "2026-12-20T02:00:00", "bos-fan"),
+        ("Lakers win by 20", "did:plc:fan", "2026-12-20T02:00:00", "lal-fan"),
+        ("Lakers win by 20 again", "did:plc:fan", "2026-12-21T02:00:00", "lal-fan-next-day"),
+        ("Celtics win again", "did:plc:fan", "2026-12-20T02:00:00", "bos-fan"),
         ("Pistons win", "did:plc:fan", "2026-12-20T04:00:00", "det-fan"),
     ]
     for text, did, at, rkey in posts:
@@ -213,7 +213,7 @@ def test_pistons_feed_takes_both_fan_bases_during_the_game(game_day):
 
 def test_opponent_posts_before_gametime_stay_out(game_day, conn):
     live = Live(windows=db.load_windows(conn, "2026-12-18", "2026-12-21"))
-    handle_message(conn, message("Lakers looking sharp", "did:plc:fan", "2026-12-19T18:00:00",
+    handle_message(conn, message("Lakers fans feeling sharp", "did:plc:fan", "2026-12-19T18:00:00",
                                  "lal-fan-afternoon"), live)
     assert "lal-fan-afternoon" not in rkeys(db.team_feed(conn, "DET"))
     assert "lal-fan-afternoon" in rkeys(db.team_feed(conn, "LAL"))
@@ -237,3 +237,51 @@ def test_feed_skips_deleted_posts_and_pages_back(game_day):
     first = db.team_feed(game_day, "DET", limit=2)
     assert rkeys(first) == ["lal-fan", "lal-gt"]
     assert rkeys(db.team_feed(game_day, "DET", limit=2, before=first[-1])) == ["det-gt", "det-gd"]
+
+
+# --- Replies -------------------------------------------------------------------------------
+
+def reply(text, did, at, rkey, root_rkey, root_did="did:plc:fan"):
+    raw = json.loads(message(text, did, at, rkey))
+    root = {"uri": f"at://{root_did}/app.bsky.feed.post/{root_rkey}", "cid": "x"}
+    raw["commit"]["record"]["reply"] = {"root": root, "parent": root}
+    return json.dumps(raw)
+
+
+def test_replies_need_their_thread_in_the_feed(conn):
+    live = Live(tiers={"did:plc:det-writer": {"DET": "writer"}}, windows=[])
+    at = "2026-12-19T15:00:00"
+    for raw in [
+        message("Pistons win", "did:plc:fan", at, "det-root"),
+        reply("#Pistons defense all night", "did:plc:other", at, "det-reply", "det-root"),
+        message("Celtics win", "did:plc:fan", at, "bos-root"),
+        reply("#Pistons fans watching this", "did:plc:other", at, "under-bos", "bos-root"),
+        reply("#Pistons fans forever", "did:plc:other", at, "under-unsaved", "never-saved"),
+        message("Long night of film", "did:plc:det-writer", at, "writer-root"),
+        reply("Part two", "did:plc:det-writer", at, "writer-reply", "writer-root",
+              root_did="did:plc:det-writer"),
+    ]:
+        handle_message(conn, raw, live)
+    feed = set(rkeys(db.team_feed(conn, "DET")))
+    assert {"det-root", "det-reply", "writer-root", "writer-reply"} <= feed
+    assert "under-bos" not in feed and "under-unsaved" not in feed
+
+
+# --- The bar for accounts without a tier ----------------------------------------------------
+
+def test_accounts_without_a_tier_need_one_more_signal(conn):
+    at = "2026-12-19T15:00:00"
+    for raw in [message("Replaced the pistons", "did:plc:stranger", at, "engine"),
+                message("Detroit Pistons", "did:plc:stranger", at, "two-signals"),
+                message("Pistons, man", "did:plc:regular", at, "regular"),
+                message("Celtics, man", "did:plc:regular", at, "other-team")]:
+        handle_message(conn, raw)
+    # A tier earned after the post was saved counts at once, for that team only; a
+    # gametime account's 3-point posts count outside the gametime window too.
+    db.save_account(conn, {"did": "did:plc:regular", "handle": "regular.example.com", "posts_30d": 50,
+                           "last_post_at": at, "found_via": "saved_posts", "checked_at": at})
+    assert rkeys(db.team_feed(conn, "DET")) == ["two-signals"]
+    db.save_account_tier(conn, {"did": "did:plc:regular", "team": "DET", "tier": "gametime",
+                                "team_posts_30d": 10, "share": 0.2, "runs_below": 0})
+    assert set(rkeys(db.team_feed(conn, "DET"))) == {"two-signals", "regular"}
+    assert rkeys(db.team_feed(conn, "BOS")) == []

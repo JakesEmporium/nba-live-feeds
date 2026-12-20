@@ -26,6 +26,6 @@ team = [
 # Never auto-in for this team only.
 block = []
 
-# Force a tier for this team, whatever the numbers say ("writer", "gameday" or "gametime").
+# Force a tier for this team, whatever the numbers say ("writer", "gameday", "gametime" or "regular").
 [teams.DET.pin]
 # "someone.example.com" = "writer"

@@ -1,30 +1,34 @@
 # Detroit Pistons: team words, set by hand by the owner (not generated).
 # Player words are in rules/players.toml, keyed by player, so they follow a player who
-# is traded and switch off when he leaves the league. Points: 3 gets a post in by
-# itself, 2 needs one more signal, 1 needs help.
+# is traded and switch off when he leaves the league. Points: 5 gets a
+# post in by itself, 4 needs one more signal, 3 two more (open_threshold in shared.toml).
 
 code = "DET"
 name = "Detroit Pistons"
 espn_id = 8
 
 [words]
-3 = [
-  "pistons", "piston",
-  "bickerstaff",                                      # head coach
-  "trajan",                                           # Trajan Langdon, GM
-  "lca", "little caesars arena",
-  "little ceasars arena",                             # the team's own misspelling
+# Tightened 2026-12-19 from the first day's posts. "pistons" is 4: enough from an account
+# with a Pistons tier, one short for anyone else. "piston" is gone (brake kits, engines,
+# Punch-Out). The arena is 1: it's also the Red Wings', the Detroit Clutch's and every
+# concert's. "trajan" alone is 1 (the emperor).
+5 = [
   "#detroitpistons", "#detroitbasketball", "#pistons",
-  "detroit basketball", "deeetroit",
+  "trajan langdon",                                   # GM
   "bball paul",                                       # permanent: stays if Paul Reed leaves
 ]
+4 = ["pistons", "detroit basketball", "deeetroit"]
+3 = ["bickerstaff"]                                   # head coach
 2 = [
   "jb",                                               # J.B. Bickerstaff
-  "the cruise", "motor city cruise",                  # G League team
+  "motor city cruise",                                # G League team
   "specter",                                          # jersey edition
 ]
 1 = [
   "detroit",
-  "langdon",                                          # GM
+  "lca", "little caesars arena",
+  "little ceasars arena",                             # the team's own misspelling
+  "trajan", "langdon",                                # GM
+  "the cruise",                                       # the G League team, and ships
   "gores",                                            # owner
 ]

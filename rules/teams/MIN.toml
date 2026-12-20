@@ -6,5 +6,6 @@ name = "Minnesota Timberwolves"
 espn_id = 16
 
 [words]
-3 = ["#minnesotatimberwolves", "#timberwolves", "chris finch", "minnesota wolves", "timberwolves"]
+5 = ["#minnesotatimberwolves", "#timberwolves", "chris finch", "minnesota wolves"]
+4 = ["timberwolves"]
 1 = ["#raisedbywolves", "#wolves", "finch", "minneapolis", "minnesota", "target center", "wolves"]
