@@ -24,6 +24,8 @@ Owner's to-do list. Not part of the feed's design (that's README.md).
 - [ ] Post the launch announcement (the Pistons feed as a card) and pin it to the profile.
 - [ ] During the week: run the feedback report (README, "Checking on the live feeds") and
       keep tapping "Show less" on what still slips through the 5-point scale.
-- [ ] Update `guides/nba-live-feeds-map.html`, which still describes the 3-point rule.
+- [x] Update `guides/nba-live-feeds-map.html` for the 5-point scale and the model check (2026-12-20).
 - [ ] After publishing all 30: revoke the app password in Bluesky.
 - [x] Delete the merged `step-7-publish` branch on GitHub (done 2026-12-20).
+- [ ] Delete the merged branches on GitHub: `model-check`, `scoring-tiers`, `scoring-fixes`,
+      `new-posts-only` and `claude/project-thread-5qsdla` (all already in `main`).

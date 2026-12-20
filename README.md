@@ -20,7 +20,8 @@ Funnel. Steps 1-7 are done:
 | 7 | Going live: Funnel, the publish script, show more / show less feedback | 2026-12-19 |
 
 **Now (first week):** watch the feeds and collect "Show less" taps; see
-how the 5-point scale holds up ("Scoring since 2026-12-19"). **Then:** the moderation plan (about 2026-12-26), the general NBA feed and
+how the 5-point scale holds up ("Scoring since 2026-12-19"); run the 9-day model trial
+(2026-12-20 to 28, review 12-29; see "The 9-day trial"). **Then:** the moderation plan (about 2026-12-26), the general NBA feed and
 each team's review (step 8), and the one-month review (about 2027-01-19).
 
 This file records the decisions made so far, so they don't depend on any one chat session.
@@ -30,8 +31,9 @@ This file records the decisions made so far, so they don't depend on any one cha
 ```
 Jetstream ──► listener ──► SQLite ◄── feed server ◄── Tailscale ◄── Bluesky app ◄── readers
               (matching)   (posts)      (skeleton)      Funnel       servers
-                                           │
-                                           └──► feedback.sqlite (show more / show less taps)
+                             ▲             │
+                             │             └──► feedback.sqlite (show more / show less taps)
+                          checker ◄──► mini PC (Ollama: labels new posts; "The model check")
 ```
 
 1. **Listener (firehose consumer):** reads posts from Jetstream, scores each one against the
@@ -981,11 +983,11 @@ script with `--apply`: saved and pinned feeds follow (not yet tried).
 
 **Trying a scoring change on real data** before merging it: check out the branch next to
 the live copy and re-score the saved posts with it (the database is opened read-only;
-nothing changes):
+nothing changes). Put the review branch's name in place of `BRANCH`:
 
 ```sh
-git -C /opt/nba-live-feeds fetch origin scoring-fixes
-git -C /opt/nba-live-feeds worktree add /tmp/scoring-review origin/scoring-fixes
+git -C /opt/nba-live-feeds fetch origin BRANCH
+git -C /opt/nba-live-feeds worktree add /tmp/scoring-review origin/BRANCH
 cd /tmp/scoring-review && sudo -u nbafeed env FEED_DB=/var/lib/nba-live-feeds/feed.sqlite \
   /opt/nba-live-feeds/.venv/bin/python tools/rescore.py --team DET --show 25
 cd ~ && git -C /opt/nba-live-feeds worktree remove --force /tmp/scoring-review   # when done
@@ -1003,7 +1005,10 @@ cd /opt/nba-live-feeds && sudo -u nbafeed env FEED_DB=/var/lib/nba-live-feeds/fe
   FEED_FEEDBACK_DB=/var/lib/nba-live-feeds/feedback.sqlite .venv/bin/python -m feed.feedback --days 7
 ```
 
-**The latest posts in a team's feed and why each got in** (change `'DET'`):
+**The latest candidate posts for a team and why each is in or out** (change `'DET'`). Each
+row: score, tier, the model's label (None if not checked) and what matched. Remember the
+feed needs 5, or 3 from an account with a tier, and with `FEED_USE_LABELS=on` the label
+decides where there is one:
 
 ```sh
 sudo -u nbafeed python3 -c "
@@ -1011,6 +1016,7 @@ import sqlite3
 c = sqlite3.connect('file:/var/lib/nba-live-feeds/feed.sqlite?mode=ro', uri=True)
 for r in c.execute('''
     SELECT t.score, t.via_tier,
+           (SELECT l.label FROM post_labels l WHERE l.uri = p.uri AND l.team = t.team) AS label,
            (SELECT group_concat(m.phrase || ' ' || m.points, ', ') FROM post_matches m
              WHERE m.uri = p.uri AND m.team = t.team) AS matched,
            substr(replace(p.text, char(10), ' '), 1, 100)
