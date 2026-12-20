@@ -6,5 +6,5 @@ name = "Utah Jazz"
 espn_id = 26
 
 [words]
-3 = ["#utahjazz", "delta center", "utah jazz", "will hardy"]
-1 = ["#jazz", "#takenote", "hardy", "jazz", "salt lake city", "utah"]
+5 = ["#utahjazz", "utah jazz", "will hardy"]
+1 = ["#jazz", "#takenote", "delta center", "hardy", "jazz", "salt lake city", "utah"]

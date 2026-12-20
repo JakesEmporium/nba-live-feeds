@@ -19,10 +19,8 @@ Funnel. Steps 1-7 are done:
 | 6 | Pi setup (systemd units) | 2026-12-19 |
 | 7 | Going live: Funnel, the publish script, show more / show less feedback | 2026-12-19 |
 
-**Now (first week):** watch the feeds and collect "Show less" taps; review the
-`scoring-fixes` branch (links in text, replies under other teams' threads, found from the
-first night's taps); decide the 2-point rule from a week of data (see "Checking on the
-live feeds"). **Then:** the moderation plan (about 2026-12-26), the general NBA feed and
+**Now (first week):** watch the feeds and collect "Show less" taps; see
+how the 5-point scale holds up ("Scoring since 2026-12-19"). **Then:** the moderation plan (about 2026-12-26), the general NBA feed and
 each team's review (step 8), and the one-month review (about 2027-01-19).
 
 This file records the decisions made so far, so they don't depend on any one chat session.
@@ -395,12 +393,49 @@ Unchanged: Jetstream and the cursor, whole-word matching, the threshold of 3, En
 deletes and edits, tiers moving up fast and down slowly, the 90-day rule, no names in the
 repo.
 
+## Scoring since 2026-12-19 (the 5-point scale)
+
+Set after the first day: too much got in, and the owner's "Show less" taps showed why.
+**Where the points in the sections above and below differ, this section and `rules/` win.**
+
+| Who posted it | Needs |
+|---|---|
+| Team account or writer | Always in |
+| Any account with a tier for the team | 3 points (`threshold`), or auto-in during its window |
+| Everyone else | 5 points (`open_threshold`) |
+
+| Points | What | Examples |
+|---|---|---|
+| 5 | Full names, team hashtags, city + everyday team name | Ron Holland, #Pistons, Miami Heat |
+| 4 | Distinctive team name | Pistons, Celtics |
+| 3 | Distinctive last or first name | Ausar, Huerter, Bickerstaff |
+| 2 | Likely, but ambiguous | Cade, Duren, JB |
+| 1 | Weak | Detroit, Green, every arena (concerts, hockey), game words |
+
+A post is **held below 3**, whatever it adds up to, when it is:
+
+- **weak:** no 2+ word, only common names and game words ("Paul", "Prince", "Smith");
+- **crowded:** two or more other teams have over half this team's points. A game keeps both
+  teams and a recap its subject; a list of everyone's scores belongs to no one;
+- **selling:** a shop link, #ad, a price with cents, or a price next to a word like "jersey"
+  or "auction" (`[selling]` in `rules/shared.toml`).
+
+Words inside links don't count, and only the first 500 characters of link card and alt text
+are scored. The two thresholds are applied when the feed is served, using the account's
+tier at that moment, so they work on posts already saved. Points and holds are worked out
+when a post is saved, so older posts keep their old scores.
+
+On the first day's 5,409 undeleted posts (before the reply rule): the Pistons feed went from 250 posts to 86
+for accounts without a tier, all teams from 7,328 to 4,030, and none of the tapped posts
+still saved reached 5. Known costs: "Jordan vs. the Pistons" needs a tier to get in.
+
 ## Matching rules
 
 A post is in the feed if **either**:
 
 - its author is in an **account tier** that is auto-in right now (see "Account tiers"), or
-- it scores **3 or more points**. Replies are scored the same way as top-level posts.
+- it scores enough points: **5**, or **3** from an account with a tier for the team (see
+  "Scoring since 2026-12-19"). Replies are scored the same way as top-level posts.
 
 The approach is generous first: let things in, then tighten any rule that pollutes the feed.
 
@@ -471,6 +506,7 @@ posts, scored with the feed's own rules:
 | **Writer** | 50%+ of posts score as Pistons, and at least 5 Pistons posts | Always |
 | **Gameday** | 25-50%, and at least 10 Pistons posts | Gameday window |
 | **Gametime** | 10-25%, and at least 10 Pistons posts | Gametime window |
+| **Regular** (2026-12-19) | 3%+ and at least 5 solid Pistons posts (5+ points), and 30%+ of its solid NBA posts are about the Pistons | Never, but its posts need 3 points, not 5 |
 | Everyone else | below that | Words only |
 
 Since step 4b part 1 these are worked out per team: one account can be a Pistons writer and
@@ -536,20 +572,16 @@ gameday window opens. Traded players' words move to their new team the same day.
 - The per-team calibration report (decision 8): not built yet; it's only useful after the
   1-2 week warm-up of real data (the listener has run on the Pi since 2026-12-19), so
   early January.
-- The 2-point rule (proposed 2026-12-19, not decided): a post would need at least one 2- or
-  3-point word to get in on words, so common last names plus game words ("Green",
-  "Robinson", "reb", "rebounds") can't add up to 3 on their own. A 15-minute late-night
-  sample was too small to judge (22 posts reached 3; the 1 it would drop was a real Spurs
-  post), so it's decided from a week of the Pi's data.
-- Too lenient after launch night (owner, 2026-12-19): "pistons" (engine parts), "lca"
-  (life-cycle assessment and more) and "holland" (Dutch trains). In review on
-  `scoring-fixes`: "pistons" 3 → 2 (needs one more Pistons signal), "piston" removed,
-  "lca" 3 → 1, "holland" and "ron" removed (the full names still score 3), and result
-  game words (win, wins, won, beat, lost, tipoff, tip off) so "Pistons win" still reaches 3.
-  Known costs, to weigh with `tools/rescore.py` on the Pi: two of the owner's own
-  hand-scored Pistons posts ("…dream fit for the Pistons", "Pistons might be lucky…") drop
-  to 2, and two common names plus a result word now reach 3 ("Joe Green won"), which the
-  2-point rule would stop.
+- **More known accounts:** in a rehearsal of the first tier run (2026-12-19, one day of
+  saved posts) 5 accounts earned a Pistons tier, plus 2 regulars, so the open threshold
+  still decides most posts. The job finds more accounts as saved posts build up. A plain
+  5% cutoff for regulars was tried and dropped: it found league-wide bots, not fans.
+- **A light LLM check (idea, 2026-12-19, not decided, no build):** the word rules pick the
+  candidates, then a small model answers "is this post about this NBA team?", which word
+  lists can't (Sydney Sixers, dinosaur raptors). First step: try it on saved posts and
+  compare with the "Show less" taps. If the model is down, the points decide as now.
+- Names other sports share still get in with one game word: Sydney Sixers (cricket),
+  college teams called Lakers.
 - Keeping accounts out of the feeds: `block` in `accounts.local.toml` only removes an
   account from tiers; its posts still get in on words. Whether to add a feed-level block
   is part of the moderation plan (owner, 2026-12-19: national reporters who weigh in on a
@@ -681,6 +713,15 @@ sudo install -m 644 /opt/nba-live-feeds/deploy/nba-feed-* /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl start nba-feed-games.service      # first games and rosters
 sudo systemctl enable --now nba-feed-listener.service nba-feed-games.timer nba-feed-tiers.timer
+```
+
+After a scoring change, also re-score the saved posts once the listener has restarted, or
+old posts stay on their old scores. No post is deleted: the ones that leave a feed are kept,
+and `score_changes` keeps their old scores and what matched (see `tools/rescore.py`):
+
+```sh
+cd /opt/nba-live-feeds && sudo -u nbafeed env FEED_DB=/var/lib/nba-live-feeds/feed.sqlite \
+  .venv/bin/python tools/rescore.py --days 30 --apply
 ```
 
 Updating after a merge:
@@ -820,7 +861,7 @@ cd ~ && git -C /opt/nba-live-feeds worktree remove --force /tmp/scoring-review  
 ```
 
 It prints, per team, posts in on words before and after, how many would leave and join,
-and how many left in have no 2- or 3-point word; then examples for `--team`.
+and how many reach 5, the open threshold; then examples for `--team`.
 
 On the Pi. **The show more / show less taps**: posts with the most "less" first, each with
 its text and why it got in (score and matched phrases, or the tier). A tap on a post shown
@@ -845,23 +886,6 @@ for r in c.execute('''
     FROM posts p JOIN post_teams t ON t.uri = p.uri AND t.team = 'DET'
     WHERE p.deleted_at IS NULL AND (t.score >= 3 OR t.via_tier IS NOT NULL)
     ORDER BY p.seen_at DESC LIMIT 10'''):
-    print(r)"
-```
-
-**What the 2-point rule would remove**, per team (posts in on words alone with no 2- or
-3-point word):
-
-```sh
-sudo -u nbafeed python3 -c "
-import sqlite3
-c = sqlite3.connect('file:/var/lib/nba-live-feeds/feed.sqlite?mode=ro', uri=True)
-for r in c.execute('''
-    SELECT team, COUNT(*) AS in_on_words, SUM(top < 2) AS would_drop
-    FROM (SELECT t.team,
-                 (SELECT MAX(m.points) FROM post_matches m
-                   WHERE m.uri = t.uri AND m.team = t.team) AS top
-          FROM post_teams t WHERE t.score >= 3 AND t.via_tier IS NULL)
-    GROUP BY team ORDER BY would_drop DESC'''):
     print(r)"
 ```
 

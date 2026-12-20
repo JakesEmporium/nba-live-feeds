@@ -178,5 +178,18 @@ def test_per_team_cutoffs(conn):
 
 def test_settings_load_from_shared_rules():
     settings = tiers.load_settings()
-    assert [lvl.name for lvl in settings.levels] == ["writer", "gameday", "gametime"]
+    assert [lvl.name for lvl in settings.levels] == ["writer", "gameday", "gametime", "regular"]
     assert settings.max_accounts_per_run == 3000
+
+
+def test_regulars_are_focused_on_the_team(conn):
+    lunch = ["lunch"] * 90
+    api = FakeBluesky({
+        "local.example.com": ["#Pistons tonight"] * 5 + lunch,
+        "league.example.com": [f"#{t} final" for t in
+                               ("Pistons", "Celtics", "Knicks", "Lakers", "Raptors")] * 5 + lunch,
+        "thin.example.com": ["Bickerstaff"] * 5 + lunch,          # 3 points: not solid posts
+        "rare.example.com": ["#Pistons tonight"] * 4 + lunch,
+    })
+    run(conn, api, seed=api.accounts, settings=tiers.load_settings())
+    assert db.load_tiers(conn) == {"did:plc:local": {"DET": "regular"}}

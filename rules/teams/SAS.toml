@@ -6,5 +6,5 @@ name = "San Antonio Spurs"
 espn_id = 24
 
 [words]
-3 = ["#gospursgo", "#sanantoniospurs", "frost bank center", "mitch johnson", "san antonio spurs"]
-1 = ["#porvida", "#spurs", "johnson", "san antonio", "spurs"]
+5 = ["#gospursgo", "#sanantoniospurs", "mitch johnson", "san antonio spurs"]
+1 = ["#porvida", "#spurs", "frost bank center", "johnson", "san antonio", "spurs"]

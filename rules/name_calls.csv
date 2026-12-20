@@ -3,14 +3,14 @@ ATL,Aaron Wiggins,first name,aaron,0,shared with another player
 ATL,Aaron Wiggins,last name,wiggins,1,shared with another player or coach
 ATL,Asa Newell,first name,asa,0,common (3.44)
 ATL,Asa Newell,last name,newell,1,common (3.01)
-ATL,Atlanta Hawks,arena,state farm arena,3,unique
+ATL,Atlanta Hawks,arena,state farm arena,1,shared with concerts and other sports
 ATL,Atlanta Hawks,city,atlanta,1,
-ATL,Atlanta Hawks,city and team name,atlanta hawks,3,
-ATL,Atlanta Hawks,coach full name,quin snyder,3,
+ATL,Atlanta Hawks,city and team name,atlanta hawks,5,
+ATL,Atlanta Hawks,coach full name,quin snyder,5,
 ATL,Atlanta Hawks,coach last name,snyder,1,common (3.61)
-ATL,Atlanta Hawks,hashtag,#atlantahawks,3,
+ATL,Atlanta Hawks,hashtag,#atlantahawks,5,
 ATL,Atlanta Hawks,hashtag,#hawks,1,
-ATL,Atlanta Hawks,slogan hashtag,#truetoatlanta,3,
+ATL,Atlanta Hawks,slogan hashtag,#truetoatlanta,5,
 ATL,Atlanta Hawks,team name,hawks,1,everyday word
 ATL,CJ McCollum,first name,cj,0,initials or too short
 ATL,CJ McCollum,last name,mccollum,3,rare (2.66)
@@ -31,7 +31,7 @@ ATL,Jock Landale,last name,landale,3,rare (1.79)
 ATL,Kingston Flemings,first name,kingston,0,common (3.74)
 ATL,Kingston Flemings,last name,flemings,3,rare (2.01)
 ATL,Luguentz Dort,first name,luguentz,1,uncommon (0.00)
-ATL,Luguentz Dort,last name,dort,3,rare (2.27)
+ATL,Luguentz Dort,last name,dort,1,override
 ATL,Mouhamed Gueye,first name,mouhamed,1,uncommon (0.00)
 ATL,Mouhamed Gueye,last name,gueye,3,rare (1.95)
 ATL,Nickeil Alexander-Walker,first name,nickeil,1,uncommon (0.00)
@@ -46,14 +46,14 @@ ATL,Zuby Ejiofor,first name,zuby,1,uncommon (0.00)
 ATL,Zuby Ejiofor,last name,ejiofor,3,rare (1.95)
 BKN,Ben Saraf,first name,ben,0,shared with another player
 BKN,Ben Saraf,last name,saraf,3,rare (1.49)
-BKN,Brooklyn Nets,arena,barclays center,3,unique
+BKN,Brooklyn Nets,arena,barclays center,1,shared with concerts and other sports
 BKN,Brooklyn Nets,city,brooklyn,1,
-BKN,Brooklyn Nets,city and team name,brooklyn nets,3,
-BKN,Brooklyn Nets,coach full name,jordi fernandez,3,
+BKN,Brooklyn Nets,city and team name,brooklyn nets,5,
+BKN,Brooklyn Nets,coach full name,jordi fernandez,5,
 BKN,Brooklyn Nets,coach last name,fernandez,1,common (3.36)
-BKN,Brooklyn Nets,hashtag,#brooklynnets,3,
+BKN,Brooklyn Nets,hashtag,#brooklynnets,5,
 BKN,Brooklyn Nets,hashtag,#nets,1,
-BKN,Brooklyn Nets,slogan hashtag,#netsworld,3,
+BKN,Brooklyn Nets,slogan hashtag,#netsworld,5,
 BKN,Brooklyn Nets,team name,nets,1,everyday word
 BKN,Chaney Johnson,first name,chaney,1,uncommon (2.92)
 BKN,Chaney Johnson,last name,johnson,1,shared with another player or coach
@@ -93,17 +93,17 @@ BOS,Amari Williams,first name,amari,1,uncommon (2.56)
 BOS,Amari Williams,last name,williams,1,shared with another player or coach
 BOS,Baylor Scheierman,first name,baylor,0,common (3.43)
 BOS,Baylor Scheierman,last name,scheierman,3,rare (0.00)
-BOS,Boston Celtics,arena,td garden,3,unique
+BOS,Boston Celtics,arena,td garden,1,shared with concerts and other sports
 BOS,Boston Celtics,city,boston,1,
-BOS,Boston Celtics,coach full name,joe mazzulla,3,
+BOS,Boston Celtics,coach full name,joe mazzulla,5,
 BOS,Boston Celtics,coach last name,mazzulla,3,rare (0.00)
-BOS,Boston Celtics,hashtag,#bostonceltics,3,
-BOS,Boston Celtics,hashtag,#celtics,3,
-BOS,Boston Celtics,hashtag,#celts,3,
+BOS,Boston Celtics,hashtag,#bostonceltics,5,
+BOS,Boston Celtics,hashtag,#celtics,5,
+BOS,Boston Celtics,hashtag,#celts,2,
 BOS,Boston Celtics,slogan hashtag,#bleedgreen,1,
-BOS,Boston Celtics,slogan hashtag,#differenthere,3,
-BOS,Boston Celtics,team name,celtics,3,clean
-BOS,Boston Celtics,team name,celts,3,clean
+BOS,Boston Celtics,slogan hashtag,#differenthere,5,
+BOS,Boston Celtics,team name,celtics,4,clean
+BOS,Boston Celtics,team name,celts,2,everyday word
 BOS,Chris Cenac Jr.,first name,chris,0,shared with another player
 BOS,Chris Cenac Jr.,last name,cenac,3,rare (1.35)
 BOS,Derrick White,first name,derrick,0,shared with another player
@@ -136,15 +136,15 @@ BOS,Sam Hauser,first name,sam,0,shared with another player
 BOS,Sam Hauser,last name,hauser,3,rare (2.93)
 CHA,Brandon Miller,first name,brandon,0,shared with another player
 CHA,Brandon Miller,last name,miller,1,shared with another player or coach
-CHA,Charlotte Hornets,arena,spectrum center,1,generic
+CHA,Charlotte Hornets,arena,spectrum center,1,shared with concerts and other sports
 CHA,Charlotte Hornets,city,charlotte,1,
-CHA,Charlotte Hornets,coach full name,charles lee,3,
+CHA,Charlotte Hornets,coach full name,charles lee,5,
 CHA,Charlotte Hornets,coach last name,lee,1,common (4.73)
-CHA,Charlotte Hornets,hashtag,#charlottehornets,3,
-CHA,Charlotte Hornets,hashtag,#hornets,3,
-CHA,Charlotte Hornets,slogan hashtag,#allfly,3,
+CHA,Charlotte Hornets,hashtag,#charlottehornets,5,
+CHA,Charlotte Hornets,hashtag,#hornets,5,
+CHA,Charlotte Hornets,slogan hashtag,#allfly,5,
 CHA,Charlotte Hornets,slogan hashtag,#letsfly,1,
-CHA,Charlotte Hornets,team name,hornets,3,clean
+CHA,Charlotte Hornets,team name,hornets,4,clean
 CHA,Christian Anderson,first name,christian,0,shared with another player
 CHA,Christian Anderson,last name,anderson,1,shared with another player or coach
 CHA,Coby White,first name,coby,1,uncommon (2.40)
@@ -183,14 +183,14 @@ CHI,Buddy Hield,first name,buddy,0,common (4.40)
 CHI,Buddy Hield,last name,hield,3,rare (2.06)
 CHI,Caleb Wilson,first name,caleb,0,shared with another player
 CHI,Caleb Wilson,last name,wilson,1,shared with another player or coach
-CHI,Chicago Bulls,arena,united center,3,unique
+CHI,Chicago Bulls,arena,united center,1,shared with concerts and other sports
 CHI,Chicago Bulls,city,chicago,1,
-CHI,Chicago Bulls,city and team name,chicago bulls,3,
-CHI,Chicago Bulls,coach full name,tiago splitter,3,
+CHI,Chicago Bulls,city and team name,chicago bulls,5,
+CHI,Chicago Bulls,coach full name,tiago splitter,5,
 CHI,Chicago Bulls,coach last name,splitter,1,override
 CHI,Chicago Bulls,hashtag,#bulls,1,
-CHI,Chicago Bulls,hashtag,#chicagobulls,3,
-CHI,Chicago Bulls,slogan hashtag,#bullsnation,3,
+CHI,Chicago Bulls,hashtag,#chicagobulls,5,
+CHI,Chicago Bulls,slogan hashtag,#bullsnation,5,
 CHI,Chicago Bulls,slogan hashtag,#seered,1,
 CHI,Chicago Bulls,team name,bulls,1,everyday word
 CHI,Dailyn Swain,first name,dailyn,1,uncommon (0.00)
@@ -227,18 +227,18 @@ CHI,Tre Jones,first name,tre,0,everyday word
 CHI,Tre Jones,last name,jones,1,shared with another player or coach
 CHI,Zach Collins,first name,zach,0,shared with another player
 CHI,Zach Collins,last name,collins,1,shared with another player or coach
-CLE,Cleveland Cavaliers,arena,rocket arena,3,unique
-CLE,Cleveland Cavaliers,arena,rocket mortgage fieldhouse,3,unique
+CLE,Cleveland Cavaliers,arena,rocket arena,1,shared with concerts and other sports
+CLE,Cleveland Cavaliers,arena,rocket mortgage fieldhouse,1,shared with concerts and other sports
 CLE,Cleveland Cavaliers,city,cleveland,1,
-CLE,Cleveland Cavaliers,city and team name,cleveland cavaliers,3,
-CLE,Cleveland Cavaliers,coach full name,kenny atkinson,3,
+CLE,Cleveland Cavaliers,city and team name,cleveland cavaliers,5,
+CLE,Cleveland Cavaliers,coach full name,kenny atkinson,5,
 CLE,Cleveland Cavaliers,coach last name,atkinson,1,common (3.42)
 CLE,Cleveland Cavaliers,hashtag,#cavaliers,1,
-CLE,Cleveland Cavaliers,hashtag,#cavs,3,
-CLE,Cleveland Cavaliers,hashtag,#clevelandcavaliers,3,
+CLE,Cleveland Cavaliers,hashtag,#cavs,5,
+CLE,Cleveland Cavaliers,hashtag,#clevelandcavaliers,5,
 CLE,Cleveland Cavaliers,slogan hashtag,#letemknow,1,
 CLE,Cleveland Cavaliers,team name,cavaliers,1,everyday word
-CLE,Cleveland Cavaliers,team name,cavs,3,clean
+CLE,Cleveland Cavaliers,team name,cavs,4,clean
 CLE,Craig Porter Jr.,first name,craig,0,common (4.18)
 CLE,Craig Porter Jr.,last name,porter,1,shared with another player or coach
 CLE,Donovan Mitchell,first name,donovan,0,shared with another player
@@ -277,17 +277,17 @@ DAL,Caleb Martin,first name,caleb,0,shared with another player
 DAL,Caleb Martin,last name,martin,1,shared with another player or coach
 DAL,Cooper Flagg,first name,cooper,0,common (4.26)
 DAL,Cooper Flagg,last name,flagg,3,rare (2.56)
-DAL,Dallas Mavericks,arena,american airlines center,3,unique
+DAL,Dallas Mavericks,arena,american airlines center,1,shared with concerts and other sports
 DAL,Dallas Mavericks,city,dallas,1,
-DAL,Dallas Mavericks,city and team name,dallas mavericks,3,
-DAL,Dallas Mavericks,coach full name,dusty may,3,
+DAL,Dallas Mavericks,city and team name,dallas mavericks,5,
+DAL,Dallas Mavericks,coach full name,dusty may,5,
 DAL,Dallas Mavericks,coach last name,may,1,common (5.98)
-DAL,Dallas Mavericks,hashtag,#dallasmavericks,3,
+DAL,Dallas Mavericks,hashtag,#dallasmavericks,5,
 DAL,Dallas Mavericks,hashtag,#mavericks,1,
-DAL,Dallas Mavericks,hashtag,#mavs,3,
-DAL,Dallas Mavericks,slogan hashtag,#mffl,3,
+DAL,Dallas Mavericks,hashtag,#mavs,5,
+DAL,Dallas Mavericks,slogan hashtag,#mffl,5,
 DAL,Dallas Mavericks,team name,mavericks,1,everyday word
-DAL,Dallas Mavericks,team name,mavs,3,clean
+DAL,Dallas Mavericks,team name,mavs,4,clean
 DAL,Daniel Gafford,first name,daniel,0,common (4.62)
 DAL,Daniel Gafford,last name,gafford,3,rare (1.45)
 DAL,Dereck Lively II,first name,dereck,1,uncommon (1.78)
@@ -334,17 +334,17 @@ DEN,DaRon Holmes II,first name,daron,1,uncommon (2.12)
 DEN,DaRon Holmes II,last name,holmes,1,common (4.06)
 DEN,DeMar DeRozan,first name,demar,1,uncommon (2.59)
 DEN,DeMar DeRozan,last name,derozan,3,rare (2.71)
-DEN,Denver Nuggets,arena,ball arena,1,generic
+DEN,Denver Nuggets,arena,ball arena,1,shared with concerts and other sports
 DEN,Denver Nuggets,city,denver,1,
-DEN,Denver Nuggets,city and team name,denver nuggets,3,
-DEN,Denver Nuggets,coach full name,david adelman,3,
+DEN,Denver Nuggets,city and team name,denver nuggets,5,
+DEN,Denver Nuggets,coach full name,david adelman,5,
 DEN,Denver Nuggets,coach last name,adelman,3,rare (2.23)
-DEN,Denver Nuggets,hashtag,#denvernuggets,3,
+DEN,Denver Nuggets,hashtag,#denvernuggets,5,
 DEN,Denver Nuggets,hashtag,#nuggets,1,
-DEN,Denver Nuggets,hashtag,#nugs,3,
-DEN,Denver Nuggets,slogan hashtag,#milehighbasketball,3,
+DEN,Denver Nuggets,hashtag,#nugs,2,
+DEN,Denver Nuggets,slogan hashtag,#milehighbasketball,5,
 DEN,Denver Nuggets,team name,nuggets,1,everyday word
-DEN,Denver Nuggets,team name,nugs,3,clean
+DEN,Denver Nuggets,team name,nugs,2,everyday word
 DEN,Derrick Jones Jr.,first name,derrick,0,shared with another player
 DEN,Derrick Jones Jr.,last name,jones,1,shared with another player or coach
 DEN,Jamal Murray,first name,jamal,0,shared with another player
@@ -383,16 +383,16 @@ GSW,Gary Payton II,first name,gary,0,shared with another player
 GSW,Gary Payton II,last name,payton,1,common (3.10)
 GSW,Georges Niang,first name,georges,0,common (3.41)
 GSW,Georges Niang,last name,niang,3,rare (2.27)
-GSW,Golden State Warriors,arena,chase center,3,unique
+GSW,Golden State Warriors,arena,chase center,1,shared with concerts and other sports
 GSW,Golden State Warriors,city,golden state,1,
 GSW,Golden State Warriors,city,san francisco,1,
-GSW,Golden State Warriors,city and team name,golden state warriors,3,
-GSW,Golden State Warriors,coach full name,steve kerr,3,
+GSW,Golden State Warriors,city and team name,golden state warriors,5,
+GSW,Golden State Warriors,coach full name,steve kerr,5,
 GSW,Golden State Warriors,coach last name,kerr,1,common (3.64)
 GSW,Golden State Warriors,hashtag,#dubs,1,
-GSW,Golden State Warriors,hashtag,#goldenstatewarriors,3,
+GSW,Golden State Warriors,hashtag,#goldenstatewarriors,5,
 GSW,Golden State Warriors,hashtag,#warriors,1,
-GSW,Golden State Warriors,slogan hashtag,#dubnation,3,
+GSW,Golden State Warriors,slogan hashtag,#dubnation,5,
 GSW,Golden State Warriors,team name,dubs,1,everyday word
 GSW,Golden State Warriors,team name,warriors,1,everyday word
 GSW,Graham Ike,first name,graham,0,common (4.30)
@@ -427,12 +427,12 @@ HOU,Clint Capela,first name,clint,0,common (3.53)
 HOU,Clint Capela,last name,capela,3,rare (2.10)
 HOU,Fred VanVleet,first name,fred,0,common (4.21)
 HOU,Fred VanVleet,last name,vanvleet,3,rare (1.77)
-HOU,Houston Rockets,arena,toyota center,1,generic
+HOU,Houston Rockets,arena,toyota center,1,shared with concerts and other sports
 HOU,Houston Rockets,city,houston,1,
-HOU,Houston Rockets,city and team name,houston rockets,3,
-HOU,Houston Rockets,coach full name,ime udoka,3,
+HOU,Houston Rockets,city and team name,houston rockets,5,
+HOU,Houston Rockets,coach full name,ime udoka,5,
 HOU,Houston Rockets,coach last name,udoka,3,rare (1.18)
-HOU,Houston Rockets,hashtag,#houstonrockets,3,
+HOU,Houston Rockets,hashtag,#houstonrockets,5,
 HOU,Houston Rockets,hashtag,#rockets,1,
 HOU,Houston Rockets,slogan hashtag,#clutchcity,1,
 HOU,Houston Rockets,team name,rockets,1,everyday word
@@ -445,7 +445,7 @@ HOU,Jae'Sean Tate,last name,tate,1,common (3.72)
 HOU,Julian Phillips,first name,julian,0,shared with another player
 HOU,Julian Phillips,last name,phillips,1,common (4.03)
 HOU,Kevin Durant,first name,kevin,0,shared with another player
-HOU,Kevin Durant,last name,durant,3,override
+HOU,Kevin Durant,last name,durant,2,override
 HOU,Marcus Smart,first name,marcus,0,shared with another player
 HOU,Marcus Smart,last name,smart,1,common (4.83)
 HOU,Oscar Tshiebwe,first name,oscar,0,common (4.31)
@@ -466,15 +466,15 @@ IND,Ben Sheppard,first name,ben,0,shared with another player
 IND,Ben Sheppard,last name,sheppard,1,shared with another player or coach
 IND,Braden Smith,first name,braden,1,uncommon (2.83)
 IND,Braden Smith,last name,smith,1,shared with another player or coach
-IND,Indiana Pacers,arena,gainbridge fieldhouse,3,unique
+IND,Indiana Pacers,arena,gainbridge fieldhouse,1,shared with concerts and other sports
 IND,Indiana Pacers,city,indiana,1,
 IND,Indiana Pacers,city,indianapolis,1,
-IND,Indiana Pacers,coach full name,rick carlisle,3,
+IND,Indiana Pacers,coach full name,rick carlisle,5,
 IND,Indiana Pacers,coach last name,carlisle,1,common (3.46)
-IND,Indiana Pacers,hashtag,#indianapacers,3,
-IND,Indiana Pacers,hashtag,#pacers,3,
+IND,Indiana Pacers,hashtag,#indianapacers,5,
+IND,Indiana Pacers,hashtag,#pacers,5,
 IND,Indiana Pacers,slogan hashtag,#boombaby,1,
-IND,Indiana Pacers,team name,pacers,3,clean
+IND,Indiana Pacers,team name,pacers,4,clean
 IND,Ivica Zubac,first name,ivica,1,uncommon (2.11)
 IND,Ivica Zubac,last name,zubac,3,rare (1.39)
 IND,Jalen Slawson,first name,jalen,0,shared with another player
@@ -529,15 +529,15 @@ LAC,Keaton Wagler,first name,keaton,0,common (3.15)
 LAC,Keaton Wagler,last name,wagler,3,rare (1.22)
 LAC,Kobe Sanders,first name,kobe,0,shared with another player
 LAC,Kobe Sanders,last name,sanders,1,common (3.98)
-LAC,LA Clippers,arena,intuit dome,3,unique
-LAC,LA Clippers,city and team name,la clippers,3,
-LAC,LA Clippers,city and team name,los angeles clippers,3,
-LAC,LA Clippers,coach full name,tyronn lue,3,
+LAC,LA Clippers,arena,intuit dome,1,shared with concerts and other sports
+LAC,LA Clippers,city and team name,la clippers,5,
+LAC,LA Clippers,city and team name,los angeles clippers,5,
+LAC,LA Clippers,coach full name,tyronn lue,5,
 LAC,LA Clippers,coach last name,lue,3,rare (2.43)
 LAC,LA Clippers,hashtag,#clippers,1,
 LAC,LA Clippers,hashtag,#clips,1,
-LAC,LA Clippers,hashtag,#laclippers,3,
-LAC,LA Clippers,slogan hashtag,#clippernation,3,
+LAC,LA Clippers,hashtag,#laclippers,5,
+LAC,LA Clippers,slogan hashtag,#clippernation,5,
 LAC,LA Clippers,team name,clippers,1,everyday word
 LAC,LA Clippers,team name,clips,1,everyday word
 LAC,Max Strus,first name,max,0,shared with another player
@@ -574,16 +574,16 @@ LAL,Jarred Vanderbilt,first name,jarred,1,uncommon (2.60)
 LAL,Jarred Vanderbilt,last name,vanderbilt,1,common (3.27)
 LAL,Kevon Looney,first name,kevon,1,uncommon (1.89)
 LAL,Kevon Looney,last name,looney,1,common (3.00)
-LAL,Los Angeles Lakers,arena,crypto.com arena,3,unique
-LAL,Los Angeles Lakers,coach full name,jj redick,3,
+LAL,Los Angeles Lakers,arena,crypto.com arena,1,shared with concerts and other sports
+LAL,Los Angeles Lakers,coach full name,jj redick,5,
 LAL,Los Angeles Lakers,coach last name,redick,3,rare (2.35)
-LAL,Los Angeles Lakers,hashtag,#laker,3,
-LAL,Los Angeles Lakers,hashtag,#lakers,3,
-LAL,Los Angeles Lakers,hashtag,#losangeleslakers,3,
-LAL,Los Angeles Lakers,slogan hashtag,#lakerswin,3,
-LAL,Los Angeles Lakers,slogan hashtag,#lakeshow,3,
-LAL,Los Angeles Lakers,team name,laker,3,clean
-LAL,Los Angeles Lakers,team name,lakers,3,clean
+LAL,Los Angeles Lakers,hashtag,#laker,5,
+LAL,Los Angeles Lakers,hashtag,#lakers,5,
+LAL,Los Angeles Lakers,hashtag,#losangeleslakers,5,
+LAL,Los Angeles Lakers,slogan hashtag,#lakerswin,5,
+LAL,Los Angeles Lakers,slogan hashtag,#lakeshow,5,
+LAL,Los Angeles Lakers,team name,laker,4,clean
+LAL,Los Angeles Lakers,team name,lakers,4,clean
 LAL,Luka Doncic,first name,luka,0,shared with another player
 LAL,Luka Doncic,last name,doncic,3,rare (2.07)
 LAL,Matisse Thybulle,first name,matisse,1,uncommon (2.88)
@@ -620,16 +620,16 @@ MEM,Kris Murray,first name,kris,0,shared with another player
 MEM,Kris Murray,last name,murray,1,shared with another player or coach
 MEM,Lawson Lovering,first name,lawson,0,common (3.60)
 MEM,Lawson Lovering,last name,lovering,3,rare (1.93)
-MEM,Memphis Grizzlies,arena,fedexforum,3,unique
+MEM,Memphis Grizzlies,arena,fedexforum,1,shared with concerts and other sports
 MEM,Memphis Grizzlies,city,memphis,1,
-MEM,Memphis Grizzlies,city and team name,memphis grizzlies,3,
-MEM,Memphis Grizzlies,coach full name,tuomas iisalo,3,
+MEM,Memphis Grizzlies,city and team name,memphis grizzlies,5,
+MEM,Memphis Grizzlies,coach full name,tuomas iisalo,5,
 MEM,Memphis Grizzlies,coach last name,iisalo,3,rare (0.00)
 MEM,Memphis Grizzlies,hashtag,#grizz,1,
 MEM,Memphis Grizzlies,hashtag,#grizzlies,1,
-MEM,Memphis Grizzlies,hashtag,#memphisgrizzlies,3,
-MEM,Memphis Grizzlies,slogan hashtag,#bigmemphis,3,
-MEM,Memphis Grizzlies,slogan hashtag,#grindcity,3,
+MEM,Memphis Grizzlies,hashtag,#memphisgrizzlies,5,
+MEM,Memphis Grizzlies,slogan hashtag,#bigmemphis,5,
+MEM,Memphis Grizzlies,slogan hashtag,#grindcity,5,
 MEM,Memphis Grizzlies,team name,grizz,1,everyday word
 MEM,Memphis Grizzlies,team name,grizzlies,1,everyday word
 MEM,Olivier-Maxence Prosper,first name,olivier-maxence,1,uncommon (1.65)
@@ -662,15 +662,15 @@ MIA,Keshad Johnson,first name,keshad,1,uncommon (0.00)
 MIA,Keshad Johnson,last name,johnson,1,shared with another player or coach
 MIA,Klay Thompson,first name,klay,1,uncommon (2.90)
 MIA,Klay Thompson,last name,thompson,1,shared with another player or coach
-MIA,Miami Heat,arena,kaseya center,3,unique
+MIA,Miami Heat,arena,kaseya center,1,shared with concerts and other sports
 MIA,Miami Heat,city,miami,1,
-MIA,Miami Heat,city and team name,miami heat,3,
-MIA,Miami Heat,coach full name,erik spoelstra,3,
+MIA,Miami Heat,city and team name,miami heat,5,
+MIA,Miami Heat,coach full name,erik spoelstra,5,
 MIA,Miami Heat,coach last name,spoelstra,3,rare (1.95)
 MIA,Miami Heat,hashtag,#heat,1,
-MIA,Miami Heat,hashtag,#miamiheat,3,
-MIA,Miami Heat,slogan hashtag,#heatculture,3,
-MIA,Miami Heat,slogan hashtag,#heatnation,3,
+MIA,Miami Heat,hashtag,#miamiheat,5,
+MIA,Miami Heat,slogan hashtag,#heatculture,5,
+MIA,Miami Heat,slogan hashtag,#heatnation,5,
 MIA,Miami Heat,team name,heat,1,everyday word
 MIA,Myron Gardner,first name,myron,1,uncommon (2.88)
 MIA,Myron Gardner,last name,gardner,1,common (3.76)
@@ -714,14 +714,14 @@ MIL,Kel'el Ware,first name,kel'el,1,uncommon (0.00)
 MIL,Kel'el Ware,last name,ware,1,common (3.55)
 MIL,Kyle Kuzma,first name,kyle,0,shared with another player
 MIL,Kyle Kuzma,last name,kuzma,3,rare (2.18)
-MIL,Milwaukee Bucks,arena,fiserv forum,3,unique
+MIL,Milwaukee Bucks,arena,fiserv forum,1,shared with concerts and other sports
 MIL,Milwaukee Bucks,city,milwaukee,1,
-MIL,Milwaukee Bucks,city and team name,milwaukee bucks,3,
-MIL,Milwaukee Bucks,coach full name,taylor jenkins,3,
+MIL,Milwaukee Bucks,city and team name,milwaukee bucks,5,
+MIL,Milwaukee Bucks,coach full name,taylor jenkins,5,
 MIL,Milwaukee Bucks,coach last name,jenkins,1,shared with another player or coach
 MIL,Milwaukee Bucks,hashtag,#bucks,1,
-MIL,Milwaukee Bucks,hashtag,#milwaukeebucks,3,
-MIL,Milwaukee Bucks,slogan hashtag,#fearthedeer,3,
+MIL,Milwaukee Bucks,hashtag,#milwaukeebucks,5,
+MIL,Milwaukee Bucks,slogan hashtag,#fearthedeer,5,
 MIL,Milwaukee Bucks,team name,bucks,1,everyday word
 MIL,Myles Turner,first name,myles,0,common (3.23)
 MIL,Myles Turner,last name,turner,1,common (4.19)
@@ -759,17 +759,17 @@ MIN,Jonathan Kuminga,first name,jonathan,0,shared with another player
 MIN,Jonathan Kuminga,last name,kuminga,3,rare (0.00)
 MIN,LaMelo Ball,first name,lamelo,1,uncommon (1.55)
 MIN,LaMelo Ball,last name,ball,1,common (5.04)
-MIN,Minnesota Timberwolves,arena,target center,1,generic
+MIN,Minnesota Timberwolves,arena,target center,1,shared with concerts and other sports
 MIN,Minnesota Timberwolves,city,minneapolis,1,
 MIN,Minnesota Timberwolves,city,minnesota,1,
-MIN,Minnesota Timberwolves,city and team name,minnesota wolves,3,
-MIN,Minnesota Timberwolves,coach full name,chris finch,3,
+MIN,Minnesota Timberwolves,city and team name,minnesota wolves,5,
+MIN,Minnesota Timberwolves,coach full name,chris finch,5,
 MIN,Minnesota Timberwolves,coach last name,finch,1,common (3.55)
-MIN,Minnesota Timberwolves,hashtag,#minnesotatimberwolves,3,
-MIN,Minnesota Timberwolves,hashtag,#timberwolves,3,
+MIN,Minnesota Timberwolves,hashtag,#minnesotatimberwolves,5,
+MIN,Minnesota Timberwolves,hashtag,#timberwolves,5,
 MIN,Minnesota Timberwolves,hashtag,#wolves,1,
 MIN,Minnesota Timberwolves,slogan hashtag,#raisedbywolves,1,
-MIN,Minnesota Timberwolves,team name,timberwolves,3,clean
+MIN,Minnesota Timberwolves,team name,timberwolves,4,clean
 MIN,Minnesota Timberwolves,team name,wolves,1,everyday word
 MIN,Rocco Zikarsky,first name,rocco,0,common (3.11)
 MIN,Rocco Zikarsky,last name,zikarsky,3,rare (0.00)
@@ -807,18 +807,18 @@ NOP,Malik Dia,first name,malik,0,shared with another player
 NOP,Malik Dia,last name,dia,1,common (3.34)
 NOP,Michael Porter Jr.,first name,michael,0,shared with another player
 NOP,Michael Porter Jr.,last name,porter,1,shared with another player or coach
-NOP,New Orleans Pelicans,arena,smoothie king center,3,unique
+NOP,New Orleans Pelicans,arena,smoothie king center,1,shared with concerts and other sports
 NOP,New Orleans Pelicans,city,new orleans,1,
 NOP,New Orleans Pelicans,city,nola,1,
-NOP,New Orleans Pelicans,city and team name,new orleans pelicans,3,
-NOP,New Orleans Pelicans,coach full name,jamahl mosley,3,
+NOP,New Orleans Pelicans,city and team name,new orleans pelicans,5,
+NOP,New Orleans Pelicans,coach full name,jamahl mosley,5,
 NOP,New Orleans Pelicans,coach last name,mosley,3,rare (2.99)
-NOP,New Orleans Pelicans,hashtag,#neworleanspelicans,3,
+NOP,New Orleans Pelicans,hashtag,#neworleanspelicans,5,
 NOP,New Orleans Pelicans,hashtag,#pelicans,1,
-NOP,New Orleans Pelicans,hashtag,#pels,3,
+NOP,New Orleans Pelicans,hashtag,#pels,5,
 NOP,New Orleans Pelicans,slogan hashtag,#wbd,1,
 NOP,New Orleans Pelicans,team name,pelicans,1,everyday word
-NOP,New Orleans Pelicans,team name,pels,3,clean
+NOP,New Orleans Pelicans,team name,pels,4,clean
 NOP,Saddiq Bey,first name,saddiq,1,uncommon (1.43)
 NOP,Saddiq Bey,last name,bey,1,common (3.31)
 NOP,Terance Mann,first name,terance,1,uncommon (1.02)
@@ -855,17 +855,17 @@ NYK,Miles McBride,first name,miles,0,shared with another player
 NYK,Miles McBride,last name,mcbride,1,common (3.30)
 NYK,Mohamed Diawara,first name,mohamed,0,common (3.57)
 NYK,Mohamed Diawara,last name,diawara,3,rare (1.64)
-NYK,New York Knicks,arena,madison square garden,3,unique
-NYK,New York Knicks,arena,msg,1,generic
+NYK,New York Knicks,arena,madison square garden,1,shared with concerts and other sports
+NYK,New York Knicks,arena,msg,1,shared with concerts and other sports
 NYK,New York Knicks,coach full name,mike brown,3,
 NYK,New York Knicks,coach last name,brown,1,shared with another player or coach
-NYK,New York Knicks,hashtag,#knick,3,
-NYK,New York Knicks,hashtag,#knicks,3,
-NYK,New York Knicks,hashtag,#newyorkknicks,3,
-NYK,New York Knicks,slogan hashtag,#knickstape,3,
-NYK,New York Knicks,slogan hashtag,#newyorkforever,3,
-NYK,New York Knicks,team name,knick,3,clean
-NYK,New York Knicks,team name,knicks,3,clean
+NYK,New York Knicks,hashtag,#knick,1,
+NYK,New York Knicks,hashtag,#knicks,5,
+NYK,New York Knicks,hashtag,#newyorkknicks,5,
+NYK,New York Knicks,slogan hashtag,#knickstape,5,
+NYK,New York Knicks,slogan hashtag,#newyorkforever,5,
+NYK,New York Knicks,team name,knick,1,everyday word
+NYK,New York Knicks,team name,knicks,4,clean
 NYK,OG Anunoby,first name,og,0,initials or too short
 NYK,OG Anunoby,last name,anunoby,3,rare (1.06)
 NYK,Pacome Dadiet,first name,pacome,1,uncommon (0.00)
@@ -906,16 +906,16 @@ OKC,Nikola Topic,first name,nikola,0,shared with another player
 OKC,Nikola Topic,last name,topic,1,common (4.49)
 OKC,Nique Clifford,first name,nique,0,everyday word
 OKC,Nique Clifford,last name,clifford,1,common (3.77)
-OKC,Oklahoma City Thunder,arena,paycom center,3,unique
+OKC,Oklahoma City Thunder,arena,paycom center,1,shared with concerts and other sports
 OKC,Oklahoma City Thunder,city,okc,1,
 OKC,Oklahoma City Thunder,city,oklahoma city,1,
-OKC,Oklahoma City Thunder,city and team name,okc thunder,3,
-OKC,Oklahoma City Thunder,city and team name,oklahoma city thunder,3,
-OKC,Oklahoma City Thunder,coach full name,mark daigneault,3,
+OKC,Oklahoma City Thunder,city and team name,okc thunder,5,
+OKC,Oklahoma City Thunder,city and team name,oklahoma city thunder,5,
+OKC,Oklahoma City Thunder,coach full name,mark daigneault,5,
 OKC,Oklahoma City Thunder,coach last name,daigneault,3,rare (1.10)
-OKC,Oklahoma City Thunder,hashtag,#oklahomacitythunder,3,
+OKC,Oklahoma City Thunder,hashtag,#oklahomacitythunder,5,
 OKC,Oklahoma City Thunder,hashtag,#thunder,1,
-OKC,Oklahoma City Thunder,slogan hashtag,#thunderup,3,
+OKC,Oklahoma City Thunder,slogan hashtag,#thunderup,5,
 OKC,Oklahoma City Thunder,team name,thunder,1,everyday word
 OKC,Shai Gilgeous-Alexander,first name,shai,1,uncommon (2.50)
 OKC,Shai Gilgeous-Alexander,last name,gilgeous-alexander,3,rare (0.00)
@@ -951,14 +951,14 @@ ORL,Nikola Vucevic,first name,nikola,0,shared with another player
 ORL,Nikola Vucevic,last name,vucevic,3,rare (1.87)
 ORL,Noah Penda,first name,noah,0,shared with another player
 ORL,Noah Penda,last name,penda,3,rare (1.72)
-ORL,Orlando Magic,arena,kia center,1,generic
+ORL,Orlando Magic,arena,kia center,1,shared with concerts and other sports
 ORL,Orlando Magic,city,orlando,1,
-ORL,Orlando Magic,city and team name,orlando magic,3,
-ORL,Orlando Magic,coach full name,sean sweeney,3,
+ORL,Orlando Magic,city and team name,orlando magic,5,
+ORL,Orlando Magic,coach full name,sean sweeney,5,
 ORL,Orlando Magic,coach last name,sweeney,1,common (3.35)
 ORL,Orlando Magic,hashtag,#magic,1,
-ORL,Orlando Magic,hashtag,#orlandomagic,3,
-ORL,Orlando Magic,slogan hashtag,#magictogether,3,
+ORL,Orlando Magic,hashtag,#orlandomagic,5,
+ORL,Orlando Magic,slogan hashtag,#magictogether,5,
 ORL,Orlando Magic,team name,magic,1,everyday word
 ORL,Paolo Banchero,first name,paolo,0,common (3.40)
 ORL,Paolo Banchero,last name,banchero,3,rare (0.00)
@@ -992,18 +992,18 @@ PHI,Labaron Philon Jr.,first name,labaron,1,uncommon (0.00)
 PHI,Labaron Philon Jr.,last name,philon,3,rare (1.10)
 PHI,LeBron James,first name,lebron,1,override
 PHI,LeBron James,last name,james,1,shared with another player or coach
-PHI,Philadelphia 76ers,arena,wells fargo center,1,generic
-PHI,Philadelphia 76ers,arena,xfinity mobile arena,3,unique
+PHI,Philadelphia 76ers,arena,wells fargo center,1,shared with concerts and other sports
+PHI,Philadelphia 76ers,arena,xfinity mobile arena,1,shared with concerts and other sports
 PHI,Philadelphia 76ers,city,philadelphia,1,
 PHI,Philadelphia 76ers,city,philly,1,
-PHI,Philadelphia 76ers,coach full name,nick nurse,3,
+PHI,Philadelphia 76ers,coach full name,nick nurse,5,
 PHI,Philadelphia 76ers,coach last name,nurse,1,common (4.40)
-PHI,Philadelphia 76ers,hashtag,#76ers,3,
-PHI,Philadelphia 76ers,hashtag,#philadelphia76ers,3,
-PHI,Philadelphia 76ers,hashtag,#sixers,3,
-PHI,Philadelphia 76ers,slogan hashtag,#philaunite,3,
-PHI,Philadelphia 76ers,team name,76ers,3,clean
-PHI,Philadelphia 76ers,team name,sixers,3,clean
+PHI,Philadelphia 76ers,hashtag,#76ers,5,
+PHI,Philadelphia 76ers,hashtag,#philadelphia76ers,5,
+PHI,Philadelphia 76ers,hashtag,#sixers,5,
+PHI,Philadelphia 76ers,slogan hashtag,#philaunite,5,
+PHI,Philadelphia 76ers,team name,76ers,4,clean
+PHI,Philadelphia 76ers,team name,sixers,4,clean
 PHI,Rayan Rupert,first name,rayan,1,uncommon (1.70)
 PHI,Rayan Rupert,last name,rupert,1,common (3.61)
 PHI,Tacko Fall,first name,tacko,1,uncommon (1.08)
@@ -1042,16 +1042,16 @@ PHX,Oso Ighodaro,first name,oso,0,everyday word
 PHX,Oso Ighodaro,last name,ighodaro,3,rare (0.00)
 PHX,Pat Spencer,first name,pat,0,common (4.24)
 PHX,Pat Spencer,last name,spencer,1,shared with another player or coach
-PHX,Phoenix Suns,arena,footprint center,3,unique
-PHX,Phoenix Suns,arena,mortgage matchup center,3,unique
+PHX,Phoenix Suns,arena,footprint center,1,shared with concerts and other sports
+PHX,Phoenix Suns,arena,mortgage matchup center,1,shared with concerts and other sports
 PHX,Phoenix Suns,city,phoenix,1,
-PHX,Phoenix Suns,city and team name,phoenix suns,3,
-PHX,Phoenix Suns,coach full name,jordan ott,3,
+PHX,Phoenix Suns,city and team name,phoenix suns,5,
+PHX,Phoenix Suns,coach full name,jordan ott,5,
 PHX,Phoenix Suns,coach last name,ott,1,common (3.11)
-PHX,Phoenix Suns,hashtag,#phoenixsuns,3,
+PHX,Phoenix Suns,hashtag,#phoenixsuns,5,
 PHX,Phoenix Suns,hashtag,#suns,1,
-PHX,Phoenix Suns,slogan hashtag,#rallythevalley,3,
-PHX,Phoenix Suns,slogan hashtag,#wearethevalley,3,
+PHX,Phoenix Suns,slogan hashtag,#rallythevalley,5,
+PHX,Phoenix Suns,slogan hashtag,#wearethevalley,5,
 PHX,Phoenix Suns,team name,suns,1,everyday word
 PHX,Rasheer Fleming,first name,rasheer,1,uncommon (0.00)
 PHX,Rasheer Fleming,last name,fleming,1,common (3.56)
@@ -1077,17 +1077,17 @@ POR,Jrue Holiday,first name,jrue,1,uncommon (2.20)
 POR,Jrue Holiday,last name,holiday,1,common (4.66)
 POR,Micah Potter,first name,micah,0,shared with another player
 POR,Micah Potter,last name,potter,1,common (4.11)
-POR,Portland Trail Blazers,arena,moda center,3,unique
+POR,Portland Trail Blazers,arena,moda center,1,shared with concerts and other sports
 POR,Portland Trail Blazers,city,portland,1,
-POR,Portland Trail Blazers,city and team name,portland blazers,3,
-POR,Portland Trail Blazers,coach full name,micah nori,3,
+POR,Portland Trail Blazers,city and team name,portland blazers,5,
+POR,Portland Trail Blazers,coach full name,micah nori,5,
 POR,Portland Trail Blazers,coach last name,nori,1,override
 POR,Portland Trail Blazers,hashtag,#blazers,1,
-POR,Portland Trail Blazers,hashtag,#portlandtrailblazers,3,
-POR,Portland Trail Blazers,hashtag,#trailblazers,3,
-POR,Portland Trail Blazers,slogan hashtag,#ripcity,3,
+POR,Portland Trail Blazers,hashtag,#portlandtrailblazers,5,
+POR,Portland Trail Blazers,hashtag,#trailblazers,5,
+POR,Portland Trail Blazers,slogan hashtag,#ripcity,5,
 POR,Portland Trail Blazers,team name,blazers,1,everyday word
-POR,Portland Trail Blazers,team name,trail blazers,3,clean
+POR,Portland Trail Blazers,team name,trail blazers,4,clean
 POR,Robert Williams III,first name,robert,0,common (4.85)
 POR,Robert Williams III,last name,williams,1,shared with another player or coach
 POR,Scoot Henderson,first name,scoot,0,everyday word
@@ -1132,14 +1132,14 @@ SAC,Maxime Raynaud,first name,maxime,1,uncommon (2.66)
 SAC,Maxime Raynaud,last name,raynaud,3,rare (1.71)
 SAC,Precious Achiuwa,first name,precious,0,common (4.33)
 SAC,Precious Achiuwa,last name,achiuwa,3,rare (0.00)
-SAC,Sacramento Kings,arena,golden 1 center,3,unique
+SAC,Sacramento Kings,arena,golden 1 center,1,shared with concerts and other sports
 SAC,Sacramento Kings,city,sacramento,1,
-SAC,Sacramento Kings,city and team name,sacramento kings,3,
-SAC,Sacramento Kings,coach full name,mike woodson,3,
+SAC,Sacramento Kings,city and team name,sacramento kings,5,
+SAC,Sacramento Kings,coach full name,mike woodson,5,
 SAC,Sacramento Kings,coach last name,woodson,1,override
 SAC,Sacramento Kings,hashtag,#kings,1,
-SAC,Sacramento Kings,hashtag,#sacramentokings,3,
-SAC,Sacramento Kings,slogan hashtag,#lightthebeam,3,
+SAC,Sacramento Kings,hashtag,#sacramentokings,5,
+SAC,Sacramento Kings,slogan hashtag,#lightthebeam,5,
 SAC,Sacramento Kings,slogan hashtag,#sacramentoproud,1,
 SAC,Sacramento Kings,team name,kings,1,everyday word
 SAC,Sean Pedulla,first name,sean,0,common (4.31)
@@ -1172,14 +1172,14 @@ SAS,Luke Kornet,first name,luke,0,shared with another player
 SAS,Luke Kornet,last name,kornet,3,rare (1.63)
 SAS,Maliq Brown,first name,maliq,1,uncommon (1.24)
 SAS,Maliq Brown,last name,brown,1,shared with another player or coach
-SAS,San Antonio Spurs,arena,frost bank center,3,unique
+SAS,San Antonio Spurs,arena,frost bank center,1,shared with concerts and other sports
 SAS,San Antonio Spurs,city,san antonio,1,
-SAS,San Antonio Spurs,city and team name,san antonio spurs,3,
-SAS,San Antonio Spurs,coach full name,mitch johnson,3,
+SAS,San Antonio Spurs,city and team name,san antonio spurs,5,
+SAS,San Antonio Spurs,coach full name,mitch johnson,5,
 SAS,San Antonio Spurs,coach last name,johnson,1,shared with another player or coach
-SAS,San Antonio Spurs,hashtag,#sanantoniospurs,3,
+SAS,San Antonio Spurs,hashtag,#sanantoniospurs,5,
 SAS,San Antonio Spurs,hashtag,#spurs,1,
-SAS,San Antonio Spurs,slogan hashtag,#gospursgo,3,
+SAS,San Antonio Spurs,slogan hashtag,#gospursgo,5,
 SAS,San Antonio Spurs,slogan hashtag,#porvida,1,
 SAS,San Antonio Spurs,team name,spurs,1,everyday word
 SAS,Stephon Castle,first name,stephon,1,uncommon (2.11)
@@ -1222,16 +1222,16 @@ TOR,RJ Barrett,first name,rj,0,initials or too short
 TOR,RJ Barrett,last name,barrett,1,common (3.64)
 TOR,Scottie Barnes,first name,scottie,1,uncommon (2.95)
 TOR,Scottie Barnes,last name,barnes,1,shared with another player or coach
-TOR,Toronto Raptors,arena,scotiabank arena,3,unique
+TOR,Toronto Raptors,arena,scotiabank arena,1,shared with concerts and other sports
 TOR,Toronto Raptors,city,toronto,1,
-TOR,Toronto Raptors,coach full name,darko rajakovic,3,
+TOR,Toronto Raptors,coach full name,darko rajakovic,5,
 TOR,Toronto Raptors,coach last name,rajakovic,3,rare (0.00)
 TOR,Toronto Raptors,hashtag,#raps,1,
-TOR,Toronto Raptors,hashtag,#raptors,3,
-TOR,Toronto Raptors,hashtag,#torontoraptors,3,
-TOR,Toronto Raptors,slogan hashtag,#wethenorth,3,
+TOR,Toronto Raptors,hashtag,#raptors,5,
+TOR,Toronto Raptors,hashtag,#torontoraptors,5,
+TOR,Toronto Raptors,slogan hashtag,#wethenorth,5,
 TOR,Toronto Raptors,team name,raps,1,everyday word
-TOR,Toronto Raptors,team name,raptors,3,clean
+TOR,Toronto Raptors,team name,raptors,4,clean
 TOR,Trayce Jackson-Davis,first name,trayce,1,uncommon (1.11)
 TOR,Trayce Jackson-Davis,last name,jackson-davis,1,common (4.23)
 UTA,Ace Bailey,first name,ace,0,common (4.11)
@@ -1270,14 +1270,14 @@ UTA,Mo Bamba,first name,mo,0,initials or too short
 UTA,Mo Bamba,last name,bamba,1,override
 UTA,Svi Mykhailiuk,first name,svi,1,uncommon (1.83)
 UTA,Svi Mykhailiuk,last name,mykhailiuk,3,rare (0.00)
-UTA,Utah Jazz,arena,delta center,3,unique
+UTA,Utah Jazz,arena,delta center,1,shared with concerts and other sports
 UTA,Utah Jazz,city,salt lake city,1,
 UTA,Utah Jazz,city,utah,1,
-UTA,Utah Jazz,city and team name,utah jazz,3,
-UTA,Utah Jazz,coach full name,will hardy,3,
+UTA,Utah Jazz,city and team name,utah jazz,5,
+UTA,Utah Jazz,coach full name,will hardy,5,
 UTA,Utah Jazz,coach last name,hardy,1,shared with another player or coach
 UTA,Utah Jazz,hashtag,#jazz,1,
-UTA,Utah Jazz,hashtag,#utahjazz,3,
+UTA,Utah Jazz,hashtag,#utahjazz,5,
 UTA,Utah Jazz,slogan hashtag,#takenote,1,
 UTA,Utah Jazz,team name,jazz,1,everyday word
 WAS,AJ Dybantsa,first name,aj,0,initials or too short
@@ -1314,12 +1314,12 @@ WAS,Tre Mann,first name,tre,0,everyday word
 WAS,Tre Mann,last name,mann,1,shared with another player or coach
 WAS,Tristan Vukcevic,first name,tristan,0,shared with another player
 WAS,Tristan Vukcevic,last name,vukcevic,3,rare (0.00)
-WAS,Washington Wizards,arena,capital one arena,3,unique
+WAS,Washington Wizards,arena,capital one arena,1,shared with concerts and other sports
 WAS,Washington Wizards,city,washington,1,
-WAS,Washington Wizards,city and team name,washington wizards,3,
-WAS,Washington Wizards,coach full name,adam caporn,3,
+WAS,Washington Wizards,city and team name,washington wizards,5,
+WAS,Washington Wizards,coach full name,adam caporn,5,
 WAS,Washington Wizards,coach last name,caporn,3,rare (0.00)
-WAS,Washington Wizards,hashtag,#washingtonwizards,3,
+WAS,Washington Wizards,hashtag,#washingtonwizards,5,
 WAS,Washington Wizards,hashtag,#wiz,1,
 WAS,Washington Wizards,hashtag,#wizards,1,
 WAS,Washington Wizards,slogan hashtag,#dcaboveall,1,

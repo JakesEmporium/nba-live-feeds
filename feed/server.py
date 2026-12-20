@@ -96,6 +96,7 @@ class Settings:
     port: int = 3000
     published: tuple[str, ...] = tuple(FEED_NAMES)   # team codes listed by describeFeedGenerator
     threshold: int = scoring.THRESHOLD
+    open_threshold: int = scoring.RULES.open_threshold  # for accounts without a tier
 
     @property
     def service_did(self) -> str:
@@ -224,7 +225,8 @@ def feed_skeleton(conn: sqlite3.Connection, settings: Settings, query: dict[str,
     cursor = query.get("cursor", [None])[0]
     before = read_cursor(cursor) if cursor else None
 
-    rows = db.team_feed(conn, team, threshold=settings.threshold, limit=limit, before=before)
+    rows = db.team_feed(conn, team, threshold=settings.threshold, limit=limit, before=before,
+                        open_threshold=settings.open_threshold)
     # feedContext comes back with a reader's tap, saying which team's feed it was in.
     answer = {"feed": [{"post": uri, "feedContext": team} for uri, _ in rows]}
     if len(rows) == limit:

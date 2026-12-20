@@ -19,7 +19,8 @@ Owner's to-do list. Not part of the feed's design (that's README.md).
 - [x] Go live: all 30 feeds published 2026-12-19.
 - [ ] Set a reminder for about 2027-01-19: one-month review of the feeds.
 - [ ] Post the launch announcement (the Pistons feed as a card) and pin it to the profile.
-- [ ] During the week: run the feedback report and the 2-point-rule query (README,
-      "Checking on the live feeds"), then review the `scoring-fixes` branch.
+- [ ] During the week: run the feedback report (README, "Checking on the live feeds") and
+      keep tapping "Show less" on what still slips through the 5-point scale.
+- [ ] Update `guides/nba-live-feeds-map.html`, which still describes the 3-point rule.
 - [ ] After publishing all 30: revoke the app password in Bluesky.
 - [ ] Delete the merged `step-7-publish` branch on GitHub.

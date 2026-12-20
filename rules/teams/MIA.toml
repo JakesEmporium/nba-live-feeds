@@ -6,5 +6,6 @@ name = "Miami Heat"
 espn_id = 14
 
 [words]
-3 = ["#heatculture", "#heatnation", "#miamiheat", "erik spoelstra", "kaseya center", "miami heat", "spoelstra"]
-1 = ["#heat", "heat", "miami"]
+5 = ["#heatculture", "#heatnation", "#miamiheat", "erik spoelstra", "miami heat"]
+3 = ["spoelstra"]
+1 = ["#heat", "heat", "kaseya center", "miami"]

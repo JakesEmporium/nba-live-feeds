@@ -40,19 +40,19 @@ def rows(conn, sql):
 def test_matching_post_is_saved_with_its_matches(conn):
     handle_message(conn, message("Pistons up 10 at halftime"))
     assert rows(conn, "SELECT text, is_reply FROM posts") == [("Pistons up 10 at halftime", 0)]
-    assert rows(conn, "SELECT team, score, via_tier FROM post_teams") == [("DET", 3, None)]
+    assert rows(conn, "SELECT team, score, via_tier FROM post_teams") == [("DET", 5, None)]
     assert sorted(rows(conn, "SELECT team, phrase, points FROM post_matches")) == [
-        ("DET", "halftime", 1), ("DET", "pistons", 2)]
+        ("DET", "halftime", 1), ("DET", "pistons", 4)]
 
 
 def test_every_team_mentioned_is_linked(conn):
     handle_message(conn, message("Celtics at the Detroit Pistons tonight, Boston favored"))
-    assert sorted(rows(conn, "SELECT team, score FROM post_teams")) == [("BOS", 4), ("DET", 3)]
+    assert sorted(rows(conn, "SELECT team, score FROM post_teams")) == [("BOS", 5), ("DET", 5)]
 
 
 def test_other_team_posts_are_saved_too(conn):
     handle_message(conn, message("Miami Heat by 20"))
-    assert rows(conn, "SELECT team, score FROM post_teams") == [("MIA", 3)]
+    assert rows(conn, "SELECT team, score FROM post_teams") == [("MIA", 5)]
 
 
 def test_link_card_text_counts(conn):
@@ -60,7 +60,7 @@ def test_link_card_text_counts(conn):
             "external": {"title": "Detroit Pistons' bench woes", "description": ""}}
     handle_message(conn, message("New column", embed=card))
     assert rows(conn, "SELECT extra_text FROM posts") == [("Detroit Pistons' bench woes",)]
-    assert rows(conn, "SELECT team, score FROM post_teams") == [("DET", 3)]
+    assert rows(conn, "SELECT team, score FROM post_teams") == [("DET", 5)]
 
 
 def test_low_score_and_other_languages_are_not_saved(conn):
@@ -131,7 +131,7 @@ def test_team_accounts_are_auto_in(conn):
 def test_tier_post_also_records_teams_it_scored_for(conn):
     handle_message(conn, message("Knicks at the Detroit Pistons tonight"), Live(tiers={"did:plc:example": {"DET": "writer"}}))
     assert sorted(rows(conn, "SELECT team, score, via_tier FROM post_teams")) == [
-        ("DET", 3, "writer"), ("NYK", 3, None)]
+        ("DET", 5, "writer"), ("NYK", 4, None)]
 
 
 def test_gameday_and_gametime_tiers_are_off_without_a_game(conn):
@@ -165,3 +165,8 @@ def test_old_database_is_refused(tmp_path):
     old.close()
     with pytest.raises(db.OldDatabaseError):
         db.connect(path)
+
+
+def test_regulars_are_never_auto_in(conn):
+    handle_message(conn, message("lunch"), Live(tiers={"did:plc:example": {"DET": "regular"}}))
+    assert rows(conn, "SELECT COUNT(*) FROM posts") == [(0,)]

@@ -17,11 +17,11 @@ here, so re-running it after a trade or a new season gives the same kind of answ
 - Team names: clean names 3 ("Celtics"); team names that are everyday words 1 alone and
   3 with their city ("Miami Heat"). City alone 1, except LA, Los Angeles and New York.
 - Hashtags: #<Name> (3 if the name is clean, 1 if not), #<City><Name> 3, and slogans.
-- Players: full name 3. Last names 3 if they mean only that player, 1 if common;
+- Players: full name 5 (set in rules/shared.toml). Last names 3 if they mean only that player, 1 if common;
   first names 1 if uncommon and no other current player has them, otherwise nothing.
   "Common" is measured with wordfreq (how often a word appears in everyday English),
   with a few overrides below where the number gets it wrong.
-- Coaches: full name 3, last name judged like a player's. Arenas: 3, or 1 if generic.
+- Coaches: full name 3, last name judged like a player's. Arenas: 1 (shared with concerts and other sports).
 """
 
 import csv
@@ -54,7 +54,8 @@ UNCOMMON_FIRST_BELOW = 3.0  # a first name rarer than this is worth 1
 
 # Where the number gets it wrong. Last names: 3 = means the player, 1 = common elsewhere.
 LAST_NAME_CALLS = {
-    "durant": 3,                         # 3.5, but in posts it's Kevin Durant
+    "durant": 2,                         # Kevin Durant, but also French and Catalan for "during"
+    "dort": 1,                           # German for "there"
     "wiseman": 1, "splitter": 1, "youngblood": 1, "pullin": 1, "swain": 1,  # words
     "nori": 1, "bamba": 1, "camara": 1, "cryer": 1,                         # words elsewhere
     "tomlin": 1, "woodson": 1, "boswell": 1,  # also well-known football names
@@ -65,80 +66,83 @@ FIRST_NAME_CALLS = {"luka": "Luka Dončić", "lebron": "LeBron James"}
 FIRST_NAME_SKIP = {"scoot", "oso", "vit", "ayo", "koa", "kam", "leaky", "bub", "tre", "ja",
                    "aday", "tobe", "nique"}
 
+# Coaches whose full name is also someone else well known (a football team's owner).
+SHARED_COACH_NAMES = {"mike brown"}
+
 # Per team, Claude's calls (decisions 3, 4, 9, 13).
 #   city: 1 point each (none for LA / New York, which two teams share)
-#   names: team names and short forms, with points
-#   full: city + everyday name phrases, 3
+#   names: team names and short forms: 4 if clean, 1 if an everyday word
+#   full: city + everyday name phrases, 5 (as a clean name and its city add up to)
 #   tags: slogan hashtags, with points
 #   arena: current arena name(s), with points (ESPN's venue field is out of date for
 #          several teams, so arenas are set here)
 TEAMS = {
     "ATL": dict(city=["atlanta"], names={"hawks": 1}, full=["atlanta hawks"],
-                tags={"#truetoatlanta": 3}, arena={"state farm arena": 3}),
-    "BOS": dict(city=["boston"], names={"celtics": 3, "celts": 3}, full=[],
-                tags={"#differenthere": 3, "#bleedgreen": 1}, arena={"td garden": 3}),
+                tags={"#truetoatlanta": 5}, arena={"state farm arena": 1}),
+    "BOS": dict(city=["boston"], names={"celtics": 4, "celts": 2}, full=[],
+                tags={"#differenthere": 5, "#bleedgreen": 1}, arena={"td garden": 1}),
     "BKN": dict(city=["brooklyn"], names={"nets": 1}, full=["brooklyn nets"],
-                tags={"#netsworld": 3}, arena={"barclays center": 3}),
-    "CHA": dict(city=["charlotte"], names={"hornets": 3}, full=[],
-                tags={"#letsfly": 1, "#allfly": 3}, arena={"spectrum center": 1}),
+                tags={"#netsworld": 5}, arena={"barclays center": 1}),
+    "CHA": dict(city=["charlotte"], names={"hornets": 4}, full=[],
+                tags={"#letsfly": 1, "#allfly": 5}, arena={"spectrum center": 1}),
     "CHI": dict(city=["chicago"], names={"bulls": 1}, full=["chicago bulls"],
-                tags={"#bullsnation": 3, "#seered": 1}, arena={"united center": 3}),
-    "CLE": dict(city=["cleveland"], names={"cavaliers": 1, "cavs": 3},
+                tags={"#bullsnation": 5, "#seered": 1}, arena={"united center": 1}),
+    "CLE": dict(city=["cleveland"], names={"cavaliers": 1, "cavs": 4},
                 full=["cleveland cavaliers"], tags={"#letemknow": 1},
-                arena={"rocket arena": 3, "rocket mortgage fieldhouse": 3}),
-    "DAL": dict(city=["dallas"], names={"mavericks": 1, "mavs": 3}, full=["dallas mavericks"],
-                tags={"#mffl": 3}, arena={"american airlines center": 3}),
-    "DEN": dict(city=["denver"], names={"nuggets": 1, "nugs": 3}, full=["denver nuggets"],
-                tags={"#milehighbasketball": 3}, arena={"ball arena": 1}),
+                arena={"rocket arena": 1, "rocket mortgage fieldhouse": 1}),
+    "DAL": dict(city=["dallas"], names={"mavericks": 1, "mavs": 4}, full=["dallas mavericks"],
+                tags={"#mffl": 5}, arena={"american airlines center": 1}),
+    "DEN": dict(city=["denver"], names={"nuggets": 1, "nugs": 2}, full=["denver nuggets"],
+                tags={"#milehighbasketball": 5}, arena={"ball arena": 1}),
     "GSW": dict(city=["golden state", "san francisco"], names={"warriors": 1, "dubs": 1},
-                full=["golden state warriors"], tags={"#dubnation": 3},
-                arena={"chase center": 3}),
+                full=["golden state warriors"], tags={"#dubnation": 5},
+                arena={"chase center": 1}),
     "HOU": dict(city=["houston"], names={"rockets": 1}, full=["houston rockets"],
                 tags={"#clutchcity": 1}, arena={"toyota center": 1}),
-    "IND": dict(city=["indiana", "indianapolis"], names={"pacers": 3}, full=[],
-                tags={"#boombaby": 1}, arena={"gainbridge fieldhouse": 3}),
+    "IND": dict(city=["indiana", "indianapolis"], names={"pacers": 4}, full=[],
+                tags={"#boombaby": 1}, arena={"gainbridge fieldhouse": 1}),
     "LAC": dict(city=[], names={"clippers": 1, "clips": 1},
-                full=["la clippers", "los angeles clippers"], tags={"#clippernation": 3},
-                arena={"intuit dome": 3}),
-    "LAL": dict(city=[], names={"lakers": 3, "laker": 3}, full=[],
-                tags={"#lakeshow": 3, "#lakerswin": 3}, arena={"crypto.com arena": 3}),
+                full=["la clippers", "los angeles clippers"], tags={"#clippernation": 5},
+                arena={"intuit dome": 1}),
+    "LAL": dict(city=[], names={"lakers": 4, "laker": 4}, full=[],
+                tags={"#lakeshow": 5, "#lakerswin": 5}, arena={"crypto.com arena": 1}),
     "MEM": dict(city=["memphis"], names={"grizzlies": 1, "grizz": 1},
-                full=["memphis grizzlies"], tags={"#grindcity": 3, "#bigmemphis": 3},
-                arena={"fedexforum": 3}),
+                full=["memphis grizzlies"], tags={"#grindcity": 5, "#bigmemphis": 5},
+                arena={"fedexforum": 1}),
     "MIA": dict(city=["miami"], names={"heat": 1}, full=["miami heat"],
-                tags={"#heatculture": 3, "#heatnation": 3}, arena={"kaseya center": 3}),
+                tags={"#heatculture": 5, "#heatnation": 5}, arena={"kaseya center": 1}),
     "MIL": dict(city=["milwaukee"], names={"bucks": 1}, full=["milwaukee bucks"],
-                tags={"#fearthedeer": 3}, arena={"fiserv forum": 3}),
-    "MIN": dict(city=["minnesota", "minneapolis"], names={"timberwolves": 3, "wolves": 1},
+                tags={"#fearthedeer": 5}, arena={"fiserv forum": 1}),
+    "MIN": dict(city=["minnesota", "minneapolis"], names={"timberwolves": 4, "wolves": 1},
                 full=["minnesota wolves"], tags={"#raisedbywolves": 1},
                 arena={"target center": 1}),
-    "NOP": dict(city=["new orleans", "nola"], names={"pelicans": 1, "pels": 3},
-                full=["new orleans pelicans"], tags={"#wbd": 1}, arena={"smoothie king center": 3}),
-    "NYK": dict(city=[], names={"knicks": 3, "knick": 3}, full=[],
-                tags={"#newyorkforever": 3, "#knickstape": 3},
-                arena={"madison square garden": 3, "msg": 1}),
+    "NOP": dict(city=["new orleans", "nola"], names={"pelicans": 1, "pels": 4},
+                full=["new orleans pelicans"], tags={"#wbd": 1}, arena={"smoothie king center": 1}),
+    "NYK": dict(city=[], names={"knicks": 4, "knick": 1}, full=[],
+                tags={"#newyorkforever": 5, "#knickstape": 5},
+                arena={"madison square garden": 1, "msg": 1}),
     "OKC": dict(city=["oklahoma city", "okc"], names={"thunder": 1},
-                full=["oklahoma city thunder", "okc thunder"], tags={"#thunderup": 3},
-                arena={"paycom center": 3}),
+                full=["oklahoma city thunder", "okc thunder"], tags={"#thunderup": 5},
+                arena={"paycom center": 1}),
     "ORL": dict(city=["orlando"], names={"magic": 1}, full=["orlando magic"],
-                tags={"#magictogether": 3}, arena={"kia center": 1}),
-    "PHI": dict(city=["philadelphia", "philly"], names={"76ers": 3, "sixers": 3}, full=[],
-                tags={"#philaunite": 3}, arena={"xfinity mobile arena": 3, "wells fargo center": 1}),
+                tags={"#magictogether": 5}, arena={"kia center": 1}),
+    "PHI": dict(city=["philadelphia", "philly"], names={"76ers": 4, "sixers": 4}, full=[],
+                tags={"#philaunite": 5}, arena={"xfinity mobile arena": 1, "wells fargo center": 1}),
     "PHX": dict(city=["phoenix"], names={"suns": 1}, full=["phoenix suns"],
-                tags={"#wearethevalley": 3, "#rallythevalley": 3},
-                arena={"mortgage matchup center": 3, "footprint center": 3}),
-    "POR": dict(city=["portland"], names={"trail blazers": 3, "blazers": 1},
-                full=["portland blazers"], tags={"#ripcity": 3}, arena={"moda center": 3}),
+                tags={"#wearethevalley": 5, "#rallythevalley": 5},
+                arena={"mortgage matchup center": 1, "footprint center": 1}),
+    "POR": dict(city=["portland"], names={"trail blazers": 4, "blazers": 1},
+                full=["portland blazers"], tags={"#ripcity": 5}, arena={"moda center": 1}),
     "SAC": dict(city=["sacramento"], names={"kings": 1}, full=["sacramento kings"],
-                tags={"#lightthebeam": 3, "#sacramentoproud": 1}, arena={"golden 1 center": 3}),
+                tags={"#lightthebeam": 5, "#sacramentoproud": 1}, arena={"golden 1 center": 1}),
     "SAS": dict(city=["san antonio"], names={"spurs": 1}, full=["san antonio spurs"],
-                tags={"#gospursgo": 3, "#porvida": 1}, arena={"frost bank center": 3}),
-    "TOR": dict(city=["toronto"], names={"raptors": 3, "raps": 1}, full=[],
-                tags={"#wethenorth": 3}, arena={"scotiabank arena": 3}),
+                tags={"#gospursgo": 5, "#porvida": 1}, arena={"frost bank center": 1}),
+    "TOR": dict(city=["toronto"], names={"raptors": 4, "raps": 1}, full=[],
+                tags={"#wethenorth": 5}, arena={"scotiabank arena": 1}),
     "UTA": dict(city=["utah", "salt lake city"], names={"jazz": 1}, full=["utah jazz"],
-                tags={"#takenote": 1}, arena={"delta center": 3}),
+                tags={"#takenote": 1}, arena={"delta center": 1}),
     "WAS": dict(city=["washington"], names={"wizards": 1, "wiz": 1}, full=["washington wizards"],
-                tags={"#dcaboveall": 1}, arena={"capital one arena": 3}),
+                tags={"#dcaboveall": 1}, arena={"capital one arena": 1}),
 }
 
 SUFFIX = re.compile(r"\s+(ii|iii|iv|jr\.?|sr\.?)$", re.IGNORECASE)
@@ -225,7 +229,7 @@ def toml_list(items) -> str:
 def words_block(words: dict[str, int]) -> list[str]:
     """TOML lines `3 = [...]` etc. for {phrase: points}."""
     lines = []
-    for points in (3, 2, 1):
+    for points in (5, 4, 3, 2, 1):
         group = sorted(p for p, pts in words.items() if pts == points)
         if group:
             lines.append(f"{points} = {toml_list(group)}")
@@ -255,7 +259,7 @@ def main() -> None:
     calls = []  # rows for name_calls.csv
 
     # Player words for everyone not set by hand.
-    lines = [header, "# Keyed by player; the full name (3) is added automatically.", ""]
+    lines = [header, "# Keyed by player; the full name (5) is added automatically.", ""]
     for code, player in sorted(people, key=lambda x: x[1]):
         if player in hand_players:
             continue
@@ -286,19 +290,20 @@ def main() -> None:
         for city in info["city"]:
             add(city, 1, "city")
         for name, pts in info["names"].items():
-            add(name, pts, "team name", "clean" if pts == 3 else "everyday word")
+            add(name, pts, "team name", "clean" if pts == 4 else "everyday word")
             squashed = name.replace(" ", "")
-            add("#" + squashed, pts, "hashtag")
+            add("#" + squashed, 5 if pts == 4 else pts, "hashtag")
         for full in info["full"]:
-            add(full, 3, "city and team name")
+            add(full, 5, "city and team name")  # like "Detroit" 1 + "Pistons" 4
         add("#" + plain(team["location"] + team["nick"]).replace(" ", "").replace(".", ""),
-            3, "hashtag")
+            5, "hashtag")
         for tag, pts in info["tags"].items():
             add(tag, pts, "slogan hashtag")
         for arena, pts in info["arena"].items():
-            add(arena, pts, "arena", "unique" if pts == 3 else "generic")
+            add(arena, pts, "arena", "shared with concerts and other sports")
         for coach in team["coaches"]:
-            add(SUFFIX.sub("", coach), 3, "coach full name")
+            name = SUFFIX.sub("", coach)
+            add(name, 3 if plain(name) in SHARED_COACH_NAMES else 5, "coach full name")
             last = split_name(coach)[1]
             pts, why = judge_last(last, lasts[last] > 1)
             add(last, pts, "coach last name", why)

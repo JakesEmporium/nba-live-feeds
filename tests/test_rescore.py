@@ -1,6 +1,7 @@
 """Tests for tools/rescore.py: comparing stored scores with re-scored ones. No network."""
 
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
@@ -9,7 +10,7 @@ import rescore  # noqa: E402
 from feed import db, scoring  # noqa: E402
 
 
-def test_compare_finds_leavers_joiners_and_weak_posts(tmp_path):
+def test_compare_finds_leavers_and_joiners(tmp_path):
     conn = db.connect(tmp_path / "feed.sqlite")
     def save(rkey, text, team, old, via=None):
         uri = f"at://did:plc:fan/app.bsky.feed.post/{rkey}"
@@ -18,9 +19,9 @@ def test_compare_finds_leavers_joiners_and_weak_posts(tmp_path):
                      (uri, text))
         conn.execute("INSERT INTO post_teams (uri, team, score, via_tier) VALUES (?, ?, ?, ?)",
                      (uri, team, old, via))
-    save("engine", "replaced the pistons and rings", "DET", 3)      # was 3, now 2
-    save("win", "Pistons win", "DET", 3)                             # still 3
-    save("names", "Joe Green won", "DET", 2)                         # 1+1+1 now 3: joins, weak
+    save("engine", "Paul Green, 5 rebounds", "DET", 3)            # only weak words
+    save("win", "Pistons win", "DET", 3)                             # still in, now 4
+    save("names", "Duncan Robinson", "DET", 2)                     # now 4: joins
     save("writer", "lunch break", "DET", 0, via="writer")            # tiers aren't judged
     conn.commit()
     posts, tiered = rescore.load(conn, "2026-12-01")
@@ -30,4 +31,38 @@ def test_compare_finds_leavers_joiners_and_weak_posts(tmp_path):
     assert keys(det["leave"]) == ["engine"]
     assert keys(det["join"]) == ["names"]
     assert keys(det["stay"]) == ["win"]
-    assert keys(det["weak"]) == ["names"]
+    assert keys(det["open"]) == ["names", "win"]
+
+
+def test_apply_takes_old_posts_out_of_the_feed(tmp_path, monkeypatch):
+    path = tmp_path / "feed.sqlite"
+    conn = db.connect(path)
+    now = datetime.now(timezone.utc).isoformat()
+    for rkey, text, score, via in [("weak", "Paul Green, 5 rebounds", 5, None),
+                                   ("good", "#Pistons win", 3, None),
+                                   ("writer", "lunch break", 0, "writer")]:
+        uri = f"at://did:plc:fan/app.bsky.feed.post/{rkey}"
+        conn.execute("INSERT INTO posts (uri, author_did, created_at, seen_at, text, is_reply, langs) "
+                     "VALUES (?, 'did:plc:fan', ?, ?, ?, 0, 'en')", (uri, now, now, text))
+        conn.execute("INSERT INTO post_teams (uri, team, score, via_tier, game_id) "
+                     "VALUES (?, 'DET', ?, ?, 'g1')", (uri, score, via))
+        conn.execute("INSERT INTO post_matches VALUES (?, 'DET', 'old phrase', 3)", (uri,))
+    conn.commit()
+
+    def in_feed():
+        return {uri.rsplit("/", 1)[1] for uri, _ in db.team_feed(conn, "DET")}
+    assert in_feed() == {"weak", "writer"}
+    monkeypatch.setattr(db, "DEFAULT_DB", path)
+    monkeypatch.setattr(sys, "argv", ["rescore.py"])
+    rescore.main()
+    assert in_feed() == {"weak", "writer"}                          # only looking
+    monkeypatch.setattr(sys, "argv", ["rescore.py", "--apply"])
+    rescore.main()
+    assert in_feed() == {"good", "writer"}
+    assert conn.execute("SELECT COUNT(*) FROM posts").fetchone() == (3,)   # nothing deleted
+    assert conn.execute("SELECT COUNT(*) FROM post_teams WHERE game_id = 'g1'").fetchone() == (3,)
+    assert not conn.execute("SELECT 1 FROM post_matches WHERE phrase = 'old phrase'").fetchall()
+    # What wrongly got in can still be found, with the reason.
+    assert conn.execute("SELECT team, old_score, old_matches FROM score_changes "
+                        "WHERE uri LIKE '%/weak' AND new_score < old_score").fetchall() == [
+        ("DET", 5, "old phrase 3")]
