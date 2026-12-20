@@ -312,7 +312,9 @@ The engine scores every post for all 30 teams from the start. All 30 feeds are p
 launch (changed 2026-12-19, step 5; first planned as the Pistons alone, the rest in step 8),
 and a general NBA feed comes in step 8.
 These decisions **replace the Pistons-only parts** of the sections below. Step 4b built
-them (see Code).
+them (see Code). **The point values in them are the 2026-12-19 originals:** the 5-point scale
+("Scoring since 2026-12-19") moved most of them up a step, so the "Now" notes below give
+today's numbers. The rest of each decision stands.
 
 1. **Game words need a team signal.** Shared game words (halftime, rebounds...) count only
    toward a team the post already has a point for. "halftime rebounds buzzer" alone is no
@@ -326,6 +328,7 @@ them (see Code).
 4. **Team names:** clean names score 3 alone ("Celtics", like "Pistons"); team names that
    are everyday words (Heat, Magic, Jazz, Thunder, Suns, Kings, Nets, Spurs, Hawks...) score
    1 alone and 3 with their city ("Miami Heat"); judged by Claude (see 11).
+   *Now: distinctive names 4 alone ("Celtics"), everyday names with their city 5.*
 5. **Opponent accounts on game days:** the opponent's team accounts and all its tiers
    (writer, gameday, gametime) are in for the **gametime window** only (changed 2026-12-19
    from the gameday window). Pistons tiers as before.
@@ -344,6 +347,7 @@ them (see Code).
 9. **Team hashtags score 3.** Generated from ESPN team data (`#Celtics`, `#BostonCeltics`)
    plus each team's slogan hashtags (`#DubNation`, `#HeatCulture`...). Claude judges the
    non-Pistons slogans with the nickname test; the owner reviews the Pistons ones.
+   *Now: team hashtags score 5, enough to get in alone.*
 10. **Team accounts are auto-in** (a `team` tier per team, whatever the share numbers say,
    since they often post images with little text): official team accounts, and unofficial
    copies or mirrors of them, **unless their posts are irrelevant**. A copy counts if it
@@ -363,9 +367,12 @@ them (see Code).
    last names that mean only that player score 3 (Antetokounmpo, Wembanyama, Jokić);
    common last names score 1 (Brown, Smith, Green); first names score 1 only when uncommon
    (Giannis, Luka), otherwise nothing. Full names stay 3.
+   *Now: full names score 5; a distinctive last or first name (Antetokounmpo, Ausar) 3;
+   a common one 1 and held when it has no 2+ word with it.*
 13. **Coaches and arenas** for every team: head coaches from ESPN (full name 3, last name
    judged like players); arena names by the same test (a unique name like "Crypto.com
    Arena" 3, a generic one 1).
+   *Now: every arena is 1 (concerts, hockey).*
 14. **Text beyond the post body is scored too:** a link card's title and description and
    images' alt text count as part of the post (each phrase still once), so "New column 👇"
    with a card titled "Pistons' bench woes" gets in, and so do described images.
@@ -572,17 +579,19 @@ The approach is generous first: let things in, then tighten any rule that pollut
 
 ### Pistons signals (always active)
 
+Points on the 5-point scale, as in `rules/teams/DET.toml` and `rules/players.toml` (which
+are what the code uses). A post needs 5 from anyone, or 3 from an account with a Pistons
+tier, and the holds apply (see "Scoring since 2026-12-19").
+
 | Signal | Points | Notes |
 |---|---|---|
-| Pistons, Piston | 3 | Engine/car uses are rare, and Motor City adjacent enough to accept |
-| Ausar | 3 | Uncommon name |
-| LCA / Little Caesars Arena | 3 | If "LCA" gets noisy, match only all-caps |
-| Cade | 2 | Common name, needs one more signal |
-| Detroit | 1 | Also means Lions, Tigers, the city |
-| Game words | 1 | The settled list below (halftime, turnovers, rebounds...) |
+| Players' full names, #Pistons, #DetroitPistons, #DetroitBasketball, Trajan Langdon, bball paul | 5 | Enough alone |
+| Pistons, Detroit basketball, Deeetroit | 4 | Enough from a tiered account; one short for anyone else. "Piston" is gone (engines, brake kits) |
+| Ausar, Huerter, Bickerstaff | 3 | Distinctive names |
+| Cade, Duren, JB, Motor City Cruise, Specter | 2 | Likely but ambiguous |
+| Detroit, LCA / Little Caesars Arena, common names, game words | 1 | The arena is also the Red Wings' and every concert's. Game words only add to a team the post already has a point for |
 
-The words and points below are kept in `rules/teams/DET.toml` and `rules/players.toml`,
-which are what the code uses. The other teams' rules work the same way (All-team matching).
+The other teams' rules work the same way (All-team matching).
 
 ### Three kinds of word lists
 
@@ -612,7 +621,9 @@ New nicknames between registries can come from the trend analysis (see Later).
 
 Compared 2,758 Pistons-group posts (8 creators' posts this season + 350 fan replies) with
 28,800 random English posts from Jetstream. "Pistons" appeared in 516 group posts and
-0 random ones. Hand-scored samples agreed with these tiers. **Settled for v1:**
+0 random ones. Hand-scored samples agreed with these tiers. **Settled for v1 (the
+original 3/2/1 tiers, kept as the record of the analysis; the points now are on the
+5-point scale, and "pistons", "lca" and "holland" were tightened after launch night):**
 
 - **3:** unusual names (Ausar, Duren, Daniss, Okorie, Huerter, Bickerstaff, Trajan);
   any current player's full name; LCA / Little Caesars Arena; #DetroitPistons,
@@ -750,9 +761,11 @@ engine already covers them: one listener, one feed server with 30 feed records, 
 file per team, ESPN rosters and schedules for every team. What's left (details decided
 when we get there):
 
-- **Per-team checks.** Team names that are everyday words (Heat, Magic, Thunder, Jazz, Suns,
-  Kings, Nets) need lower points or a second word, and shared cities (LA, New York) need
-  care. Each team gets the random-post check the Pistons rules passed.
+- **Per-team checks.** The 5-point scale already handles everyday-word team names (Heat,
+  Magic, Thunder, Jazz, Suns, Kings, Nets: they need their city to reach 5). What's left:
+  shared cities (LA, New York), names other sports share (Sydney Sixers, college
+  "Lakers"; see "Open items"), and the random-post check the Pistons rules passed, run for
+  each team. The model check and the 9-day trial's review (2026-12-29) come first.
 - **Shared account checks.** The weekly tier job reads each account once and scores it for
   every team, so national writers aren't fetched 30 times; spread over the night to stay
   well inside Bluesky's public API limits.
