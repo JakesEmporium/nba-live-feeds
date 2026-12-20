@@ -13,6 +13,8 @@ and team accounts are always active; gameday and gametime accounts only during t
 team's game windows (feed/games.py), counting both teams' windows for a game, since the
 opponent's feed uses its own clock. A post that comes during a team's game windows is
 tagged with that game, which is how the feed query finds opponent posts on game days.
+Posts that just miss (one point short, with one of a team's own words) go in a separate
+table, near_misses, which the feeds never read.
 When an author deletes a saved post, its text is removed and it's marked deleted.
 Edits are ignored, so a saved post keeps its original text.
 
@@ -40,7 +42,7 @@ from websockets.exceptions import ConnectionClosed
 from websockets.sync.client import connect as ws_connect
 
 from feed import db, scoring
-from feed.scoring import THRESHOLD, Rules, post_text, score, wanted_language
+from feed.scoring import THRESHOLD, Rules, near_misses, post_text, score, wanted_language
 
 log = logging.getLogger("listener")
 
@@ -162,7 +164,9 @@ def handle_message(conn: sqlite3.Connection, raw: str, live: Live | None = None)
 
     text, extra = post_text(record)
     scores = score(text + "\n" + extra if extra else text, live.rules)
-    if not via and not any(s.points >= live.rules.threshold for s in scores.values()):
+    wanted = bool(via) or any(s.points >= live.rules.threshold for s in scores.values())
+    missed = {} if wanted else near_misses(scores, live.rules)
+    if not wanted and not missed:
         return time_us
 
     reply = record.get("reply")
@@ -179,6 +183,9 @@ def handle_message(conn: sqlite3.Connection, raw: str, live: Live | None = None)
     }
     games = {team: open_games[team]["game_id"]
              for team in set(scores) | set(via) if team in open_games}
+    if not wanted:
+        db.save_near_misses(conn, post, missed, games)
+        return time_us
     if db.save_post(conn, post, scores, via, games):
         teams = "; ".join(
             f"{team} {s.points} (" + ", ".join(f"{p} {pts}" for p, pts in s.matched.items()) + ")"

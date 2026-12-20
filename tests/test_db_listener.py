@@ -69,6 +69,34 @@ def test_low_score_and_other_languages_are_not_saved(conn):
     assert rows(conn, "SELECT COUNT(*) FROM posts") == [(0,)]
 
 
+def test_near_miss_is_saved_apart_from_the_feeds(conn):
+    live = Live(windows=[{"game_id": "g1", "team": "POR", "gameday_start": "2025-01-01",
+                          "gameday_end": "2027-01-01", "gametime_start": None, "gametime_end": None}])
+    for _ in range(2):  # the second is a replay after a reconnect
+        handle_message(conn, message("Blazers win!"), live)
+    assert rows(conn, "SELECT team, score, matched, held, game_id, text FROM near_misses") == [
+        ("POR", 2, "blazers 1, win 1", "weak", "g1", "Blazers win!")]
+    assert rows(conn, "SELECT COUNT(*) FROM posts") == [(0,)]
+    assert rows(conn, "SELECT COUNT(*) FROM post_teams") == [(0,)]
+
+
+def test_what_is_not_a_near_miss(conn):
+    handle_message(conn, message("Blazers", rkey="a"))                        # 1 point
+    handle_message(conn, message("Green curry", rkey="b"))                    # no team word
+    handle_message(conn, message("Blazers win, shirts $22.49", rkey="c"))     # an ad
+    handle_message(conn, message("Blazers vencem, win", rkey="d", langs=("pt",)))
+    handle_message(conn, message("Pistons win, Blazers win", rkey="e"))       # saved for DET
+    assert rows(conn, "SELECT uri FROM near_misses") == []
+    assert rows(conn, "SELECT COUNT(*) FROM posts") == [(1,)]
+
+
+def test_deleting_a_near_miss_drops_its_text(conn):
+    handle_message(conn, message("Blazers win!"))
+    handle_message(conn, message(None, operation="delete"))
+    (text, deleted_at), = rows(conn, "SELECT text, deleted_at FROM near_misses")
+    assert text is None and deleted_at is not None
+
+
 def test_reply_root_is_kept(conn):
     handle_message(conn, message("Ausar block!", reply=True))
     assert rows(conn, "SELECT is_reply, reply_root FROM posts") == [(1, "at://did:plc:root/app.bsky.feed.post/1")]
