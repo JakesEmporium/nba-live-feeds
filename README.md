@@ -64,6 +64,8 @@ feed/                 the feed's code
   games.py            twice-daily job: ESPN games, each team's windows, today's rosters
   bsky.py             reads Bluesky's public API (profiles, recent posts, follows)
   server.py           the feed server: answers Bluesky's requests for the 30 feeds
+  checker.py          the model check: labels saved posts with a small model on the mini PC
+  labels.py           the model's prompt, and reading its answers
   feedback.py         readers' show more / show less taps, and the report to review them
 rules/                the word lists and points: edit words here, not in code
   shared.toml         threshold, game words, default tier cutoffs
@@ -78,13 +80,15 @@ tools/
   build_rules.py      makes the generated rules files from ESPN data (dev machines only)
   publish_feeds.py    writes the 30 feed records to the owner's account (step 7)
   rescore.py          re-scores saved posts with this checkout's rules: what a change would do
+  label_report.py     what the model check takes out of each feed and lets in
   pii_scan.sh         the personal-info check
 tests/                pytest tests (scoring; database and listener; tiers; games; server; publishing)
 accounts.local.example.toml  shape of the private seed/pin/team/block file (fake handles)
 feed.env.example      shape of the private feed server settings (fake hostname and DID)
 requirements.txt      exact library versions the feed needs
 requirements-dev.txt  extra tools for development only (pytest, wordfreq)
-deploy/               systemd units for the Pi: listener, feed server, games and tiers timers
+deploy/               systemd units for the Pi: listener, feed server, checker, games and tiers timers
+  mini-pc/            the model server's unit and setup script, for the mini PC
 ```
 
 ### Setup decisions
@@ -429,6 +433,80 @@ On the first day's 5,409 undeleted posts (before the reply rule): the Pistons fe
 for accounts without a tier, all teams from 7,328 to 4,030, and none of the tapped posts
 still saved reached 5. Known costs: "Jordan vs. the Pistons" needs a tier to get in.
 
+## The model check
+
+Built 2026-12-19, on trial. Word lists can't tell the Sydney Sixers from the 76ers, so a
+small language model reads each post the word rules pick (3+ points) and labels it:
+
+| Label | Meaning | In the feed |
+|---|---|---|
+| `main` | mostly about the team, its players, coach or fans | yes |
+| `shared` | a game, trade or rivalry between the team and another | yes |
+| `passing` | mostly about something else | no |
+| `roundup` | many teams or sports | no |
+| `ad` | selling or promoting | no |
+| `other` | not about the team at all | no |
+
+- **Points still pick the candidates.** They drop over 99% of posts before the model sees
+  anything; it couldn't keep up with all of Bluesky.
+- **A label replaces the points** for strangers and known accounts alike: a 3-point post
+  labelled `main` gets in, a 9-point one labelled `other` doesn't. What a tier lets in
+  stays in, and a team's own accounts and writers aren't checked at all.
+- **No label yet, or the model is down: points decide**, as before. A new post can show for
+  a few seconds before its label takes it out.
+- **The switch** is `FEED_USE_LABELS` in `feed.env`. Off, labels are still saved (table
+  `post_labels`), so `tools/label_report.py` can show what they would change.
+- Player personal news counts as about the team (owner's call, 2026-12-19).
+
+The model is Qwen 3.5 4B, run by Ollama on the mini PC's processor, so no post leaves the
+owner's machines and there's nothing to pay per post. The Pi's `feed/checker.py` asks it
+over Tailscale; the model server accepts connections only from the Pi and itself.
+
+**Tested 2026-12-19** on 1,000 saved posts, labelled by Claude before seeing any model's
+answers, so the numbers are only as good as those calls. The prompt and model were chosen on
+the first half; the second half was kept unseen for the final score. Random posts scoring 3+
+with a clear answer:
+
+| | Good posts kept | Wrong posts let in | Share of the feed that's wrong |
+|---|---|---|---|
+| First half: points 5+ | 193 of 215 | 29 of 96 | 13% |
+| First half: Ministral 3 3B | 204 | 39 | 16% |
+| First half: Gemma 4 e4b | 187 | 10 | 5% |
+| First half: Qwen 3.5 4B | 203 | 17 | 8% |
+| **Unseen half: points 5+** | 216 of 239 | 31 of 76 | 13% |
+| **Unseen half: Qwen 3.5 4B** | 226 | 14 | 6% |
+
+- Qwen takes about 3 seconds a post on the mini PC; all 30 teams need about 6,000 checks a
+  day. A busy game night hasn't been measured yet.
+- Telling the model which words matched didn't help Qwen (200 good kept, 18 wrong let in), so
+  it isn't told.
+- The exact label is often off (`main` and `shared` get mixed up); in or out is what's reliable.
+- What it still gets wrong: some score roundups and prop bets get in, and some posts about
+  players' personal lives are left out.
+
+### Setting it up
+
+On the mini PC, from a folder holding Ollama's `bin/` and `lib/` and one holding its models:
+
+```sh
+sudo bash deploy/mini-pc/setup_model.sh OLLAMA_FOLDER MODELS_FOLDER PI_TAILSCALE_ADDRESS
+```
+
+On the Pi, add `FEED_MODEL_URL` and `FEED_USE_LABELS` to `feed.env` (see
+`feed.env.example`), update as in "On the Pi", then:
+
+```sh
+sudo systemctl enable --now nba-feed-checker
+```
+
+Checking on it, and turning it off (set `FEED_USE_LABELS=off`, then restart the server):
+
+```sh
+journalctl -u nba-feed-checker -n 20
+cd /opt/nba-live-feeds && sudo -u nbafeed env FEED_DB=/var/lib/nba-live-feeds/feed.sqlite \
+  .venv/bin/python tools/label_report.py --team DET
+```
+
 ## Matching rules
 
 A post is in the feed if **either**:
@@ -576,10 +654,8 @@ gameday window opens. Traded players' words move to their new team the same day.
   saved posts) 5 accounts earned a Pistons tier, plus 2 regulars, so the open threshold
   still decides most posts. The job finds more accounts as saved posts build up. A plain
   5% cutoff for regulars was tried and dropped: it found league-wide bots, not fans.
-- **A light LLM check (idea, 2026-12-19, not decided, no build):** the word rules pick the
-  candidates, then a small model answers "is this post about this NBA team?", which word
-  lists can't (Sydney Sixers, dinosaur raptors). First step: try it on saved posts and
-  compare with the "Show less" taps. If the model is down, the points decide as now.
+- **The model check** is on trial (see "The model check"). To test: a plain yes/no answer
+  instead of labels, which could be quicker.
 - Names other sports share still get in with one game word: Sydney Sixers (cricket),
   college teams called Lakers.
 - Keeping accounts out of the feeds: `block` in `accounts.local.toml` only removes an
@@ -711,6 +787,7 @@ read-only to them. Both settings files are optional except that the feed server 
 |---|---|
 | `nba-feed-listener.service` | always; restarts on failure |
 | `nba-feed-server.service` | always (since 2026-12-19); needs `feed.env` |
+| `nba-feed-checker.service` | always, once the model check is set up; needs `FEED_MODEL_URL` in `feed.env` |
 | `nba-feed-games.timer` | the games job, 6am and noon Eastern (up to 5 minutes late) |
 | `nba-feed-tiers.timer` | the tier job, Sundays 4am Eastern (up to 15 minutes late) |
 

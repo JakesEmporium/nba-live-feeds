@@ -97,6 +97,7 @@ class Settings:
     published: tuple[str, ...] = tuple(FEED_NAMES)   # team codes listed by describeFeedGenerator
     threshold: int = scoring.THRESHOLD
     open_threshold: int = scoring.RULES.open_threshold  # for accounts without a tier
+    use_labels: bool = False   # go by the model's labels where a post has one (feed/checker.py)
 
     @property
     def service_did(self) -> str:
@@ -147,11 +148,15 @@ def load_settings(path: Path = SETTINGS_FILE, environ=os.environ) -> Settings:
         if unknown:
             raise SettingsError(f"FEED_PUBLISHED has unknown team codes: {', '.join(unknown)}")
 
+    use_labels = values.get("FEED_USE_LABELS", "off").strip().lower()
+    if use_labels not in ("on", "off"):
+        raise SettingsError("FEED_USE_LABELS must be on or off")
+
     return Settings(hostname=hostname, publisher=publisher,
                     db_path=Path(values.get("FEED_DB", str(db.DEFAULT_DB))),
                     feedback_path=Path(values.get("FEED_FEEDBACK_DB",
                                                   str(feedback.DEFAULT_FEEDBACK_DB))),
-                    port=port, published=published)
+                    port=port, published=published, use_labels=use_labels == "on")
 
 
 # --- Answers (plain functions, so tests don't need a running server) -----------------
@@ -226,7 +231,7 @@ def feed_skeleton(conn: sqlite3.Connection, settings: Settings, query: dict[str,
     before = read_cursor(cursor) if cursor else None
 
     rows = db.team_feed(conn, team, threshold=settings.threshold, limit=limit, before=before,
-                        open_threshold=settings.open_threshold)
+                        open_threshold=settings.open_threshold, use_labels=settings.use_labels)
     # feedContext comes back with a reader's tap, saying which team's feed it was in.
     answer = {"feed": [{"post": uri, "feedContext": team} for uri, _ in rows]}
     if len(rows) == limit:

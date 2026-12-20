@@ -350,8 +350,35 @@ def load_rosters(conn: sqlite3.Connection) -> dict[str, dict] | None:
 
 # --- What a team's feed shows ------------------------------------------------------------
 
+def unlabelled(conn: sqlite3.Connection, since: str, threshold: int, limit: int) -> list[dict]:
+    """The newest posts the model hasn't labelled, one row per post and team scoring
+    `threshold`+. Posts from the team's accounts and writers are always in, so they're skipped."""
+    return _rows(conn, """
+        SELECT p.uri, t.team, p.text, p.extra_text, p.seen_at
+        FROM posts AS p JOIN post_teams AS t ON t.uri = p.uri
+        WHERE p.seen_at >= ? AND p.deleted_at IS NULL AND t.score >= ?
+          AND (t.via_tier IS NULL OR t.via_tier NOT IN ('team', 'writer'))
+          AND NOT EXISTS (SELECT 1 FROM post_labels AS l WHERE l.uri = t.uri AND l.team = t.team)
+        ORDER BY p.seen_at DESC, t.team LIMIT ?""", (since, threshold, limit))
+
+
+def games_near(conn: sqlite3.Connection, since: str) -> list[tuple[str, str, str]]:
+    """[(tipoff, home, away)] for games with a known time, from a day before `since` on."""
+    return conn.execute("SELECT tipoff, home, away FROM games WHERE time_known = 1 "
+                        "AND datetime(tipoff) >= datetime(?, '-1 day')", (since,)).fetchall()
+
+
+def save_label(conn: sqlite3.Connection, uri: str, team: str, label: str, who: str, model: str,
+               prompt: int, checked_at: str) -> None:
+    with conn:
+        conn.execute("INSERT OR REPLACE INTO post_labels "
+                     "(uri, team, label, who, model, prompt, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                     (uri, team, label, who, model, prompt, checked_at))
+
+
 def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: int = 50,
-              before: tuple[str, str] | None = None, open_threshold: int = 5) -> list[tuple[str, str]]:
+              before: tuple[str, str] | None = None, open_threshold: int = 5,
+              use_labels: bool = False) -> list[tuple[str, str]]:
     """A team's feed, newest first: [(uri, seen_at)]. Deleted posts are skipped.
 
     In, always: posts from the team's accounts and writers, posts scoring `threshold`+
@@ -367,6 +394,10 @@ def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: in
     reply's parent above it, so a Pistons reply under a Celtics thread would show a
     Celtics post in the Pistons feed.
 
+    With `use_labels`, a post the model has labelled (feed/checker.py) goes by its label
+    instead of its points: "main" and "shared" are in at `threshold`+, the rest are out.
+    What tiers let in stays in, and unlabelled posts go by points as above.
+
     `before` is the last row (uri, seen_at) of the previous page, to page back from: the
     feed server's cursor. Both parts are needed because two posts can share a seen_at.
     """
@@ -375,6 +406,11 @@ def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: in
     scores_enough = """(t.score >= :open_threshold OR (t.score >= :threshold AND EXISTS (
                 SELECT 1 FROM account_tiers AS a
                 WHERE a.did = p.author_did AND a.team = t.team AND a.tier IS NOT NULL)))"""
+    labels_join = ""
+    if use_labels:
+        labels_join = "LEFT JOIN post_labels AS l ON l.uri = t.uri AND l.team = t.team"
+        scores_enough = f"""((l.label IN ('main', 'shared') AND t.score >= :threshold)
+                OR (l.label IS NULL AND {scores_enough}))"""
     in_gametime = "(p.seen_at >= w.gametime_start AND p.seen_at < w.gametime_end)"
     in_gameday = f"((p.seen_at >= w.gameday_start AND p.seen_at < w.gameday_end) OR {in_gametime})"
     rows = conn.execute(
@@ -383,6 +419,7 @@ def team_feed(conn: sqlite3.Connection, team: str, threshold: int = 3, limit: in
         FROM posts AS p
         JOIN post_teams AS t ON t.uri = p.uri
         LEFT JOIN game_windows AS w ON w.game_id = t.game_id AND w.team = :team
+        {labels_join}
         WHERE p.deleted_at IS NULL
           AND (p.is_reply = 0 OR EXISTS (
                 SELECT 1 FROM post_teams AS r

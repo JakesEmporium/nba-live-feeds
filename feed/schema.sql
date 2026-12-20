@@ -56,6 +56,19 @@ CREATE TABLE IF NOT EXISTS score_changes (
     changed_at   TEXT NOT NULL       -- UTC ISO 8601, the same for a whole run
 );
 
+-- What the model check (feed/checker.py) said about a post for a team. No row = not checked,
+-- and the feeds go by points.
+CREATE TABLE IF NOT EXISTS post_labels (
+    uri         TEXT NOT NULL REFERENCES posts(uri),
+    team        TEXT NOT NULL,
+    label       TEXT NOT NULL,       -- main, shared, passing, roundup, ad or other
+    who         TEXT NOT NULL,       -- person, news or automated
+    model       TEXT NOT NULL,       -- e.g. "qwen3.5:4b"
+    prompt      INTEGER NOT NULL,    -- feed/labels.py PROMPT_VERSION
+    checked_at  TEXT NOT NULL,       -- UTC ISO 8601
+    PRIMARY KEY (uri, team)
+);
+
 -- Small values the listener keeps between runs. The Jetstream cursor lives here.
 CREATE TABLE IF NOT EXISTS state (
     key    TEXT PRIMARY KEY,

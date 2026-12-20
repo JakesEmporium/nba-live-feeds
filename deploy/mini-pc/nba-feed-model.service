@@ -1,0 +1,31 @@
+[Unit]
+Description=NBA live feeds: model server (Ollama, on the mini PC)
+Wants=network-online.target
+After=network-online.target tailscaled.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# Its own throwaway user; models live in /var/lib/nba-feed-model/models.
+DynamicUser=yes
+StateDirectory=nba-feed-model
+Environment=HOME=/var/lib/nba-feed-model
+Environment=OLLAMA_MODELS=/var/lib/nba-feed-model/models
+Environment=OLLAMA_NUM_PARALLEL=2
+Environment=OLLAMA_MAX_LOADED_MODELS=1
+# Written by setup_model.sh: OLLAMA_HOST=<this machine's Tailscale address>:11434.
+# The script also adds a drop-in that lets only the Pi's address connect.
+EnvironmentFile=/etc/nba-feed-model.env
+# Give way to other programs on the machine when it's busy.
+Nice=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ExecStart=/opt/nba-feed-model/bin/ollama serve
+# Also covers starting before Tailscale has its address.
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
