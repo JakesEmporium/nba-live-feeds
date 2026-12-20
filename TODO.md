@@ -22,4 +22,4 @@ Owner's to-do list. Not part of the feed's design (that's README.md).
 - [ ] During the week: run the feedback report and the 2-point-rule query (README,
       "Checking on the live feeds"), then review the `scoring-fixes` branch.
 - [ ] After publishing all 30: revoke the app password in Bluesky.
-- [ ] Delete the merged `step-7-publish` branch on GitHub.
+- [x] Delete the merged `step-7-publish` branch on GitHub (done 2026-12-20).
