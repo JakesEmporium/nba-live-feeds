@@ -246,6 +246,19 @@ def score(text: str, rules: Rules = RULES) -> dict[str, TeamScore]:
     return result
 
 
+def near_misses(scores: dict[str, TeamScore], rules: Rules = RULES) -> dict[str, TeamScore]:
+    """The teams a post is one point short for, if it has one of the team's own words
+    (rules/teams/), not only player names and game words. Ads don't count."""
+    found = {}
+    for team, team_score in scores.items():
+        if team_score.points != rules.threshold - 1 or team_score.held == "selling":
+            continue
+        own = {plain(word) for word in _words(rules.teams[team].get("words", {}))}
+        if own & team_score.matched.keys():
+            found[team] = team_score
+    return found
+
+
 def post_text(record: dict, limit: int = RULES.extra_text_limit) -> tuple[str, str]:
     """A post's own text, and the extra text scored with it: a link card's title and
     description, and images' (or a video's) alt text, one per line, cut to the first `limit` characters."""

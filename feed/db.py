@@ -108,6 +108,26 @@ def save_post(conn: sqlite3.Connection, post: dict, scores: dict, via: dict[str,
     return True
 
 
+def save_near_misses(conn: sqlite3.Connection, post: dict, scores: dict,
+                     games: dict[str, str]) -> None:
+    """Save a post that isn't in `posts` once per team it just missed (scoring.near_misses).
+    `post` and `games` are as in save_post. Does nothing for a post it already has."""
+    with conn:
+        conn.executemany(
+            """
+            INSERT OR IGNORE INTO near_misses
+                (uri, team, score, matched, held, game_id, author_did, created_at, seen_at,
+                 text, extra_text, is_reply, reply_root, langs)
+            VALUES
+                (:uri, :team, :score, :matched, :held, :game_id, :author_did, :created_at, :seen_at,
+                 :text, :extra_text, :is_reply, :reply_root, :langs)
+            """,
+            [{**post, "team": team, "score": s.points, "held": s.held, "game_id": games.get(team),
+              "matched": ", ".join(f"{p} {n}" for p, n in s.matched.items())}
+             for team, s in scores.items()],
+        )
+
+
 def replace_scores(conn: sqlite3.Connection, new_scores: dict[str, dict], changed_at: str) -> None:
     """Replace saved posts' scores and matched phrases: {uri: {team: TeamScore}}.
 
@@ -153,17 +173,18 @@ def mark_deleted(conn: sqlite3.Connection, uri: str, deleted_at: str) -> bool:
     Most deletes on Bluesky are for posts we never saved, so check first with a
     read; that avoids a write to the SD card for every delete in the stream.
     """
-    row = conn.execute(
-        "SELECT 1 FROM posts WHERE uri = ? AND deleted_at IS NULL", (uri,)
-    ).fetchone()
-    if row is None:
-        return False
-    with conn:
-        conn.execute(
-            "UPDATE posts SET text = NULL, extra_text = NULL, deleted_at = ? WHERE uri = ?",
-            (deleted_at, uri),
-        )
-    return True
+    for table in ("posts", "near_misses"):  # a post is only ever in one of them
+        row = conn.execute(
+            f"SELECT 1 FROM {table} WHERE uri = ? AND deleted_at IS NULL", (uri,)
+        ).fetchone()
+        if row:
+            with conn:
+                conn.execute(
+                    f"UPDATE {table} SET text = NULL, extra_text = NULL, deleted_at = ? WHERE uri = ?",
+                    (deleted_at, uri),
+                )
+            return True
+    return False
 
 
 def get_state(conn: sqlite3.Connection, key: str) -> str | None:

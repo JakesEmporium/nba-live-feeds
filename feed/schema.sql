@@ -69,6 +69,30 @@ CREATE TABLE IF NOT EXISTS post_labels (
     PRIMARY KEY (uri, team)
 );
 
+-- Posts that just missed: one point short for a team, with one of that team's own words
+-- (scoring.near_misses), and not in `posts` for any team. Only for finding what the rules
+-- miss and for howardDB: the feed server and the model check never read it.
+CREATE TABLE IF NOT EXISTS near_misses (
+    uri          TEXT NOT NULL,
+    team         TEXT NOT NULL,
+    score        INTEGER NOT NULL,
+    matched      TEXT NOT NULL,      -- e.g. "blazers 1, win 1"
+    held         TEXT,               -- why its points were capped: 'weak' or 'crowded'; else NULL
+    game_id      TEXT,               -- this team's game, if the post came during its windows
+    author_did   TEXT NOT NULL,      -- this and the rest are as in posts
+    created_at   TEXT NOT NULL,
+    seen_at      TEXT NOT NULL,
+    text         TEXT,
+    extra_text   TEXT,
+    is_reply     INTEGER NOT NULL,
+    reply_root   TEXT,
+    langs        TEXT,
+    deleted_at   TEXT,
+    PRIMARY KEY (uri, team)
+);
+
+CREATE INDEX IF NOT EXISTS near_misses_by_team ON near_misses (team, seen_at);
+
 -- Small values the listener keeps between runs. The Jetstream cursor lives here.
 CREATE TABLE IF NOT EXISTS state (
     key    TEXT PRIMARY KEY,

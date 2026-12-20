@@ -83,6 +83,7 @@ tools/
   publish_feeds.py    writes the 30 feed records to the owner's account (step 7)
   rescore.py          re-scores saved posts with this checkout's rules: what a change would do
   label_report.py     what the model check takes out of each feed and lets in
+  near_misses.py      posts that came one point short of being saved, per team
   pii_scan.sh         the personal-info check
 tests/                pytest tests (scoring; database and listener; tiers; games; server; publishing)
 accounts.local.example.toml  shape of the private seed/pin/team/block file (fake handles)
@@ -519,6 +520,23 @@ sudo systemctl restart nba-feed-checker
   first. A first candidate: opinions that compare the team with another were labelled `passing`
   ("These Lakers remind me of the 2024 Mavs").
 
+### Near misses
+
+Built 2026-12-20, to find good posts the word rules never pass to the model. A post with only
+1-point words is capped at 2 whatever else it says, so "Blazers win!" isn't saved in `posts`.
+The listener now keeps such posts in their own table, `near_misses`: exactly one point short
+for a team, with at least one word from that team's file, not an ad, and not already saved
+for another team. The feeds and the model check never read it, and a deleted post loses its
+text there too. Expect up to about 12,000 rows (some 10 MB) a day.
+
+Why not everything under 3: a replay of four 10-minute slices (2026-12-19, morning and game
+night) had 35-41 team checks a minute scoring 2 and 268-374 scoring 1, and the model manages
+about 28. With a team word, the 2s were 8-9 a minute. In a read-through about 4 of 45 of those
+were good, and none of 25 without a team word. Most of the rest only named the city, so the
+idea to test at the review is letting in near misses with the team's nickname. In 10 minutes
+of the same night that was 22 checks, 14 of them clearly good (half of those about one
+Bucks story).
+
 ### Setting it up
 
 On the mini PC, from a folder holding Ollama's `bin/` and `lib/` and one holding its models:
@@ -699,14 +717,11 @@ gameday window opens. Traded players' words move to their new team the same day.
   team should stay in, so not decided yet).
 - Team accounts: find each team's official account and copies (Bluesky search plus the
   team's own domain) and list them in `accounts.local.toml`.
-- **Near-miss posts for sentiment analysis (noted 2026-12-19, not decided, no build):**
-  the listener saves only posts scoring 3+ or let in by a tier, so most fan replies are
-  never stored (46 of 350 pass on words alone, see "Checks of the scoring"). That's right
-  for the feeds, but it leaves a lot of fan mood out of howardDB's planned sentiment
-  analysis. Idea: also save posts scoring 1-2 for a team in a separate table (e.g.
-  `near_misses`), which the feed server never reads, so the feeds don't change, and copy
-  it into howardDB's bronze beside `posts`. Deletes handled the same way as `posts`. To
-  weigh: how many rows a day, and the SD card's writes until the SSD.
+- **Near misses for howardDB's sentiment analysis (not decided):** the `near_misses` table
+  (see "Near misses") holds part of the fan mood the feeds leave out: posts one point
+  short with a team word. All posts scoring 1-2 would be about 400 a minute, nearly all
+  about something else. To decide: whether howardDB copies the table into bronze beside
+  `posts`, and whether it needs more than these.
 
 ## After launch
 
@@ -1003,6 +1018,14 @@ above a reply counts for that parent post, which may not be in the feed itself:
 ```sh
 cd /opt/nba-live-feeds && sudo -u nbafeed env FEED_DB=/var/lib/nba-live-feeds/feed.sqlite \
   FEED_FEEDBACK_DB=/var/lib/nba-live-feeds/feedback.sqlite .venv/bin/python -m feed.feedback --days 7
+```
+
+**Near misses**: posts that came one point short (see "Near misses"), counted per team, then
+a random sample for one team. `--word blazers` leaves out the ones that only name the city:
+
+```sh
+cd /opt/nba-live-feeds && sudo -u nbafeed env FEED_DB=/var/lib/nba-live-feeds/feed.sqlite \
+  .venv/bin/python tools/near_misses.py --hours 24 --team POR --word blazers
 ```
 
 **The latest candidate posts for a team and why each is in or out** (change `'DET'`). Each
