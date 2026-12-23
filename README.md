@@ -124,9 +124,9 @@ deploy/               systemd units for the Pi: listener, feed server, checker, 
 | Old databases | Refused with a clear message, not migrated | No real data existed before step 4b (decision 7) |
 | Deleted posts | Text set to NULL, `deleted_at` set, row kept; the feed will skip it | Respects the author's deletion everywhere; howardDB can see the flag and remove its copy |
 | Edited posts | Ignored (Bluesky added editing in Dec 2026) | Rare; a saved post keeps its original text |
-| Cursor | Saved about once a minute, and on shutdown (Ctrl+C or systemd's stop signal) | Spares the SD card; a restart picks up where it stopped |
-| Resuming | From the saved cursor minus 5 seconds; already-saved posts are skipped (`uri` is the primary key) | The overlap means nothing falls in a gap |
-| Reconnecting | Forever, waiting 1, 2, 4... up to 60 seconds between tries | Recovers fast from blips without hammering Jetstream |
+| Cursor | Saved about once a minute, and on shutdown (Ctrl+C or systemd's stop signal), but not while the stream is stalled | Spares the SD card; a restart picks up from the last point known to be good |
+| Resuming | From the saved cursor minus 2 minutes; already-saved posts are skipped (`uri` is the primary key) | The overlap means nothing falls in a gap |
+| Reconnecting | Forever, waiting 1, 2, 4... up to 60 seconds between tries. Also when the connection stays open but goes silent for 30 seconds, or is over a minute behind live and not catching up (checked once a minute) | Recovers fast from blips without hammering Jetstream. On 2026-12-22 the stream slowed to a trickle, 32 minutes late and with posts missing, while the service still looked fine |
 | Output | Python's `logging` (timestamps and levels) | Reads cleanly in the Pi's system log |
 | Database file | `data/feed.sqlite` by default; set `FEED_DB` to move it | `data/` is ignored by git; the Pi's location is picked in hosting |
 | Keeping posts | Forever, for now | Small, and howardDB wants the history |

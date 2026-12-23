@@ -269,7 +269,7 @@ td.new{border-left:3px solid var(--hot)}
       <text class="s" x="416" y="286">before tipoff, 6h</text>
       <path class="ar" d="M475 200V134" marker-end="url(#sh)"/>
     </svg>
-    <figcaption>One message at a time, in this order. The cursor (how far the stream has been read) is saved about once a minute and on shutdown; after a restart the listener resumes 5 seconds early, and posts it already has are skipped.</figcaption>
+    <figcaption>One message at a time, in this order. The cursor (how far the stream has been read) is saved about once a minute and on shutdown; if the stream goes silent or falls behind, the listener reconnects by itself. It resumes 2 minutes early, and posts it already has are skipped.</figcaption>
   </figure></div>
 
   <div class="layers">
@@ -459,7 +459,7 @@ $('rules').innerHTML=rules.map(([b,t])=>`<li><b>${esc(b)}</b> ${esc(t)}</li>`).j
 // [num, title, status, principle, [what], done when]
 const steps=[
  ['1','Connect','done','Read every new Bluesky post from Jetstream and never lose your place.',
-  ['A plain loop on the <code>websockets</code> library: connect, receive, handle.','Reconnect forever, waiting 1, 2, 4… up to 60 seconds.','Cursor saved about once a minute and on shutdown; resume 5 seconds early.'],
+  ['A plain loop on the <code>websockets</code> library: connect, receive, handle.','Reconnect forever, waiting 1, 2, 4… up to 60 seconds.','Cursor saved about once a minute and on shutdown; resume 2 minutes early.'],
   'Stopped and restarted, the second run picked up at the exact moment the first stopped.'],
  ['2','Scoring','done','Points per word, kept in one readable file, tested against real posts.',
   ['<code>feed/rules.toml</code>: tiers of 3, 2 and 1 point, permanent nicknames, the roster and its nicknames.','Whole words, optional <code>\'s</code>, each phrase once, no double count inside a longer match.','English or untagged posts only.'],
@@ -606,7 +606,7 @@ const repo=[
    ['name_calls.csv','Every generated name call and why, for review.']]],
   ['feed/','The feed\'s code.',0,[
    ['scoring.py','score(text): points per team. post_text(): text plus link card and alt text. wanted_language().'],
-   ['listener.py','Reads Jetstream, handles deletes, checks the author\'s tiers, scores for every team and saves. Reconnects and keeps its cursor.'],
+   ['listener.py','Reads Jetstream, handles deletes, checks the author\'s tiers, scores for every team and saves. Reconnects when the stream drops or stalls, and keeps its cursor.'],
    ['tiers.py','The weekly job: up to 3,000 accounts, read once each, sorted into tiers per team, logs a report.'],
    ['bsky.py','A small reader for Bluesky\'s public API: profiles, recent posts, follows, starter packs.'],
    ['schema.sql','The thirteen tables, in plain SQL.'],
@@ -623,6 +623,7 @@ const repo=[
    ['test_server.py','Settings, feed names, the three answers, paging through posts that share a second, bad requests, read-only access, and a real run over HTTP.'],
    ['test_games.py','Windows on each team\'s clock, late tipoffs, postponements, ESPN failures, rosters, and a made-up game day through the feed query.'],
    ['test_scoring.py','The 7 hand-scored posts and every Pistons rule, plus other teams, game words, cities, accents, link cards.'],
+   ['test_reconnect.py','Reconnecting when the stream goes silent or slow, with no gap and no duplicates.'],
    ['test_db_listener.py','Saving with teams, replays, deletes, ignored edits, the cursor, writer and team posts, the old-database refusal.'],
    ['test_tiers.py','The cutoffs, up and down, quiet accounts, pins and blocks, shared follows, a tier per team, team accounts, per-team cutoffs.']]],
   ['tools/','',0,[['build_rules.py','Makes the generated rules files from ESPN data. Development machines only.'],['rescore.py','Re-scores saved posts with a branch\'s rules: who would leave, join or stay. Read-only.'],['label_report.py','What the model\'s labels take out of each feed and let in.'],['near_misses.py','Posts one point short, counted per team, and a sample to read.'],['publish_feeds.py','Writes the 30 feed records to the owner\'s account. Dry run unless --apply; --only and --remove per team.'],['pii_scan.sh','Runs the scan by hand: --staged before a commit, --all over everything.']]],
